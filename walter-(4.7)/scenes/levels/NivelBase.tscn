@@ -65,13 +65,12 @@ y_superficie = -21737.0
 y_abismo = 6883.0
 
 [node name="Jugador" parent="." unique_id=156308201 instance=ExtResource("1_vdcwy")]
-position = Vector2(-24398, -5498.9995)
+position = Vector2(-34535, -8978)
 scale = Vector2(2.34, 2.34)
 
 [node name="ControlesTactiles" parent="." unique_id=1619539230 instance=ExtResource("3_qm8rf")]
 
 [node name="HUB" parent="." unique_id=1434394209 instance=ExtResource("4_f3834")]
-
 
 [node name="Enemigo1" parent="." unique_id=572441692 instance=ExtResource("5_osip8")]
 position = Vector2(7424, 4226)
@@ -93,4 +92,3 @@ position = Vector2(1977, -118)
 
 [node name="jefe1" parent="." unique_id=1601600065 groups=["enemigos"] instance=ExtResource("12_kacag")]
 position = Vector2(-37530, -9244)
-script = null

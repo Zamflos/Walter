@@ -2,56 +2,56 @@
 
 [ext_resource type="Script" uid="uid://bfhtiqe1vt7ep" path="res://scripts/enemies/jefe_1.gd" id="1_trdvh"]
 [ext_resource type="Texture2D" uid="uid://bu00264rgvsdg" path="res://assets/sprites/enemies/boss1Assets/boss_IDLE.png" id="2_mpxd4"]
-[ext_resource type="Texture2D" uid="uid://cvq40jw2irsu2" path="res://assets/sprites/enemies/boss1Assets/attckboss2.png" id="2_xfbce"]
-[ext_resource type="Texture2D" uid="uid://dyf55b5jjkeo3" path="res://assets/sprites/enemies/boss1Assets/spningattack.png" id="3_x2eyt"]
+[ext_resource type="Texture2D" uid="uid://6kxdv60vy1fc" path="res://assets/sprites/enemies/boss1Assets/attckboss.png" id="2_trdvh"]
+[ext_resource type="Texture2D" uid="uid://c6xdgb4sbf4vb" path="res://assets/sprites/enemies/boss1Assets/spningstate.png" id="3_mfht6"]
 [ext_resource type="Texture2D" uid="uid://deg5vqek133q1" path="res://assets/sprites/enemies/boss1Assets/moveBossAsset.png" id="5_8udru"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1d3bt"]
-atlas = ExtResource("2_xfbce")
+[sub_resource type="AtlasTexture" id="AtlasTexture_bywju"]
+atlas = ExtResource("2_trdvh")
 region = Rect2(0, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_us0nh"]
-atlas = ExtResource("2_xfbce")
+[sub_resource type="AtlasTexture" id="AtlasTexture_r4y5o"]
+atlas = ExtResource("2_trdvh")
 region = Rect2(512, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_n805y"]
-atlas = ExtResource("2_xfbce")
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwl5t"]
+atlas = ExtResource("2_trdvh")
 region = Rect2(1024, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ghojj"]
-atlas = ExtResource("2_xfbce")
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmx7f"]
+atlas = ExtResource("2_trdvh")
 region = Rect2(1536, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ykp4c"]
-atlas = ExtResource("2_xfbce")
+[sub_resource type="AtlasTexture" id="AtlasTexture_mx5f8"]
+atlas = ExtResource("2_trdvh")
 region = Rect2(2048, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mpccc"]
-atlas = ExtResource("2_xfbce")
+[sub_resource type="AtlasTexture" id="AtlasTexture_5f7dd"]
+atlas = ExtResource("2_trdvh")
 region = Rect2(2560, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6wxya"]
-atlas = ExtResource("3_x2eyt")
+[sub_resource type="AtlasTexture" id="AtlasTexture_c7352"]
+atlas = ExtResource("3_mfht6")
 region = Rect2(0, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_og7qe"]
-atlas = ExtResource("3_x2eyt")
+[sub_resource type="AtlasTexture" id="AtlasTexture_y2e66"]
+atlas = ExtResource("3_mfht6")
 region = Rect2(512, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_yquw3"]
-atlas = ExtResource("3_x2eyt")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ss1ck"]
+atlas = ExtResource("3_mfht6")
 region = Rect2(1024, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_dc1u6"]
-atlas = ExtResource("3_x2eyt")
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqg7o"]
+atlas = ExtResource("3_mfht6")
 region = Rect2(1536, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_byb4y"]
-atlas = ExtResource("3_x2eyt")
+[sub_resource type="AtlasTexture" id="AtlasTexture_lb628"]
+atlas = ExtResource("3_mfht6")
 region = Rect2(2048, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_rlnhe"]
-atlas = ExtResource("3_x2eyt")
+[sub_resource type="AtlasTexture" id="AtlasTexture_51r4u"]
+atlas = ExtResource("3_mfht6")
 region = Rect2(2560, 0, 512, 512)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dxlxw"]
@@ -106,22 +106,22 @@ region = Rect2(2560, 0, 512, 512)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1d3bt")
+"texture": SubResource("AtlasTexture_bywju")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_us0nh")
+"texture": SubResource("AtlasTexture_r4y5o")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_n805y")
+"texture": SubResource("AtlasTexture_rwl5t")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ghojj")
+"texture": SubResource("AtlasTexture_fmx7f")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ykp4c")
+"texture": SubResource("AtlasTexture_mx5f8")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_mpccc")
+"texture": SubResource("AtlasTexture_5f7dd")
 }],
 "loop": false,
 "name": &"ataque",
@@ -129,22 +129,22 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_6wxya")
+"texture": SubResource("AtlasTexture_c7352")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_og7qe")
+"texture": SubResource("AtlasTexture_y2e66")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_yquw3")
+"texture": SubResource("AtlasTexture_ss1ck")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_dc1u6")
+"texture": SubResource("AtlasTexture_qqg7o")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_byb4y")
+"texture": SubResource("AtlasTexture_lb628")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_rlnhe")
+"texture": SubResource("AtlasTexture_51r4u")
 }],
 "loop": false,
 "name": &"giro",
@@ -195,11 +195,6 @@ animations = [{
 "loop": true,
 "name": &"mover",
 "speed": 9.0
-}, {
-"frames": [],
-"loop": true,
-"name": &"new_animation",
-"speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_48d6w"]
@@ -217,7 +212,7 @@ script = ExtResource("1_trdvh")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1292604446]
 scale = Vector2(5, 5)
 sprite_frames = SubResource("SpriteFrames_7ksya")
-animation = &"ataque"
+animation = &"giro"
 frame = 5
 frame_progress = 1.0
 
@@ -240,10 +235,7 @@ scale = Vector2(4.9999995, 4.9999995)
 shape = SubResource("RectangleShape2D_fyjua")
 disabled = true
 
-[node name="VisibleOnScreenEnabler2D" type="VisibleOnScreenEnabler2D" parent="." unique_id=572418344]
-rect = Rect2(-13077, -9952, 26253, 11976)
-
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
 [connection signal="frame_changed" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_frame_changed"]
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
-[connection signal="body_entered" from="ZonaDano" to="." method="_on_hitbox_body_entered"]
+[connection signal="body_entered" from="ZonaDano" to="." method="_on_zona_dano_body_entered"]
