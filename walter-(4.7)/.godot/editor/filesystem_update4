@@ -1,8 +1,0 @@
-res://scenes/enemies/ProyectilAcido.tscn
-res://scripts/enemies/enemigo_basico.gd
-res://scripts/enemies/enemigo_cangrejo.gd
-res://scripts/enemies/enemigo_medusa.gd
-res://scripts/enemies/jefe_1.gd
-res://scripts/enemies/misil_jefe.gd
-res://scripts/enemies/proyectil_enemigo.gd
-res://scripts/player/jugador.gd

@@ -1,0 +1,9 @@
+# Godot 4 cache and local editor state
+.godot/
+walter-(4.7)/.godot/
+
+# Godot temporary files
+*.tmp
+*~
+.DS_Store
+Thumbs.db
