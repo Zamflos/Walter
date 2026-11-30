@@ -1,12 +1,15 @@
 [gd_scene format=3 uid="uid://b3yoo6jhxskgs"]
 
 [ext_resource type="Script" uid="uid://djoqg0t2jl464" path="res://scripts/player/jugador.gd" id="1_kgd11"]
-[ext_resource type="PackedScene" uid="uid://on6koeit374w" path="res://scenes/player/Arpon.tscn" id="2_yauuf"]
 [ext_resource type="Texture2D" uid="uid://b1ebgriue203f" path="res://assets/sprites/player/Running/fotograma0000-0.png" id="3_8vwo7"]
 [ext_resource type="Texture2D" uid="uid://k2afubod3div" path="res://assets/sprites/player/atack/ataque.png" id="3_v1h6a"]
 [ext_resource type="Texture2D" uid="uid://dhtuxr3unrhd0" path="res://assets/sprites/player/player_stading/StandingPlayer (1)-0.png" id="4_kg3ks"]
 [ext_resource type="Script" uid="uid://b71yfef5y0isv" path="res://scripts/player/gancho.gd" id="5_3x76v"]
 [ext_resource type="Script" uid="uid://bjits10bx0dyo" path="res://scripts/player/rastro_burbujas.gd" id="7_yauuf"]
+[ext_resource type="Script" uid="uid://ddkcyq1njqho4" path="res://scripts/player/movement.gd" id="9_6fnc0"]
+[ext_resource type="Script" uid="uid://ytv1pcfw5k5s" path="res://scripts/player/combat.gd" id="10_0r5ly"]
+[ext_resource type="Script" uid="uid://c84wgv56pgko" path="res://scenes/player/player_animation.gd" id="11_6fnc0"]
+[ext_resource type="Script" uid="uid://c5p2njuvpwmuc" path="res://scripts/player/health.gd" id="11_ghv6k"]
 [ext_resource type="Texture2D" uid="uid://csrphiccjq51a" path="res://assets/sprites/player/atack/Arpon/arpon.png" id="16_qhgme"]
 
 [sub_resource type="Animation" id="Animation_stdwn"]
@@ -452,7 +455,6 @@ animations = [{
 collision_layer = 9
 collision_mask = 8
 script = ExtResource("1_kgd11")
-arpon_scene = ExtResource("2_yauuf")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=509829001]
 position = Vector2(12, 12)
@@ -509,3 +511,15 @@ default_color = Color(0.2482489, 0.36749718, 0.3132713, 1)
 
 [node name="RastroBurbujas" type="GPUParticles2D" parent="." unique_id=2051912088]
 script = ExtResource("7_yauuf")
+
+[node name="PlayerMovement" type="Node" parent="." unique_id=986270324]
+script = ExtResource("9_6fnc0")
+
+[node name="PlayerCombat" type="Node" parent="." unique_id=1491713471]
+script = ExtResource("10_0r5ly")
+
+[node name="PlayerHealth" type="Node" parent="." unique_id=81581304]
+script = ExtResource("11_ghv6k")
+
+[node name="PlayerAnimation" type="Node" parent="." unique_id=1187235332]
+script = ExtResource("11_6fnc0")
