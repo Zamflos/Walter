@@ -1,0 +1,127 @@
+extends Area2D
+
+enum Fase { SUBIENDO, ESPERANDO, CAYENDO, EXPLOTADO }
+
+@export var dano: float = 35.0
+@export var radio_horizontal: float = 270.0
+@export var altura_explosion_arriba: float = 460.0
+@export var altura_explosion_abajo: float = 420.0
+@export var velocidad_subida: float = 3600.0
+@export var velocidad_caida: float = 3900.0
+@export var altura_caida: float = 2800.0
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var estela: Line2D = $Estela
+
+var fase: Fase = Fase.SUBIENDO
+var punto_impacto: Vector2 = Vector2.ZERO
+var marcador: Node2D = null
+var tiempo_aviso: float = 0.95
+var tiempo_subida: float = 0.36
+var tiempo_transcurrido: float = 0.0
+var velocidad_lateral_subida: float = 0.0
+var _puntos_estela: Array[Vector2] = []
+
+func configurar(destino: Vector2, nuevo_marcador: Node2D, nuevo_dano: float, duracion_aviso: float) -> void:
+	punto_impacto = destino
+	marcador = nuevo_marcador
+	dano = nuevo_dano
+	tiempo_aviso = duracion_aviso
+	velocidad_lateral_subida = randf_range(-340.0, 340.0)
+
+func _ready() -> void:
+	rotation = -PI / 2.0
+	body_entered.connect(_on_body_entered)
+	if estela:
+		estela.top_level = true
+	AudioManager.reproducir_sfx("gancho", -11.0, 0.2)
+
+func _physics_process(delta: float) -> void:
+	if fase == Fase.EXPLOTADO:
+		return
+
+	tiempo_transcurrido += delta
+
+	match fase:
+		Fase.SUBIENDO:
+			global_position += Vector2(velocidad_lateral_subida, -velocidad_subida) * delta
+			rotation = Vector2(velocidad_lateral_subida, -velocidad_subida).angle()
+			if tiempo_transcurrido >= tiempo_subida:
+				fase = Fase.ESPERANDO
+				if sprite:
+					sprite.visible = false
+				global_position = Vector2(punto_impacto.x, punto_impacto.y - altura_caida)
+				rotation = PI / 2.0
+				_puntos_estela.clear()
+
+		Fase.ESPERANDO:
+			var tiempo_para_caer: float = altura_caida / velocidad_caida
+			if tiempo_transcurrido >= maxf(tiempo_subida, tiempo_aviso - tiempo_para_caer):
+				fase = Fase.CAYENDO
+				if sprite:
+					sprite.visible = true
+
+		Fase.CAYENDO:
+			global_position.y += velocidad_caida * delta
+			rotation = PI / 2.0
+
+			for body: Node2D in get_overlapping_bodies():
+				if body.is_in_group("jugadores"):
+					_explotar(body)
+					return
+
+			if global_position.y >= punto_impacto.y:
+				global_position = punto_impacto
+				_explotar()
+				return
+
+	_actualizar_estela()
+
+func _actualizar_estela() -> void:
+	if estela == null:
+		return
+	if fase == Fase.ESPERANDO:
+		estela.clear_points()
+		return
+	_puntos_estela.append(global_position)
+	if _puntos_estela.size() > 10:
+		_puntos_estela.pop_front()
+	estela.points = PackedVector2Array(_puntos_estela)
+
+func _on_body_entered(body: Node2D) -> void:
+	if fase != Fase.CAYENDO:
+		return
+	if body.is_in_group("jugadores"):
+		_explotar(body)
+
+func _explotar(impacto_directo: Node2D = null) -> void:
+	if fase == Fase.EXPLOTADO:
+		return
+	fase = Fase.EXPLOTADO
+	set_deferred("monitoring", false)
+
+	if is_instance_valid(marcador) and marcador.has_method("activar_impacto"):
+		marcador.activar_impacto()
+	AudioManager.reproducir_sfx("jefe_1", -7.0, 0.16)
+	EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -90.0), "BOOM!", Color(1.0, 0.48, 0.18), 2.05, Color(1.0, 0.9, 0.28))
+
+	var ya_danados: Array[Node] = []
+	if is_instance_valid(impacto_directo) and impacto_directo.has_method("recibir_danio"):
+		impacto_directo.recibir_danio(dano, global_position)
+		ya_danados.append(impacto_directo)
+
+	var jugadores: Array[Node] = get_tree().get_nodes_in_group("jugadores")
+	for nodo: Node in jugadores:
+		if nodo is Node2D and nodo.has_method("sacudir_camara"):
+			if (nodo as Node2D).global_position.distance_squared_to(global_position) <= 1800.0 * 1800.0:
+				nodo.sacudir_camara(75.0, 0.2)
+		if nodo in ya_danados:
+			continue
+		if nodo is Node2D and nodo.has_method("recibir_danio"):
+			var pos_jugador: Vector2 = (nodo as Node2D).global_position
+			var dx: float = absf(pos_jugador.x - global_position.x)
+			var dy: float = pos_jugador.y - global_position.y
+			if dx <= radio_horizontal and dy >= -altura_explosion_arriba and dy <= altura_explosion_abajo:
+				nodo.recibir_danio(dano, global_position)
+
+	queue_free()

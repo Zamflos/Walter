@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://n76u1lkpvlwm"]
 
-[ext_resource type="PackedScene" uid="uid://c3gg747725de3" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_01.tscn" id="2_i4fcf"]
-[ext_resource type="PackedScene" uid="uid://b657rgma6x4lw" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_02.tscn" id="3_i4fcf"]
-[ext_resource type="PackedScene" uid="uid://bksc7f8mejjl5" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_03.tscn" id="4_ngs2r"]
-[ext_resource type="PackedScene" uid="uid://deqjc6at6i5iu" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_04.tscn" id="5_l1o55"]
-[ext_resource type="PackedScene" uid="uid://6tbupng8v6fo" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_05.tscn" id="6_ndeuc"]
-[ext_resource type="PackedScene" uid="uid://didq547vbkufi" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_06.tscn" id="7_dq4sy"]
-[ext_resource type="PackedScene" uid="uid://bf1wamvytw0jw" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_07.tscn" id="8_8ccje"]
-[ext_resource type="PackedScene" uid="uid://c5jjr0bty188b" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_08.tscn" id="9_d0fb8"]
-[ext_resource type="PackedScene" uid="uid://bgubcvucp10nt" path="res://assets/Assets/MAPACOLISONS/Mapa_Seccion_09.tscn" id="10_381gw"]
+[ext_resource type="PackedScene" uid="uid://c3gg747725de3" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_01.tscn" id="2_i4fcf"]
+[ext_resource type="PackedScene" uid="uid://b657rgma6x4lw" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_02.tscn" id="3_i4fcf"]
+[ext_resource type="PackedScene" uid="uid://bksc7f8mejjl5" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_03.tscn" id="4_ngs2r"]
+[ext_resource type="PackedScene" uid="uid://deqjc6at6i5iu" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_04.tscn" id="5_l1o55"]
+[ext_resource type="PackedScene" uid="uid://6tbupng8v6fo" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_05.tscn" id="6_ndeuc"]
+[ext_resource type="PackedScene" uid="uid://didq547vbkufi" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_06.tscn" id="7_dq4sy"]
+[ext_resource type="PackedScene" uid="uid://bf1wamvytw0jw" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_07.tscn" id="8_8ccje"]
+[ext_resource type="PackedScene" uid="uid://c5jjr0bty188b" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_08.tscn" id="9_d0fb8"]
+[ext_resource type="PackedScene" uid="uid://bgubcvucp10nt" path="res://assets/sprites/environment/MAPACOLISONS/Mapa_Seccion_09.tscn" id="10_381gw"]
 
 [node name="Nivel_01" type="Node2D" unique_id=918656854]
 

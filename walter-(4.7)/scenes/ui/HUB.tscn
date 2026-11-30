@@ -7,6 +7,7 @@
 [ext_resource type="Shader" uid="uid://dsipf1o55jyjx" path="res://assets/shaders/HUB.gdshader" id="5_dn7c2"]
 [ext_resource type="Texture2D" uid="uid://ds3wrdg5yfd6v" path="res://assets/sprites/ui/Vector/Icons/icon_menu.svg" id="6_ohw52"]
 [ext_resource type="PackedScene" uid="uid://2wmk68ud2i8n" path="res://scenes/menus/pausa.tscn" id="7_b7ag8"]
+[ext_resource type="Texture2D" uid="uid://824koiufkned" path="res://assets/sprites/player/tanqueOxigenoDañado.png" id="8_tanque_roto"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6873a"]
 shader = ExtResource("4_6873a")
@@ -79,6 +80,8 @@ shader_parameter/grain = 0.06800000323
 [node name="HUB" type="CanvasLayer" unique_id=493275506]
 layer = 10
 script = ExtResource("1_wb85q")
+textura_tanque_lleno = ExtResource("2_oa3m5")
+textura_tanque_roto = ExtResource("8_tanque_roto")
 
 [node name="PanelInventario" type="Panel" parent="." unique_id=9841148]
 visible = false
@@ -118,6 +121,7 @@ offset_right = 94.0
 offset_bottom = 85.0
 texture = ExtResource("2_oa3m5")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="Tanque2" type="TextureRect" parent="." unique_id=1713744621]
 texture_filter = 4
@@ -127,6 +131,7 @@ offset_right = 128.0
 offset_bottom = 85.0
 texture = ExtResource("2_oa3m5")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="Tanque3" type="TextureRect" parent="." unique_id=1969827970]
 texture_filter = 4

@@ -14,13 +14,18 @@ func _ready():
 	# Mostrar u ocultar el botón según exista partida
 	btn_cargar.visible = SaveManager.existe_partida()
 	btn_iniciar.grab_focus()
+	AudioManager.reproducir_musica_exploracion()
 
 func _on_iniciar_pressed():
-	# Nueva partida (borra el save anterior si quieres)
-	# SaveManager.borrar()
+	# Nueva partida: limpiar bandera pendiente de carga
+	if SaveManager.has_meta("cargar_al_iniciar"):
+		SaveManager.remove_meta("cargar_al_iniciar")
 	get_tree().change_scene_to_file("res://scenes/levels/NivelBase.tscn")
 
 func _on_cargar_pressed():
+	if not SaveManager.existe_partida():
+		btn_cargar.visible = false
+		return
 	# Marca que hay que cargar al entrar al nivel
 	SaveManager.set_meta("cargar_al_iniciar", true)
 	get_tree().change_scene_to_file("res://scenes/levels/NivelBase.tscn")

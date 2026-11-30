@@ -2,6 +2,37 @@
 
 [ext_resource type="Script" uid="uid://bicuwffppye1i" path="res://scripts/enemies/enemigo_basico.gd" id="1_hr13c"]
 [ext_resource type="Texture2D" uid="uid://d3dsxqgn8itwn" path="res://assets/sprites/enemies/EnemigoAssets/tiburon/idle.png" id="2_edjh6"]
+[ext_resource type="Texture2D" uid="uid://4gyyf8f2bgnh" path="res://assets/sprites/enemies/EnemigoAssets/tiburon/Walk.png" id="3_walk"]
+[ext_resource type="Texture2D" uid="uid://bi7my5133x6ro" path="res://assets/sprites/enemies/EnemigoAssets/tiburon/SpecialAttack.png" id="4_atk"]
+[ext_resource type="Texture2D" uid="uid://wc3n7khnja4m" path="res://assets/sprites/enemies/EnemigoAssets/tiburon/Damage.png" id="5_dmg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_atk0"]
+atlas = ExtResource("4_atk")
+region = Rect2(0, 0, 480, 216)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_atk1"]
+atlas = ExtResource("4_atk")
+region = Rect2(508, 0, 480, 216)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_atk2"]
+atlas = ExtResource("4_atk")
+region = Rect2(1020, 0, 480, 216)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_atk3"]
+atlas = ExtResource("4_atk")
+region = Rect2(1545, 0, 480, 216)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_atk4"]
+atlas = ExtResource("4_atk")
+region = Rect2(2050, 0, 479, 216)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmg0"]
+atlas = ExtResource("5_dmg")
+region = Rect2(0, 0, 487, 229)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmg1"]
+atlas = ExtResource("5_dmg")
+region = Rect2(487, 0, 487, 229)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1a1nw"]
 atlas = ExtResource("2_edjh6")
@@ -19,8 +50,43 @@ region = Rect2(994, 0, 497, 216)
 atlas = ExtResource("2_edjh6")
 region = Rect2(1491, 0, 497, 216)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk0"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 0, 480, 230)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_il2ri"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_atk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_atk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_atk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_atk3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_atk4")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmg0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmg1")
+}],
+"loop": false,
+"name": &"damage",
+"speed": 10.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1a1nw")
@@ -35,26 +101,35 @@ animations = [{
 "texture": SubResource("AtlasTexture_grt3g")
 }],
 "loop": true,
-"name": &"EnemiIdle",
+"name": &"idle",
 "speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk0")
+}],
+"loop": false,
+"name": &"walk",
+"speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7coaw"]
-size = Vector2(121, 37)
+size = Vector2(121, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_flqsk"]
-size = Vector2(109, 31)
+size = Vector2(128, 42)
 
 [node name="EnemigoBasico" type="CharacterBody2D" unique_id=871177997 groups=["enemigos"]]
 collision_layer = 2
 collision_mask = 8
+motion_mode = 1
 script = ExtResource("1_hr13c")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=277095933]
 scale = Vector2(0.3, 0.3)
 sprite_frames = SubResource("SpriteFrames_il2ri")
-animation = &"EnemiIdle"
-frame_progress = 0.23360987
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=908367530]
 position = Vector2(-0.5, -0.5)
@@ -65,9 +140,6 @@ debug_color = Color(1, 0.2, 0.2, 0.45)
 collision_layer = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDano" unique_id=1536930101]
-position = Vector2(13.5, 1.5)
+position = Vector2(10, 0)
 shape = SubResource("RectangleShape2D_flqsk")
 debug_color = Color(1, 0.4, 0.1, 0.3)
-
-[node name="VisibleOnScreenEnabler2D" type="VisibleOnScreenEnabler2D" parent="." unique_id=1854916344]
-rect = Rect2(-86, -36, 166, 75)

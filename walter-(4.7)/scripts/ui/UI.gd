@@ -7,6 +7,9 @@ extends CanvasLayer
 @onready var menu_pausa: CanvasLayer = $Node2D   # ← nombre real del nodo de pausa
 
 # Exportamos las dos texturas para asignarlas fácilmente desde el Inspector
+const TEXTURA_TANQUE_LLENO_DEFAULT: Texture2D = preload("res://assets/sprites/player/tanqueOxigeno.png")
+const TEXTURA_TANQUE_ROTO_DEFAULT: Texture2D = preload("res://assets/sprites/player/tanqueOxigenoDañado.png")
+
 @export var textura_tanque_lleno: Texture2D
 @export var textura_tanque_roto: Texture2D
 
@@ -16,6 +19,11 @@ extends CanvasLayer
 @onready var tanque3: TextureRect = $Tanque3
 
 func _ready() -> void:
+	if textura_tanque_lleno == null:
+		textura_tanque_lleno = TEXTURA_TANQUE_LLENO_DEFAULT
+	if textura_tanque_roto == null:
+		textura_tanque_roto = TEXTURA_TANQUE_ROTO_DEFAULT
+
 	if panel_inventario:
 		panel_inventario.visible = false
 
@@ -23,7 +31,7 @@ func _ready() -> void:
 	if btn_pausa and menu_pausa:
 		btn_pausa.pressed.connect(_on_pausa_pressed)
 
-	var jugador = get_tree().get_first_node_in_group("jugadores")
+	var jugador := get_tree().get_first_node_in_group("jugadores")
 	if jugador:
 		if jugador.has_signal("salud_cambiada"):
 			jugador.salud_cambiada.connect(_on_salud_cambiada)
@@ -31,6 +39,15 @@ func _ready() -> void:
 			jugador.bilis_cambiada.connect(_on_bilis_cambiada)
 		if jugador.has_signal("inventario_alternado"):
 			jugador.inventario_alternado.connect(_on_inventario_alternado)
+
+		if barra_salud and "salud_maxima" in jugador:
+			barra_salud.max_value = jugador.salud_maxima
+		if barra_bilis and "bilis_maxima" in jugador:
+			barra_bilis.max_value = jugador.bilis_maxima
+		if "salud_actual" in jugador and "tanques_reserva" in jugador:
+			_on_salud_cambiada(jugador.salud_actual, jugador.tanques_reserva)
+		if "bilis_actual" in jugador:
+			_on_bilis_cambiada(jugador.bilis_actual)
 
 func _on_salud_cambiada(salud: float, tanques: int) -> void:
 	if barra_salud:
@@ -41,12 +58,13 @@ func _on_salud_cambiada(salud: float, tanques: int) -> void:
 
 func actualizar_tanques(cantidad: int) -> void:
 	# Si la cantidad de tanques es suficiente, se asigna la textura llena; si no, la de tanque roto
-	if tanque1:
-		tanque1.texture = textura_tanque_lleno if cantidad >= 1 else textura_tanque_roto
-	if tanque2:
-		tanque2.texture = textura_tanque_lleno if cantidad >= 2 else textura_tanque_roto
-	if tanque3:
-		tanque3.texture = textura_tanque_lleno if cantidad >= 3 else textura_tanque_roto
+	var llena: Texture2D = textura_tanque_lleno if textura_tanque_lleno != null else TEXTURA_TANQUE_LLENO_DEFAULT
+	var rota: Texture2D = textura_tanque_roto if textura_tanque_roto != null else TEXTURA_TANQUE_ROTO_DEFAULT
+	var tanques: Array[TextureRect] = [tanque1, tanque2, tanque3]
+	for i: int in tanques.size():
+		var t: TextureRect = tanques[i]
+		if t:
+			t.texture = llena if cantidad >= (i + 1) else rota
 
 func _on_bilis_cambiada(nuevo_valor: float) -> void:
 	if barra_bilis:

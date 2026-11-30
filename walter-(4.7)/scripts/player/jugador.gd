@@ -7,9 +7,15 @@ var estado_anim: AnimationNodeStateMachinePlayback
 var atacando: bool = false
 var id_ataque: int = 0
 @export var recarga_ataque: float = 0.5   # segundos entre un ataque y el siguiente
+@export var dano_ataque: float = 25.0
+@export var duracion_zona_ataque: float = 0.25
 var tiempo_recarga_ataque: float = 0.0
-# --- Para disparo ---
+var enemigos_golpeados_ataque: Array[Node] = []
+# --- Para disparo / zona de ataque ---
 @onready var punto_disparo: Marker2D = $PuntoDisparo
+@onready var zona_ataque: Area2D = get_node_or_null("ZonaAtaque")
+@onready var colision_ataque: CollisionShape2D = get_node_or_null("ZonaAtaque/CollisionShape2D")
+@onready var camara: Camera2D = get_node_or_null("Camera2D")
 # --- Gancho (opcional: si no existe el nodo, el juego funciona igual) ---
 @onready var gancho: Node = get_node_or_null("Gancho")
 @export var rapidez_gancho: float = 2500.0
@@ -85,6 +91,7 @@ var bilis_actual: float = 0.0
 
 # --- Arpón ---
 @export var arpon_scene: PackedScene
+@export var pantalla_muerte_scene: PackedScene = preload("res://scenes/ui/PantallaMuerte.tscn")
 
 # --- Joystick de apuntado (móvil) ---
 var joystick_arpon: Control = null
@@ -105,6 +112,13 @@ var tiempo_dash_restante: float = 0.0
 var tiempo_recarga_dash: float = 0.0
 var tiempo_retroceso: float = 0.0
 var tiempo_bloqueo_control: float = 0.0
+var muerto: bool = false
+var tiempo_pasos: float = 0.0
+var tiempo_respiracion: float = 4.5
+var _shake_intensidad: float = 0.0
+var _shake_duracion: float = 0.0
+var _shake_tiempo: float = 0.0
+var _camara_offset_base: Vector2 = Vector2.ZERO
 
 # Signals
 signal salud_cambiada(salud, tanques)
@@ -122,9 +136,19 @@ func _ready() -> void:
 	estado_anim = arbol.get("parameters/playback")
 	arbol.animation_finished.connect(_on_animacion_terminada)
 
+	if zona_ataque:
+		zona_ataque.monitoring = false
+		zona_ataque.body_entered.connect(_on_zona_ataque_body_entered)
+		zona_ataque.area_entered.connect(_on_zona_ataque_area_entered)
+	if colision_ataque:
+		colision_ataque.disabled = true
+	if camara:
+		_camara_offset_base = camara.offset
+
 	salud_actual = salud_maxima
 	salud_cambiada.emit(salud_actual, tanques_reserva)
 	bilis_cambiada.emit(bilis_actual)
+	AudioManager.reproducir_musica_exploracion()
 
 # Buscar el joystick de apuntado
 	var controles = get_tree().get_first_node_in_group("controles_tactiles")
@@ -140,12 +164,13 @@ func _ready() -> void:
 		SaveManager.remove_meta("cargar_al_iniciar")
 
 func _on_joystick_disparar(dir: Vector2) -> void:
-	# Forzamos el disparo en la dirección del stick
-	_disparar_en_direccion(dir)
+	# Forzamos el ataque hacia la dirección del stick
+	_ejecutar_ataque(dir)
 	
 func _on_animacion_terminada(anim_name: StringName) -> void:
 	if anim_name == "attack":
 		atacando = false
+		_desactivar_zona_ataque()
 
 # Salto con Espacio o W. W va en una acción aparte ("saltar_alterno")
 # para que en el gancho W sirva para subir sin soltarte.
@@ -182,8 +207,12 @@ func calcular_salto() -> void:
 	vel_doble_salto = -sqrt(2.0 * grav_subida * altura_doble_salto)
 
 func _physics_process(delta: float) -> void:
-	
 	if get_tree().paused:
+		return
+
+	_actualizar_temblor(delta)
+
+	if muerto:
 		return
 		
 	var direccion: float = Input.get_axis("mover_izquierda", "mover_derecha")
@@ -274,12 +303,26 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, objetivo, control_en_impulso * delta)
 		else:
 			velocity.x = objetivo
-		if direccion != 0.0:
+		if direccion != 0.0 and not atacando:
 			mirando = signf(direccion)
 
 	move_and_slide()
 
 	actualizar_pared(direccion)
+
+	# --- Sonidos de pasos y respiración submarina ---
+	if is_on_floor() and absf(velocity.x) > 80.0 and not esta_haciendo_dash and not en_pared:
+		tiempo_pasos -= delta
+		if tiempo_pasos <= 0.0:
+			AudioManager.reproducir_sfx("pasos", -9.0, 0.12)
+			tiempo_pasos = 0.28
+	else:
+		tiempo_pasos = 0.05
+
+	tiempo_respiracion -= delta
+	if tiempo_respiracion <= 0.0:
+		AudioManager.reproducir_sfx("respiracion", -18.0, 0.06)
+		tiempo_respiracion = randf_range(6.0, 8.5)
 
 	# --- Control de Animación ---
 	actualizar_animacion(0.0 if en_pared else direccion)
@@ -469,13 +512,15 @@ func actualizar_animacion(dir: float) -> void:
 	if estado_anim == null:
 		return
 
+	# El ataque no se interrumpe ni voltea repentinamente hasta que termine
+	if atacando:
+		return
+
 	# Voltear el sprite
 	sprite.flip_h = mirando < 0.0
 	punto_disparo.position.x = abs(punto_disparo.position.x) * mirando
-
-	# El ataque no se interrumpe hasta que termine
-	if atacando:
-		return
+	if zona_ataque:
+		zona_ataque.scale.x = mirando
 
 	var nuevo: String = "walk" if dir != 0.0 else "idle"
 	if estado_anim.get_current_node() != nuevo:
@@ -510,6 +555,7 @@ func ejecutar_dash() -> void:
 
 	# Flash del dash
 	modulate = Color(0.6, 1.2, 1.5)
+	AudioManager.reproducir_sfx("dash", -4.0, 0.08)
 
 func terminar_dash() -> void:
 	esta_haciendo_dash = false
@@ -520,9 +566,6 @@ func terminar_dash() -> void:
 func atacar() -> void:
 	if tiempo_recarga_ataque > 0.0:
 		return
-	if arpon_scene == null:
-		push_warning("No se ha asignado la escena del arpón (arpon_scene)")
-		return
 
 	var dir: Vector2
 
@@ -530,42 +573,100 @@ func atacar() -> void:
 	if joystick_arpon and joystick_arpon.is_aiming():
 		dir = joystick_arpon.get_direction().normalized()
 	else:
-		dir = (get_global_mouse_position() - punto_disparo.global_position).normalized()
+		dir = (get_global_mouse_position() - global_position).normalized()
 
 	if dir == Vector2.ZERO:
 		dir = Vector2(mirando, 0.0)
 
-	_disparar_en_direccion(dir)
+	_ejecutar_ataque(dir)
 
-func _disparar_en_direccion(dir: Vector2) -> void:
+func _ejecutar_ataque(dir: Vector2) -> void:
 	if tiempo_recarga_ataque > 0.0:
-		return
-	if arpon_scene == null:
 		return
 
 	tiempo_recarga_ataque = recarga_ataque
+	if absf(dir.x) > 0.05:
+		mirando = -1.0 if dir.x < 0.0 else 1.0
 
-	var arpon = arpon_scene.instantiate()
-	arpon.direccion = dir
-	arpon.global_position = punto_disparo.global_position
-	get_parent().add_child(arpon)
+	sprite.flip_h = mirando < 0.0
+	enemigos_golpeados_ataque.clear()
 
-	mirando = -1.0 if dir.x < 0.0 else 1.0
-	recuperar_bilis(ganancia_bilis_por_golpe)
+	# Activar zona de ataque invisible solo durante el golpe
+	if zona_ataque and colision_ataque:
+		zona_ataque.scale.x = mirando
+		colision_ataque.disabled = false
+		zona_ataque.monitoring = true
+		call_deferred("_aplicar_danio_en_zona")
 
 	# Animación
 	atacando = true
 	id_ataque += 1
 	var mi_id: int = id_ataque
 	estado_anim.start("attack")
+	AudioManager.reproducir_sfx("ataque_jugador", -2.0, 0.1)
 
-	modulate = Color(1.5, 1.5, 1.5)
-	await get_tree().create_timer(0.07).timeout
-	modulate = Color(1, 1, 1)
+	await get_tree().create_timer(duracion_zona_ataque).timeout
+	if is_inside_tree() and mi_id == id_ataque:
+		_desactivar_zona_ataque()
 
-	await get_tree().create_timer(0.5).timeout
-	if mi_id == id_ataque:
+	var restante: float = maxf(0.5 - duracion_zona_ataque, 0.0)
+	if restante > 0.0:
+		await get_tree().create_timer(restante).timeout
+	if is_inside_tree() and mi_id == id_ataque:
 		atacando = false
+
+func _desactivar_zona_ataque() -> void:
+	if colision_ataque:
+		colision_ataque.set_deferred("disabled", true)
+	if zona_ataque:
+		zona_ataque.set_deferred("monitoring", false)
+
+func _aplicar_danio_en_zona() -> void:
+	if zona_ataque == null:
+		return
+	for body: Node2D in zona_ataque.get_overlapping_bodies():
+		_intentar_golpear_objetivo(body)
+	for area: Area2D in zona_ataque.get_overlapping_areas():
+		_intentar_golpear_objetivo(area)
+
+func _on_zona_ataque_body_entered(body: Node2D) -> void:
+	_intentar_golpear_objetivo(body)
+
+func _on_zona_ataque_area_entered(area: Area2D) -> void:
+	_intentar_golpear_objetivo(area)
+
+func _intentar_golpear_objetivo(objetivo: Node) -> void:
+	if objetivo == null or objetivo == self or objetivo in enemigos_golpeados_ataque:
+		return
+	if objetivo.is_in_group("enemigos") and objetivo.has_method("recibir_danio"):
+		enemigos_golpeados_ataque.append(objetivo)
+		objetivo.recibir_danio(dano_ataque)
+		recuperar_bilis(ganancia_bilis_por_golpe)
+		sacudir_camara(45.0, 0.12)
+		var punto_fx: Vector2 = global_position + Vector2(mirando * 180.0, -40.0)
+		if objetivo is Node2D:
+			punto_fx = global_position.lerp((objetivo as Node2D).global_position, 0.55)
+		var palabras: Array[String] = ["PAW!", "ZAS!", "POW!"]
+		EfectoImpacto.lanzar(self, punto_fx, palabras[randi() % palabras.size()], Color(0.45, 0.96, 0.85), 1.35, Color(1.0, 0.92, 0.35))
+
+func sacudir_camara(intensidad: float = 120.0, duracion: float = 0.28) -> void:
+	if camara == null:
+		return
+	_shake_intensidad = maxf(_shake_intensidad, intensidad)
+	_shake_duracion = maxf(duracion, 0.05)
+	_shake_tiempo = _shake_duracion
+
+func _actualizar_temblor(delta: float) -> void:
+	if camara == null or _shake_tiempo <= 0.0:
+		return
+	_shake_tiempo = maxf(_shake_tiempo - delta, 0.0)
+	if _shake_tiempo <= 0.0:
+		_shake_intensidad = 0.0
+		camara.offset = _camara_offset_base
+	else:
+		var factor: float = _shake_tiempo / maxf(_shake_duracion, 0.001)
+		var amp: float = _shake_intensidad * factor
+		camara.offset = _camara_offset_base + Vector2(randf_range(-amp, amp), randf_range(-amp, amp))
 
 func recuperar_bilis(cantidad: float) -> void:
 	bilis_actual = clamp(bilis_actual + cantidad, 0.0, bilis_maxima)
@@ -576,26 +677,51 @@ func intentar_curacion() -> void:
 		bilis_actual -= costo_curacion
 		curar(curacion_cantidad)
 		bilis_cambiada.emit(bilis_actual)
+		AudioManager.reproducir_sfx("curar", -2.0, 0.05)
 
 # origen: posición de lo que hizo daño (para saber hacia dónde empujar)
 func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
-	if invulnerable:
+	if invulnerable or muerto:
 		return
 
+	AudioManager.reproducir_sfx("danio_jugador", -1.0, 0.08)
+	var tanque_roto: bool = false
 	salud_actual -= cantidad
 	if salud_actual <= 0:
 		if tanques_reserva > 0:
 			tanques_reserva -= 1
 			salud_actual = salud_maxima
+			tanque_roto = true
+			AudioManager.reproducir_sfx("respiracion", -6.0, 0.05)
 		else:
+			salud_actual = 0.0
+			salud_cambiada.emit(salud_actual, tanques_reserva)
+			AudioManager.reproducir_sfx("vida_baja", -2.0, 0.0)
+			sacudir_camara(190.0, 0.4)
+			EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -60.0), "CRACK!", Color(1.0, 0.25, 0.2), 1.8, Color(1.0, 0.85, 0.25))
 			morir()
 			return
+	elif salud_actual <= 30.0:
+		AudioManager.reproducir_sfx("vida_baja", -3.0, 0.0)
 	salud_cambiada.emit(salud_actual, tanques_reserva)
+
+	sacudir_camara(175.0 if tanque_roto else 125.0, 0.36 if tanque_roto else 0.26)
+	var punto_golpe: Vector2 = global_position if origen == Vector2.INF else global_position.lerp(origen, 0.35)
+	EfectoImpacto.lanzar(
+		self,
+		punto_golpe + Vector2(0.0, -50.0),
+		"CRACK!" if tanque_roto else "BAM!",
+		Color(1.0, 0.3, 0.22),
+		1.7 if tanque_roto else 1.4,
+		Color(1.0, 0.88, 0.3)
+	)
 
 	if esta_haciendo_dash:
 		terminar_dash()
 	if gancho:
 		gancho.soltar()
+	atacando = false
+	_desactivar_zona_ataque()
 	en_pared = false
 	var lado: float = -mirando
 	if origen != Vector2.INF and global_position.x != origen.x:
@@ -609,9 +735,12 @@ func activar_invulnerabilidad() -> void:
 	invulnerable = true
 	var parpadeos: int = int(tiempo_invulnerable / 0.1)
 	for i in parpadeos:
+		if not is_inside_tree():
+			return
 		modulate.a = 0.3 if i % 2 == 0 else 1.0
 		await get_tree().create_timer(0.1).timeout
-	modulate.a = 1.0
+	if is_inside_tree():
+		modulate.a = 1.0
 	invulnerable = false
 
 func curar(cantidad: float) -> void:
@@ -619,4 +748,21 @@ func curar(cantidad: float) -> void:
 	salud_cambiada.emit(salud_actual, tanques_reserva)
 
 func morir() -> void:
-	get_tree().reload_current_scene()
+	if muerto:
+		return
+	muerto = true
+	invulnerable = false
+	if esta_haciendo_dash:
+		terminar_dash()
+	if gancho:
+		gancho.soltar()
+	atacando = false
+	_desactivar_zona_ataque()
+
+	if pantalla_muerte_scene == null:
+		get_tree().reload_current_scene()
+		return
+
+	var pantalla: Node = pantalla_muerte_scene.instantiate()
+	var destino: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	destino.add_child(pantalla)

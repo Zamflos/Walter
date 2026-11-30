@@ -5,28 +5,29 @@
 [ext_resource type="Texture2D" uid="uid://6kxdv60vy1fc" path="res://assets/sprites/enemies/boss1Assets/attckboss.png" id="2_trdvh"]
 [ext_resource type="Texture2D" uid="uid://c6xdgb4sbf4vb" path="res://assets/sprites/enemies/boss1Assets/spningstate.png" id="3_mfht6"]
 [ext_resource type="Texture2D" uid="uid://deg5vqek133q1" path="res://assets/sprites/enemies/boss1Assets/moveBossAsset.png" id="5_8udru"]
+[ext_resource type="Texture2D" uid="uid://dp4hynjk1a70k" path="res://assets/sprites/ui/menu/placa_titulo.png" id="6_placa"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_bywju"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_trdvh"]
 atlas = ExtResource("2_trdvh")
 region = Rect2(0, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_r4y5o"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_mfht6"]
 atlas = ExtResource("2_trdvh")
 region = Rect2(512, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_rwl5t"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_bywju"]
 atlas = ExtResource("2_trdvh")
 region = Rect2(1024, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fmx7f"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_r4y5o"]
 atlas = ExtResource("2_trdvh")
 region = Rect2(1536, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mx5f8"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwl5t"]
 atlas = ExtResource("2_trdvh")
 region = Rect2(2048, 0, 512, 512)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_5f7dd"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmx7f"]
 atlas = ExtResource("2_trdvh")
 region = Rect2(2560, 0, 512, 512)
 
@@ -106,6 +107,12 @@ region = Rect2(2560, 0, 512, 512)
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_trdvh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mfht6")
+}, {
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_bywju")
 }, {
 "duration": 1.0,
@@ -116,12 +123,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_fmx7f")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_mx5f8")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_5f7dd")
 }],
 "loop": false,
 "name": &"ataque",
@@ -146,9 +147,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_51r4u")
 }],
-"loop": false,
+"loop": true,
 "name": &"giro",
-"speed": 8.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -171,7 +172,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle",
-"speed": 6.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -194,16 +195,38 @@ animations = [{
 }],
 "loop": true,
 "name": &"mover",
-"speed": 9.0
+"speed": 12.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_48d6w"]
-size = Vector2(293.19998, 279.59998)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mfht6"]
+radius = 730.0
+height = 1460.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fyjua"]
 size = Vector2(89.18877, 53.492504)
 
-[node name="jefe1" type="CharacterBody2D" unique_id=1601600065]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_marco"]
+texture = ExtResource("6_placa")
+texture_margin_left = 40.0
+texture_margin_top = 20.0
+texture_margin_right = 40.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.05, 0.08, 0.08, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.78, 0.2, 0.16, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="jefe1" type="CharacterBody2D" unique_id=1601600065 groups=["enemigos"]]
 z_index = -1
 collision_layer = 2
 collision_mask = 8
@@ -212,18 +235,16 @@ script = ExtResource("1_trdvh")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1292604446]
 scale = Vector2(5, 5)
 sprite_frames = SubResource("SpriteFrames_7ksya")
-animation = &"giro"
+animation = &"ataque"
 frame = 5
 frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=177486040]
-position = Vector2(-1.9999771, 40.999947)
-scale = Vector2(5, 5)
-shape = SubResource("RectangleShape2D_48d6w")
+position = Vector2(0, 90)
+shape = SubResource("CapsuleShape2D_mfht6")
 
 [node name="Timer" type="Timer" parent="." unique_id=1272160978]
 wait_time = 3.0
-autostart = true
 
 [node name="ZonaDano" type="Area2D" parent="." unique_id=181238323]
 scale = Vector2(5, 5)
@@ -234,6 +255,56 @@ position = Vector2(1.228105, 1.2687453)
 scale = Vector2(4.9999995, 4.9999995)
 shape = SubResource("RectangleShape2D_fyjua")
 disabled = true
+
+[node name="BarraJefe" type="CanvasLayer" parent="." unique_id=1955102001]
+layer = 9
+visible = false
+
+[node name="Marco" type="Panel" parent="BarraJefe" unique_id=1955102002]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 18.0
+offset_right = 280.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_marco")
+
+[node name="Nombre" type="Label" parent="BarraJefe/Marco" unique_id=1955102003]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 8.0
+offset_bottom = 32.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.88, 0.9, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.06, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "COLOSO DE MORTERO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BarraVida" type="ProgressBar" parent="BarraJefe/Marco" unique_id=1955102004]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -30.0
+offset_right = -28.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+max_value = 350.0
+value = 350.0
+show_percentage = false
 
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
 [connection signal="frame_changed" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_frame_changed"]

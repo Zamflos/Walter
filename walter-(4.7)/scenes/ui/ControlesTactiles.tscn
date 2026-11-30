@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dbfwj7p28tj6c" path="res://assets/sprites/ui/Vector/Style A/button_bean.svg" id="4_7tinr"]
 [ext_resource type="Texture2D" uid="uid://cc0u0xx85vxtq" path="res://assets/sprites/ui/Sprites/Style A/Default/button_circle_wide.png" id="5_v7lop"]
 
-[node name="Node2D" type="CanvasLayer" unique_id=2127098196]
+[node name="Node2D" type="CanvasLayer" unique_id=2127098196 groups=["controles_tactiles"]]
 layer = 3
 
 [node name="JoystickMovimiento" type="Control" parent="." unique_id=1937278366]
@@ -67,6 +67,8 @@ offset_bottom = -114.76001
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_byqq0")
+es_movimiento = false
+es_apuntado = true
 
 [node name="Base" type="TextureRect" parent="JoystickArpon" unique_id=1983482595]
 layout_mode = 1

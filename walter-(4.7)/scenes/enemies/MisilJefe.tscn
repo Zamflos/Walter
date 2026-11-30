@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://c6x2n8p4q1r7w"]
+
+[ext_resource type="Script" path="res://scripts/enemies/misil_jefe.gd" id="1_misil"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/boss1Assets/misil_jefe.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_misil"]
+radius = 52.0
+height = 240.0
+
+[node name="MisilJefe" type="Area2D"]
+z_index = 6
+collision_layer = 16
+collision_mask = 1
+script = ExtResource("1_misil")
+
+[node name="Estela" type="Line2D" parent="."]
+z_index = 4
+width = 34.0
+default_color = Color(1, 0.52, 0.16, 0.55)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_misil")

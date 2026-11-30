@@ -304,6 +304,9 @@ transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition
 radius = 65.0
 height = 190.0
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ataque"]
+size = Vector2(145, 175)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_su64b"]
 atlas = ExtResource("16_qhgme")
 region = Rect2(2560, 0, 512, 512)
@@ -449,7 +452,7 @@ animations = [{
 }]
 
 [node name="Jugador" type="CharacterBody2D" unique_id=208515783 groups=["jugadores"]]
-collision_layer = 9
+collision_layer = 1
 collision_mask = 8
 script = ExtResource("1_kgd11")
 arpon_scene = ExtResource("2_yauuf")
@@ -477,6 +480,7 @@ shape = SubResource("CapsuleShape2D_3x76v")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=281917363]
 position = Vector2(17, -296)
 zoom = Vector2(0.15, 0.15)
+process_callback = 0
 limit_smoothed = true
 position_smoothing_enabled = true
 position_smoothing_speed = 1.0
@@ -489,7 +493,17 @@ position = Vector2(1, 21)
 [node name="Gancho" type="Node2D" parent="." unique_id=1099515303]
 position = Vector2(36, 3)
 script = ExtResource("5_3x76v")
-capas_enganchables = 9
+capas_enganchables = 8
+
+[node name="ZonaAtaque" type="Area2D" parent="." unique_id=1901122334]
+collision_layer = 4
+collision_mask = 2
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaAtaque" unique_id=1901122335]
+position = Vector2(105, 10)
+shape = SubResource("RectangleShape2D_ataque")
+disabled = true
 
 [node name="Punta" type="AnimatedSprite2D" parent="Gancho" unique_id=678293053]
 texture_filter = 4

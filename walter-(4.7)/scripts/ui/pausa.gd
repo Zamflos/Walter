@@ -8,7 +8,7 @@ extends CanvasLayer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	
+
 	if btn_continuar:
 		btn_continuar.pressed.connect(_on_continuar)
 	if btn_guardar:
@@ -18,9 +18,27 @@ func _ready() -> void:
 	if btn_menu:
 		btn_menu.pressed.connect(_on_menu)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if visible:
+			despausar()
+		elif not get_tree().paused:
+			pausar()
+
 func pausar() -> void:
+	var jugador: Node = get_tree().get_first_node_in_group("jugadores")
+	if jugador != null and "muerto" in jugador and jugador.muerto:
+		return
+
+	if btn_guardar:
+		btn_guardar.disabled = (jugador == null)
+	if btn_cargar:
+		btn_cargar.disabled = not SaveManager.existe_partida()
+
 	get_tree().paused = true
 	visible = true
+	if btn_continuar:
+		btn_continuar.grab_focus()
 
 func despausar() -> void:
 	get_tree().paused = false
@@ -30,14 +48,17 @@ func _on_continuar() -> void:
 	despausar()
 
 func _on_guardar() -> void:
-	var jugador = get_tree().get_first_node_in_group("jugadores")
+	var jugador: Node = get_tree().get_first_node_in_group("jugadores")
 	SaveManager.guardar(jugador)
 	despausar()
 
 func _on_cargar() -> void:
-	var jugador = get_tree().get_first_node_in_group("jugadores")
-	SaveManager.cargar(jugador)
-	despausar()
+	if not SaveManager.existe_partida():
+		return
+	SaveManager.set_meta("cargar_al_iniciar", true)
+	get_tree().paused = false
+	visible = false
+	get_tree().reload_current_scene()
 
 func _on_menu() -> void:
 	get_tree().paused = false

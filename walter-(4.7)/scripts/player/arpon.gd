@@ -16,8 +16,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
 	
-	await get_tree().create_timer(tiempo_de_vida).timeout
-	queue_free()
+	var timer: SceneTreeTimer = get_tree().create_timer(tiempo_de_vida)
+	timer.timeout.connect(queue_free)
 
 func _physics_process(delta: float) -> void:
 	position += direccion * velocidad * delta
@@ -30,7 +30,7 @@ func _on_body_entered(body: Node2D) -> void:
 		queue_free()   # Destruir el arpón al impactar
 	
 	# Si choca con el suelo o paredes (opcional)
-	elif body is StaticBody2D or body is TileMap:
+	elif body is StaticBody2D or body is TileMap or body is TileMapLayer:
 		queue_free()
 
 func _on_area_entered(area: Area2D) -> void:

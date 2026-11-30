@@ -90,6 +90,7 @@ func lanzar(objetivo: Vector2) -> void:
 	cuerda.visible = true
 	estado = Estado.LANZANDO
 	animar("lanzando")
+	AudioManager.reproducir_sfx("gancho", -3.0, 0.08)
 
 func avanzar_punta(delta: float) -> void:
 	var paso: float = rapidez_lanzamiento * delta
@@ -142,10 +143,17 @@ func animar(nombre: String) -> void:
 	var anim := punta as AnimatedSprite2D
 	if anim.sprite_frames == null:
 		return
-	if anim.sprite_frames.has_animation(nombre):
-		anim.play(nombre)
-	elif nombre == "regresando" and anim.sprite_frames.has_animation("lanzando"):
-		anim.play("lanzando")   # si no hay animación de regreso, usa la de lanzar
+	var candidatos: Array[String] = [nombre]
+	if nombre == "lanzando":
+		candidatos.append("lanzado")
+	elif nombre == "regresando":
+		candidatos.append("Regresando")
+		candidatos.append("lanzado")
+		candidatos.append("lanzando")
+	for candidato: String in candidatos:
+		if anim.sprite_frames.has_animation(candidato):
+			anim.play(candidato)
+			return
 
 func esta_enganchado() -> bool:
 	return estado == Estado.ENGANCHADO
