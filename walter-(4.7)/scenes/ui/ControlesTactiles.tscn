@@ -5,130 +5,270 @@
 [ext_resource type="Texture2D" uid="uid://bhdgam8416gfn" path="res://assets/sprites/ui/Sprites/Style A/Default/joystick_polygon_nub_b.png" id="2_1ijkt"]
 [ext_resource type="Texture2D" uid="uid://dbfwj7p28tj6c" path="res://assets/sprites/ui/Vector/Style A/button_bean.svg" id="4_7tinr"]
 [ext_resource type="Texture2D" uid="uid://cc0u0xx85vxtq" path="res://assets/sprites/ui/Sprites/Style A/Default/button_circle_wide.png" id="5_v7lop"]
+[ext_resource type="Script" path="res://scripts/ui/controles_tactiles.gd" id="6_ctrl"]
 
 [node name="Node2D" type="CanvasLayer" unique_id=2127098196 groups=["controles_tactiles"]]
 layer = 3
+script = ExtResource("6_ctrl")
 
 [node name="JoystickMovimiento" type="Control" parent="." unique_id=1937278366]
 layout_mode = 3
-anchor_left = 0.072000004
-anchor_top = 0.73200005
-anchor_right = 0.202
-anchor_bottom = 0.95
-offset_left = -7.1600037
-offset_top = -0.040039063
-offset_right = -0.34313965
-offset_bottom = 4.999939
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = -232.0
+offset_right = 234.0
+offset_bottom = -42.0
+grow_vertical = 0
 script = ExtResource("1_byqq0")
-metadata/_edit_use_anchors_ = true
+deadzone = 0.2
+max_distance = 76.0
+solo_en_tactil = false
 
 [node name="Base" type="TextureRect" parent="JoystickMovimiento" unique_id=1267427722]
+modulate = Color(0.85, 0.96, 1, 0.72)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.040000003
-anchor_top = 0.012
-anchor_right = 0.98553395
-anchor_bottom = 1.0211319
-offset_left = 0.07132721
-offset_top = 0.05599308
-offset_right = -0.00091552734
-offset_bottom = 0.03302002
-texture = ExtResource("2_1ijkt")
-metadata/_edit_use_anchors_ = true
-
-[node name="Stick" type="TextureRect" parent="JoystickMovimiento" unique_id=1309431734]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.162
-anchor_top = 0.142
-anchor_right = 0.8641197
-anchor_bottom = 0.88327503
-offset_left = -0.061130524
-offset_top = -0.003976822
-offset_right = 0.031417847
-offset_bottom = 0.04396057
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_1ijkt")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stick" type="TextureRect" parent="JoystickMovimiento" unique_id=1309431734]
+modulate = Color(0.92, 1, 1, 0.92)
+layout_mode = 0
+offset_left = 51.0
+offset_top = 51.0
+offset_right = 139.0
+offset_bottom = 139.0
+mouse_filter = 2
 texture = ExtResource("1_qfjwj")
-metadata/_edit_use_anchors_ = true
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EtiquetaMov" type="Label" parent="JoystickMovimiento"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_top = 2.0
+offset_right = 70.0
+offset_bottom = 26.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.85, 0.96, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0.03, 0.08, 0.12, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "MOVER / APUNTAR"
+horizontal_alignment = 1
 
 [node name="JoystickArpon" type="Control" parent="." unique_id=122778359]
 layout_mode = 3
-anchor_left = 0.079
-anchor_top = 0.772
-anchor_right = 0.2
-anchor_bottom = 0.90800005
-offset_left = 1035.88
-offset_top = -116.84003
-offset_right = 981.0
-offset_bottom = -114.76001
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -456.0
+offset_top = -196.0
+offset_right = -306.0
+offset_bottom = -46.0
+grow_horizontal = 0
+grow_vertical = 0
 script = ExtResource("1_byqq0")
 es_movimiento = false
 es_apuntado = true
+deadzone = 0.22
+max_distance = 62.0
+solo_en_tactil = false
 
 [node name="Base" type="TextureRect" parent="JoystickArpon" unique_id=1983482595]
+modulate = Color(0.55, 0.95, 1, 0.78)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.11000001
-anchor_top = 0.09
-anchor_right = 0.90700006
-anchor_bottom = 0.91
-offset_left = -4.9591064e-05
-offset_right = 0.048606873
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_1ijkt")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Stick" type="TextureRect" parent="JoystickArpon" unique_id=929917802]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.19900002
-anchor_top = 0.261
-anchor_right = 0.83900005
-anchor_bottom = 0.84800005
-offset_left = -0.9000473
-offset_top = -8.100008
-offset_right = -0.9000473
-offset_bottom = -2.8000107
+modulate = Color(0.75, 1, 0.98, 0.95)
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 110.0
+offset_bottom = 110.0
+mouse_filter = 2
 texture = ExtResource("1_qfjwj")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EtiquetaArpon" type="Label" parent="JoystickArpon"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = 2.0
+offset_right = 64.0
+offset_bottom = 26.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.7, 1, 0.98, 0.9)
+theme_override_colors/font_outline_color = Color(0.03, 0.08, 0.12, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "APUNTAR ARPÓN"
+horizontal_alignment = 1
 
 [node name="Control" type="Control" parent="." unique_id=1660476269]
 layout_mode = 3
-anchor_right = 0.031000001
-anchor_bottom = 0.056
-offset_right = 0.3199997
-offset_bottom = -0.3199997
-
-[node name="BotonSaltar" type="TouchScreenButton" parent="Control" unique_id=1636540243]
-position = Vector2(1139.0001, 564.00006)
-rotation = 3.1415925
-scale = Vector2(-1.3259063, -1.0494757)
-texture_normal = ExtResource("4_7tinr")
-action = "saltar"
-
-[node name="BotonDash" type="TouchScreenButton" parent="Control" unique_id=1510395752]
-position = Vector2(1107.0001, 567)
-rotation = 3.1415927
-scale = Vector2(0.7200001, -0.57388103)
-texture_normal = ExtResource("5_v7lop")
-action = "dash"
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -310.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
 
 [node name="BotonAtacar" type="TouchScreenButton" parent="Control" unique_id=629406248]
-position = Vector2(1141.0001, 673.00006)
-scale = Vector2(1.3637238, -1.0512244)
+modulate = Color(1, 0.78, 0.72, 0.88)
+position = Vector2(168, 178)
+scale = Vector2(1.45, 1.45)
 texture_normal = ExtResource("4_7tinr")
 action = "atacar"
+visibility_mode = 1
+
+[node name="Label" type="Label" parent="Control/BotonAtacar"]
+offset_left = 4.0
+offset_top = 18.0
+offset_right = 60.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "ATACAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BotonSaltar" type="TouchScreenButton" parent="Control" unique_id=1636540243]
+modulate = Color(0.75, 0.95, 1, 0.88)
+position = Vector2(174, 62)
+scale = Vector2(1.38, 1.38)
+texture_normal = ExtResource("4_7tinr")
+action = "saltar"
+visibility_mode = 1
+
+[node name="Label" type="Label" parent="Control/BotonSaltar"]
+offset_left = 4.0
+offset_top = 18.0
+offset_right = 60.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "SALTAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BotonDash" type="TouchScreenButton" parent="Control" unique_id=1510395752]
+modulate = Color(0.5, 0.98, 1, 0.88)
+position = Vector2(54, 114)
+scale = Vector2(0.74, 0.74)
+texture_normal = ExtResource("5_v7lop")
+action = "dash"
+visibility_mode = 1
+
+[node name="Label" type="Label" parent="Control/BotonDash"]
+offset_left = 10.0
+offset_top = 42.0
+offset_right = 118.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "DASH"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BotonCurar" type="TouchScreenButton" parent="Control" unique_id=1280130446]
-position = Vector2(1024, 674)
-scale = Vector2(1.406249, -1.0475938)
+modulate = Color(0.62, 1, 0.72, 0.88)
+position = Vector2(64, 18)
+scale = Vector2(1.18, 1.18)
 texture_normal = ExtResource("4_7tinr")
 action = "curar"
+visibility_mode = 1
+
+[node name="Label" type="Label" parent="Control/BotonCurar"]
+offset_left = 4.0
+offset_top = 18.0
+offset_right = 60.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "CURAR"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BotonArpon" type="TouchScreenButton" parent="Control" unique_id=1830339415]
-position = Vector2(912, 676)
-scale = Vector2(1.406249, -1.0476187)
+modulate = Color(0.95, 0.88, 0.55, 0.88)
+position = Vector2(56, 206)
+scale = Vector2(1.18, 1.18)
 texture_normal = ExtResource("4_7tinr")
 action = "gancho"
+visibility_mode = 1
+
+[node name="Label" type="Label" parent="Control/BotonArpon"]
+offset_left = 4.0
+offset_top = 18.0
+offset_right = 60.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "GANCHO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BotonBloquear" type="TouchScreenButton" parent="Control"]
+modulate = Color(1, 0.92, 0.45, 0.9)
+position = Vector2(180, -34)
+scale = Vector2(1.22, 1.22)
+texture_normal = ExtResource("4_7tinr")
+action = "bloquear"
+visibility_mode = 1
+
+[node name="Label" type="Label" parent="Control/BotonBloquear"]
+offset_left = 4.0
+offset_top = 18.0
+offset_right = 60.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "PARRY"
+horizontal_alignment = 1
+vertical_alignment = 1

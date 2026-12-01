@@ -48,6 +48,29 @@ func _ready() -> void:
 	mat.color_ramp = _rampa_alfa()
 
 	process_material = mat
+	if Settings:
+		if not Settings.ajustes_cambiados.is_connected(_aplicar_ajustes_particulas):
+			Settings.ajustes_cambiados.connect(_aplicar_ajustes_particulas)
+		_aplicar_ajustes_particulas()
+
+func _aplicar_ajustes_particulas() -> void:
+	var activo: bool = Settings.particulas_activas if Settings else true
+	visible = activo
+	set_physics_process(activo)
+	if not activo:
+		emitting = false
+		return
+	if Settings:
+		match Settings.calidad_grafica:
+			Settings.Calidad.BAJO:
+				fixed_fps = 20
+				amount = maxi(int(cantidad * 0.4), 6)
+			Settings.Calidad.MEDIO:
+				fixed_fps = 24
+				amount = maxi(int(cantidad * 0.65), 10)
+			_:
+				fixed_fps = 30
+				amount = cantidad
 
 func _physics_process(_delta: float) -> void:
 	if _padre == null:

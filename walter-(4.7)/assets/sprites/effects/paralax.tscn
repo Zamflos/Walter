@@ -12,13 +12,13 @@ z_index = -2
 texture_filter = 1
 scroll_scale = Vector2(0.4, 0.8)
 scroll_offset = Vector2(-21, -21)
-repeat_size = Vector2(5119.965, 0)
-repeat_times = 5
+repeat_size = Vector2(9917.45, 0)
+repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Parallax2D" unique_id=91453956]
 modulate = Color(0.42745098, 0.77254903, 0.4862745, 1)
-position = Vector2(-5973.9995, 2618.9998)
-scale = Vector2(5.002929, 8.003107)
+position = Vector2(-5947, 2012)
+scale = Vector2(9.684569, 17.82298)
 texture = ExtResource("1_sqy6e")
 centered = false
 
@@ -39,8 +39,8 @@ z_index = -4
 texture_filter = 1
 scroll_scale = Vector2(0.6, 0.1)
 scroll_offset = Vector2(-28, -562)
-repeat_size = Vector2(3656, 0)
-repeat_times = 9
+repeat_size = Vector2(3655.74, 0)
+repeat_times = 4
 
 [node name="Sprite2D" type="Sprite2D" parent="Parallax2D2" unique_id=939457451]
 modulate = Color(0.42745098, 0.77254903, 0.4862745, 1)

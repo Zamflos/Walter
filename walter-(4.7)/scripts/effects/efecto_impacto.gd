@@ -70,7 +70,9 @@ func _generar_lineas() -> void:
 		})
 
 func _generar_particulas() -> void:
-	var cantidad: int = 14
+	if Settings and not Settings.particulas_activas:
+		return
+	var cantidad: int = 14 if (Settings == null or Settings.calidad_grafica >= Settings.Calidad.MEDIO) else 6
 	for i: int in cantidad:
 		var ang: float = randf_range(0.0, TAU)
 		var vel: float = randf_range(420.0, 1180.0) * escala_efecto

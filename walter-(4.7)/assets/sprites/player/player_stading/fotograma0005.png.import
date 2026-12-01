@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3d6hbum1a5io"
-path="res://.godot/imported/fotograma0005.png-f37979c8cbba1cba66a5dd96e9ceabac.ctex"
+path.s3tc="res://.godot/imported/fotograma0005.png-f37979c8cbba1cba66a5dd96e9ceabac.s3tc.ctex"
+path.etc2="res://.godot/imported/fotograma0005.png-f37979c8cbba1cba66a5dd96e9ceabac.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/player/player_stading/fotograma0005.png"
-dest_files=["res://.godot/imported/fotograma0005.png-f37979c8cbba1cba66a5dd96e9ceabac.ctex"]
+dest_files=["res://.godot/imported/fotograma0005.png-f37979c8cbba1cba66a5dd96e9ceabac.s3tc.ctex", "res://.godot/imported/fotograma0005.png-f37979c8cbba1cba66a5dd96e9ceabac.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlrl5fud4i5bt"
-path="res://.godot/imported/JumpPlant 2_00000.png-b03180041afb0e64694ebb860a24ae90.ctex"
+path.s3tc="res://.godot/imported/JumpPlant 2_00000.png-b03180041afb0e64694ebb860a24ae90.s3tc.ctex"
+path.etc2="res://.godot/imported/JumpPlant 2_00000.png-b03180041afb0e64694ebb860a24ae90.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/PlantJump2/JumpPlant 2_00000.png"
-dest_files=["res://.godot/imported/JumpPlant 2_00000.png-b03180041afb0e64694ebb860a24ae90.ctex"]
+dest_files=["res://.godot/imported/JumpPlant 2_00000.png-b03180041afb0e64694ebb860a24ae90.s3tc.ctex", "res://.godot/imported/JumpPlant 2_00000.png-b03180041afb0e64694ebb860a24ae90.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

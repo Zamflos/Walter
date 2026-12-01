@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/panel_opciones.gd" id="1_popc"]
+
+[node name="PanelOpciones" type="VBoxContainer"]
+process_mode = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_popc")
+
+[node name="Titulo" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Opciones"
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 18
+current_tab = 0
+
+[node name="Gráficos" type="VBoxContainer" parent="Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 0
+
+[node name="FilaCalidad" type="HBoxContainer" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Gráficos/FilaCalidad"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Calidad gráfica"
+
+[node name="OptCalidad" type="OptionButton" parent="Tabs/Gráficos/FilaCalidad"]
+custom_minimum_size = Vector2(215, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="FilaFPS" type="HBoxContainer" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Gráficos/FilaFPS"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Límite de FPS"
+
+[node name="OptFPS" type="OptionButton" parent="Tabs/Gráficos/FilaFPS"]
+custom_minimum_size = Vector2(215, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="ChkFiltroAgua" type="CheckButton" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+button_pressed = true
+text = "Filtro submarino (shader de agua)"
+
+[node name="ChkParticulas" type="CheckButton" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+button_pressed = true
+text = "Partículas y burbujas"
+
+[node name="ChkVSync" type="CheckButton" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+button_pressed = true
+text = "Sincronización vertical (VSync)"
+
+[node name="ChkFullscreen" type="CheckButton" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Pantalla completa"
+
+[node name="Audio" type="VBoxContainer" parent="Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+metadata/_tab_index = 1
+
+[node name="Master" type="HBoxContainer" parent="Tabs/Audio"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Audio/Master"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Volumen Maestro"
+
+[node name="Slider" type="HSlider" parent="Tabs/Audio/Master"]
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="Valor" type="Label" parent="Tabs/Audio/Master"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Music" type="HBoxContainer" parent="Tabs/Audio"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Audio/Music"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Música"
+
+[node name="Slider" type="HSlider" parent="Tabs/Audio/Music"]
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="Valor" type="Label" parent="Tabs/Audio/Music"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SFX" type="HBoxContainer" parent="Tabs/Audio"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Audio/SFX"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Efectos (SFX)"
+
+[node name="Slider" type="HSlider" parent="Tabs/Audio/SFX"]
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="Valor" type="Label" parent="Tabs/Audio/SFX"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Controles" type="VBoxContainer" parent="Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+metadata/_tab_index = 2
+
+[node name="LblDispositivo" type="Label" parent="Tabs/Controles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Dispositivo detectado: PC"
+
+[node name="FilaTactil" type="HBoxContainer" parent="Tabs/Controles"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Controles/FilaTactil"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Botones en pantalla"
+
+[node name="OptTactil" type="OptionButton" parent="Tabs/Controles/FilaTactil"]
+custom_minimum_size = Vector2(220, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="ChkOcultarBotones" type="CheckButton" parent="Tabs/Controles"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Desactivar botones en pantalla"
+
+[node name="LblAyuda" type="Label" parent="Tabs/Controles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.9, 0.92, 0.85)
+theme_override_font_sizes/font_size = 15
+text = "Útil en teléfono/tablet si juegas con mando o quieres pantalla limpia."
+autowrap_mode = 3
+
+[node name="BtnVolver" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Volver"

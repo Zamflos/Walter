@@ -501,7 +501,15 @@ func recibir_danio(cantidad: float) -> void:
 	if is_inside_tree() and estado != Estado.TELEGRAFIA_GIRO:
 		modulate = _color_base
 
+func aplicar_knockback(impulso: Vector2) -> void:
+	if vida <= 0.0:
+		return
+	# El jefe es pesado: solo cede un pequeño retroceso cuando no embiste ni salta
+	if estado == Estado.ACECHANDO or estado == Estado.RECUPERACION:
+		velocity.x += impulso.x * 0.28
+
 func morir() -> void:
+	SaveManager.registrar_enemigo_derrotado(self)
 	EfectoImpacto.lanzar(self, global_position, "K.O.!!", Color(1.0, 0.88, 0.25), 2.8, Color(1.0, 0.35, 0.2))
 	if is_instance_valid(jugador) and jugador.has_method("sacudir_camara"):
 		jugador.sacudir_camara(185.0, 0.45)

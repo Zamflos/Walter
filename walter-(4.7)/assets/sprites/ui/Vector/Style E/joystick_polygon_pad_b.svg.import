@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ovcxdqmbsgf7"
-path="res://.godot/imported/joystick_polygon_pad_b.svg-91ca6b792b4a3af3da56e5354de7af44.ctex"
+path.s3tc="res://.godot/imported/joystick_polygon_pad_b.svg-91ca6b792b4a3af3da56e5354de7af44.s3tc.ctex"
+path.etc2="res://.godot/imported/joystick_polygon_pad_b.svg-91ca6b792b4a3af3da56e5354de7af44.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/ui/Vector/Style E/joystick_polygon_pad_b.svg"
-dest_files=["res://.godot/imported/joystick_polygon_pad_b.svg-91ca6b792b4a3af3da56e5354de7af44.ctex"]
+dest_files=["res://.godot/imported/joystick_polygon_pad_b.svg-91ca6b792b4a3af3da56e5354de7af44.s3tc.ctex", "res://.godot/imported/joystick_polygon_pad_b.svg-91ca6b792b4a3af3da56e5354de7af44.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

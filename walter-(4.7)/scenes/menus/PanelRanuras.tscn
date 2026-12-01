@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/panel_ranuras.gd" id="1_ranuras"]
+
+[node name="PanelRanuras" type="VBoxContainer"]
+process_mode = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_ranuras")
+
+[node name="Titulo" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Ranuras de Guardado"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.92, 0.88, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "Cada ranura guarda su propio progreso exclusivo."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Ranura1" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="VBoxContainer" parent="Ranura1"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Nombre" type="Label" parent="Ranura1/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.98, 0.9, 1)
+theme_override_font_sizes/font_size = 20
+text = "Ranura 1"
+
+[node name="Detalle" type="Label" parent="Ranura1/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.86, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Vacía"
+autowrap_mode = 3
+
+[node name="BtnAccion" type="Button" parent="Ranura1"]
+custom_minimum_size = Vector2(146, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 18
+text = "Cargar"
+
+[node name="BtnBorrar" type="Button" parent="Ranura1"]
+custom_minimum_size = Vector2(82, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 16
+text = "Borrar"
+
+[node name="Ranura2" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="VBoxContainer" parent="Ranura2"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Nombre" type="Label" parent="Ranura2/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.98, 0.9, 1)
+theme_override_font_sizes/font_size = 20
+text = "Ranura 2"
+
+[node name="Detalle" type="Label" parent="Ranura2/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.86, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Vacía"
+autowrap_mode = 3
+
+[node name="BtnAccion" type="Button" parent="Ranura2"]
+custom_minimum_size = Vector2(146, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 18
+text = "Cargar"
+
+[node name="BtnBorrar" type="Button" parent="Ranura2"]
+custom_minimum_size = Vector2(82, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 16
+text = "Borrar"
+
+[node name="Ranura3" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Info" type="VBoxContainer" parent="Ranura3"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Nombre" type="Label" parent="Ranura3/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.98, 0.9, 1)
+theme_override_font_sizes/font_size = 20
+text = "Ranura 3"
+
+[node name="Detalle" type="Label" parent="Ranura3/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.86, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Vacía"
+autowrap_mode = 3
+
+[node name="BtnAccion" type="Button" parent="Ranura3"]
+custom_minimum_size = Vector2(146, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 18
+text = "Cargar"
+
+[node name="BtnBorrar" type="Button" parent="Ranura3"]
+custom_minimum_size = Vector2(82, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 16
+text = "Borrar"
+
+[node name="BtnVolver" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Volver"

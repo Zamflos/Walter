@@ -6,15 +6,21 @@ extends CharacterBody2D
 var estado_anim: AnimationNodeStateMachinePlayback
 var atacando: bool = false
 var id_ataque: int = 0
-@export var recarga_ataque: float = 0.5   # segundos entre un ataque y el siguiente
+@export var recarga_ataque: float = 0.42   # segundos entre un ataque y el siguiente
 @export var dano_ataque: float = 25.0
-@export var duracion_zona_ataque: float = 0.25
+@export var duracion_zona_ataque: float = 0.22
+@export var fuerza_knockback_enemigo: float = 780.0
+@export var fuerza_recoil_golpe: float = 480.0
+@export var multiplicador_rebote_pogo: float = 0.92
 var tiempo_recarga_ataque: float = 0.0
 var enemigos_golpeados_ataque: Array[Node] = []
+var direccion_ataque_actual: Vector2 = Vector2.RIGHT
+var _recoil_aplicado_ataque: bool = false
 # --- Para disparo / zona de ataque ---
 @onready var punto_disparo: Marker2D = $PuntoDisparo
 @onready var zona_ataque: Area2D = get_node_or_null("ZonaAtaque")
 @onready var colision_ataque: CollisionShape2D = get_node_or_null("ZonaAtaque/CollisionShape2D")
+@onready var slash_visual: AnimatedSprite2D = get_node_or_null("ZonaAtaque/SlashVisual")
 @onready var camara: Camera2D = get_node_or_null("Camera2D")
 # --- Gancho (opcional: si no existe el nodo, el juego funciona igual) ---
 @onready var gancho: Node = get_node_or_null("Gancho")
@@ -39,42 +45,62 @@ var largo_cuerda: float = 0.0
 var modo_columpio: bool = false
 var enganche_iniciado: bool = false
 
-# --- Movimiento ---
-@export var velocidad_movimiento: float = 1200.0
-@export var multiplicador_aire: float = 1.25   # más rapidez horizontal en el aire = saltos más largos
+# --- Movimiento (física fluida bajo el agua) ---
+@export var velocidad_movimiento: float = 1160.0
+@export var multiplicador_aire: float = 1.18   # maniobrabilidad fluida nadando/flotando
+@export var aceleracion_suelo: float = 5400.0
+@export var frenado_suelo: float = 4000.0
+@export var aceleracion_aire: float = 3800.0
+@export var frenado_aire: float = 1650.0
+@export var inclinacion_max_agua: float = 0.085
 
-# --- Salto (se define por altura y tiempo; la gravedad se calcula sola) ---
-@export var altura_salto: float = 420.0        # qué tan alto sube (en píxeles)
-@export var tiempo_subida: float = 0.34        # segundos en llegar arriba (menos = menos flotante)
-@export var tiempo_caida: float = 0.28         # segundos en caer desde lo más alto
-@export var caida_maxima: float = 3500.0       # límite de velocidad al caer
-@export_range(0.0, 1.0) var corte_salto: float = 0.25  # al soltar salto, cuánto se conserva de la subida
-@export var tiempo_coyote: float = 0.1
-@export var tiempo_buffer_salto: float = 0.12
+# --- Salto y flotabilidad submarina (la gravedad se calcula sola) ---
+@export var altura_salto: float = 460.0        # impulso vertical en el agua
+@export var tiempo_subida: float = 0.42        # subida más ligera y fluida
+@export var tiempo_caida: float = 0.45         # caída amortiguada por el agua
+@export var caida_maxima: float = 1650.0       # velocidad terminal submarina
+@export_range(0.0, 1.0) var corte_salto: float = 0.42  # al soltar salto frena suave en el agua
+@export_range(0.2, 1.0) var gravedad_cuspide_factor: float = 0.62  # ingravidez en lo más alto del salto
+@export var tiempo_coyote: float = 0.12
+@export var tiempo_buffer_salto: float = 0.14
 
 # --- Doble salto ---
 @export var doble_salto_activo: bool = true
-@export var altura_doble_salto: float = 420.0
+@export var altura_doble_salto: float = 440.0
 
 # --- Pared (aferrarse, deslizar y saltar) ---
 @export var pared_activa: bool = true
-@export var velocidad_deslizar_pared: float = 300.0
-@export var impulso_salto_pared: float = 1800.0
+@export var velocidad_deslizar_pared: float = 220.0
+@export var impulso_salto_pared: float = 1750.0
 @export var bloqueo_control_salto_pared: float = 0.12
 var en_pared: bool = false
 var lado_pared: float = 0.0   # dirección para alejarse de la pared (1 o -1)
 
-# --- Dash (8 direcciones) ---
-@export var rapidez_dash: float = 3500.0
-@export var tiempo_dash: float = 0.16
+# --- Dash (8 direcciones, alargado y destructor de proyectiles) ---
+@export var rapidez_dash: float = 4000.0
+@export var tiempo_dash: float = 0.23
 @export var recarga_dash: float = 0.4
+@export var radio_elimina_proyectiles_dash: float = 240.0
 var esta_haciendo_dash: bool = false
 var direccion_dash: Vector2 = Vector2.RIGHT
 
+# --- Parry y Bloqueo (Tecla C / Clic Derecho / botón táctil PARRY) ---
+@export var ventana_parry: float = 0.22
+@export var recarga_parry: float = 0.45
+@export_range(0.1, 0.95) var reduccion_dano_bloqueo: float = 0.75
+@export var bilis_por_parry: float = 30.0
+@export var dano_contra_parry: float = 20.0
+@export var multiplicador_vel_bloqueo: float = 0.42
+var bloqueando: bool = false
+var tiempo_parry_restante: float = 0.0
+var tiempo_recarga_parry: float = 0.0
+var _flash_parry: float = 0.0
+
 # --- Daño (retroceso e invulnerabilidad) ---
 @export var tiempo_invulnerable: float = 1.0
-@export var fuerza_retroceso: Vector2 = Vector2(1200.0, -700.0)
-@export var duracion_retroceso: float = 0.15
+@export var fuerza_retroceso: Vector2 = Vector2(1150.0, -640.0)
+@export var duracion_retroceso: float = 0.22
+@export var arrastre_agua_retroceso: float = 2400.0
 var invulnerable: bool = false
 
 # --- Salud y Vidas ---
@@ -93,7 +119,8 @@ var bilis_actual: float = 0.0
 @export var arpon_scene: PackedScene
 @export var pantalla_muerte_scene: PackedScene = preload("res://scenes/ui/PantallaMuerte.tscn")
 
-# --- Joystick de apuntado (móvil) ---
+# --- Joysticks (móvil) ---
+var joystick_movimiento: Control = null
 var joystick_arpon: Control = null
 
 # --- Valores calculados del salto ---
@@ -119,6 +146,7 @@ var _shake_intensidad: float = 0.0
 var _shake_duracion: float = 0.0
 var _shake_tiempo: float = 0.0
 var _camara_offset_base: Vector2 = Vector2.ZERO
+var _efecto_dash_actual: EfectoRayosDash = null
 
 # Signals
 signal salud_cambiada(salud, tanques)
@@ -142,6 +170,9 @@ func _ready() -> void:
 		zona_ataque.area_entered.connect(_on_zona_ataque_area_entered)
 	if colision_ataque:
 		colision_ataque.disabled = true
+	if slash_visual:
+		slash_visual.visible = false
+		slash_visual.animation_finished.connect(_on_slash_terminado)
 	if camara:
 		_camara_offset_base = camara.offset
 
@@ -150,22 +181,38 @@ func _ready() -> void:
 	bilis_cambiada.emit(bilis_actual)
 	AudioManager.reproducir_musica_exploracion()
 
-# Buscar el joystick de apuntado
+	# Buscar los joysticks táctiles (movimiento y apuntado del arpón)
 	var controles = get_tree().get_first_node_in_group("controles_tactiles")
 	if controles:
+		joystick_movimiento = controles.get_node_or_null("JoystickMovimiento")
 		joystick_arpon = controles.get_node_or_null("JoystickArpon")
-		
-		# Conectar la señal para que al soltar el stick dispare
-		if joystick_arpon and joystick_arpon.has_signal("disparar_arpón"):
-			joystick_arpon.disparar_arpón.connect(_on_joystick_disparar)
-			# Cargar partida si venimos del botón "Cargar"
+		if joystick_arpon:
+			if joystick_arpon.has_signal("disparar_arpon"):
+				joystick_arpon.disparar_arpon.connect(_on_joystick_disparar)
+			elif joystick_arpon.has_signal("disparar_arpón"):
+				joystick_arpon.disparar_arpón.connect(_on_joystick_disparar)
+
+	# Cargar partida si venimos del botón "Cargar" o de Reintentar
 	if SaveManager.has_meta("cargar_al_iniciar") and SaveManager.get_meta("cargar_al_iniciar"):
 		SaveManager.cargar(self)
 		SaveManager.remove_meta("cargar_al_iniciar")
+	else:
+		SaveManager._contando_tiempo = true
+		if not SaveManager.existe_partida(SaveManager.ranura_actual):
+			SaveManager.programar_autoguardado(1.2)
+
+func _on_slash_terminado() -> void:
+	if slash_visual:
+		slash_visual.visible = false
 
 func _on_joystick_disparar(dir: Vector2) -> void:
-	# Forzamos el ataque hacia la dirección del stick
-	_ejecutar_ataque(dir)
+	# El joystick de apuntado lanza el arpón/gancho en la dirección elegida
+	if muerto or dir.length_squared() <= 0.001:
+		return
+	if gancho and gancho.has_method("lanzar_en_direccion"):
+		gancho.lanzar_en_direccion(dir)
+	elif gancho and gancho.has_method("lanzar"):
+		gancho.lanzar(gancho.global_position + dir.normalized() * 1400.0)
 	
 func _on_animacion_terminada(anim_name: StringName) -> void:
 	if anim_name == "attack":
@@ -188,6 +235,7 @@ func configurar_controles() -> void:
 	agregar_tecla("mover_arriba", KEY_UP)
 	agregar_tecla("mover_abajo", KEY_S)
 	agregar_tecla("mover_abajo", KEY_DOWN)
+	agregar_tecla("bloquear", KEY_C)
 
 func agregar_tecla(accion: String, tecla: Key) -> void:
 	if not InputMap.has_action(accion):
@@ -221,12 +269,21 @@ func _physics_process(delta: float) -> void:
 		tiempo_recarga_dash -= delta
 	if tiempo_recarga_ataque > 0.0:
 		tiempo_recarga_ataque -= delta
+	if tiempo_recarga_parry > 0.0:
+		tiempo_recarga_parry = maxf(tiempo_recarga_parry - delta, 0.0)
+	if tiempo_parry_restante > 0.0:
+		tiempo_parry_restante = maxf(tiempo_parry_restante - delta, 0.0)
+	if _flash_parry > 0.0:
+		_flash_parry = maxf(_flash_parry - delta, 0.0)
+		queue_redraw()
 
-	# --- Durante el dash: recto en la dirección elegida, sin gravedad ---
+	# --- Durante el dash: recto en la dirección elegida, sin gravedad, destruye proyectiles ---
 	if esta_haciendo_dash:
 		tiempo_dash_restante -= delta
+		_eliminar_proyectiles_en_dash()
 		velocity = direccion_dash * rapidez_dash
 		move_and_slide()
+		_eliminar_proyectiles_en_dash()
 		var choco: bool = (is_on_wall() and absf(direccion_dash.x) > 0.7) \
 				or (is_on_ceiling() and direccion_dash.y < -0.7) \
 				or (is_on_floor() and direccion_dash.y > 0.7)
@@ -235,28 +292,42 @@ func _physics_process(delta: float) -> void:
 		actualizar_animacion(mirando)
 		return
 
-	# --- Durante el retroceso por daño: sin control ---
+	# --- Durante el retroceso por daño: arrastre acuático suave sin control ---
 	if tiempo_retroceso > 0.0:
 		tiempo_retroceso -= delta
-		velocity.y = min(velocity.y + grav_caida * delta, caida_maxima)
+		velocity.x = move_toward(velocity.x, 0.0, arrastre_agua_retroceso * delta)
+		var g_ret: float = grav_subida * 0.85 if velocity.y < 0.0 else grav_caida * 0.85
+		velocity.y = minf(velocity.y + g_ret * delta, caida_maxima)
 		move_and_slide()
 		actualizar_animacion(0.0)
 		return
 
 	# --- Jalado por el gancho ---
 	if gancho and gancho.esta_enganchado():
+		if bloqueando:
+			terminar_bloqueo()
 		tirar_hacia_gancho(delta)
 		return
 	enganche_iniciado = false
 
-	# --- Suelo / Gravedad ---
+	# --- Control de Bloqueo / Parry (C, Clic Derecho o botón PARRY) ---
+	if Input.is_action_just_pressed("bloquear"):
+		iniciar_bloqueo()
+	elif bloqueando and not Input.is_action_pressed("bloquear"):
+		terminar_bloqueo()
+	if bloqueando:
+		queue_redraw()
+
+	# --- Suelo / Gravedad submarina con flotabilidad en cúspide ---
 	if is_on_floor():
 		contador_coyote = tiempo_coyote
 		recargar_habilidades_aereas()
 	else:
 		contador_coyote -= delta
 		var g: float = grav_subida if velocity.y < 0.0 else grav_caida
-		velocity.y = min(velocity.y + g * delta, caida_maxima)
+		if absf(velocity.y) < 220.0:
+			g *= gravedad_cuspide_factor
+		velocity.y = minf(velocity.y + g * delta, caida_maxima)
 
 	# --- Pegado a la pared: cae lento ---
 	if en_pared:
@@ -296,13 +367,20 @@ func _physics_process(delta: float) -> void:
 		var rapidez: float = velocidad_movimiento
 		if not is_on_floor():
 			rapidez *= multiplicador_aire
+		if bloqueando:
+			rapidez *= multiplicador_vel_bloqueo
 		var objetivo: float = direccion * rapidez
 		if tiempo_impulso > 0.0:
 			# Volando por el arpón: conserva el impulso y solo se desvía poco a poco
 			tiempo_impulso -= delta
 			velocity.x = move_toward(velocity.x, objetivo, control_en_impulso * delta)
 		else:
-			velocity.x = objetivo
+			var tasa: float
+			if is_on_floor():
+				tasa = aceleracion_suelo if direccion != 0.0 else frenado_suelo
+			else:
+				tasa = aceleracion_aire if direccion != 0.0 else frenado_aire
+			velocity.x = move_toward(velocity.x, objetivo, tasa * delta)
 		if direccion != 0.0 and not atacando:
 			mirando = signf(direccion)
 
@@ -512,21 +590,49 @@ func actualizar_animacion(dir: float) -> void:
 	if estado_anim == null:
 		return
 
+	# Durante el dash se mantiene su animación propia
+	if esta_haciendo_dash:
+		sprite.flip_h = mirando < 0.0
+		if estado_anim.get_current_node() != "dash":
+			estado_anim.start("dash")
+		return
+
 	# El ataque no se interrumpe ni voltea repentinamente hasta que termine
 	if atacando:
+		if sprite.rotation != 0.0:
+			sprite.rotation = 0.0
 		return
 
 	# Voltear el sprite
 	sprite.flip_h = mirando < 0.0
 	punto_disparo.position.x = abs(punto_disparo.position.x) * mirando
 	if zona_ataque:
-		zona_ataque.scale.x = mirando
+		zona_ataque.scale = Vector2.ONE
+		zona_ataque.rotation = 0.0 if mirando >= 0.0 else PI
+	if slash_visual:
+		slash_visual.flip_v = mirando < 0.0
+
+	# Inclinación fluida al desplazarse bajo el agua
+	var objetivo_rot: float = 0.0
+	if absf(velocity.x) > 90.0:
+		var factor_vel: float = clampf(velocity.x / maxf(velocidad_movimiento, 1.0), -1.0, 1.0)
+		var mult_agua: float = 1.0 if not is_on_floor() else 0.55
+		objetivo_rot = factor_vel * inclinacion_max_agua * mult_agua
+	sprite.rotation = lerpf(sprite.rotation, objetivo_rot, 0.2)
+	if absf(sprite.rotation) < 0.002 and objetivo_rot == 0.0:
+		sprite.rotation = 0.0
 
 	var nuevo: String = "walk" if dir != 0.0 else "idle"
 	if estado_anim.get_current_node() != nuevo:
 		estado_anim.travel(nuevo)
 
 func ejecutar_dash() -> void:
+	if bloqueando:
+		terminar_bloqueo()
+	if atacando:
+		atacando = false
+		_desactivar_zona_ataque()
+
 	var dir: Vector2 = Input.get_vector("mover_izquierda", "mover_derecha", "mover_arriba", "mover_abajo")
 
 	if en_pared:
@@ -553,63 +659,243 @@ func ejecutar_dash() -> void:
 	if not is_on_floor():
 		dash_aereo_disponible = false
 
-	# Flash del dash
-	modulate = Color(0.6, 1.2, 1.5)
-	AudioManager.reproducir_sfx("dash", -4.0, 0.08)
+	# Animación y orientación del sprite en 8 direcciones
+	sprite.flip_h = mirando < 0.0
+	punto_disparo.position.x = abs(punto_disparo.position.x) * mirando
+	if zona_ataque:
+		zona_ataque.scale.x = mirando
+	var dir_visual: Vector2 = direccion_dash if mirando >= 0.0 else -direccion_dash
+	sprite.rotation = dir_visual.angle()
+	if estado_anim != null:
+		estado_anim.start("dash")
+		if arbol and arbol.active:
+			arbol.advance(0.0)
+
+	# Estela de rayos eléctricos, flash cian y sonido del dash
+	if is_instance_valid(_efecto_dash_actual):
+		_efecto_dash_actual.detener_seguimiento(global_position)
+	_efecto_dash_actual = EfectoRayosDash.lanzar(self, global_position, direccion_dash)
+	modulate = Color(0.65, 1.35, 1.65, modulate.a)
+	sacudir_camara(32.0, 0.1)
+	AudioManager.reproducir_sfx("dash", -1.0, 0.08)
 
 func terminar_dash() -> void:
 	esta_haciendo_dash = false
 	tiempo_recarga_dash = recarga_dash
 	velocity *= 0.25   # frena al terminar para que no salga disparado
-	modulate = Color(1, 1, 1)
+	sprite.rotation = 0.0
+	modulate = Color(1.0, 1.0, 1.0, modulate.a)
+	if is_instance_valid(_efecto_dash_actual):
+		_efecto_dash_actual.detener_seguimiento(global_position)
+	_efecto_dash_actual = null
+
+func _eliminar_proyectiles_en_dash() -> void:
+	var arbol_escena: SceneTree = get_tree()
+	if arbol_escena == null:
+		return
+	var radio_mundo: float = radio_elimina_proyectiles_dash * maxf(absf(global_scale.x), 1.0)
+	var radio_sq: float = radio_mundo * radio_mundo
+	for proj: Node in arbol_escena.get_nodes_in_group("proyectiles_enemigos"):
+		if not is_instance_valid(proj) or not (proj is Node2D):
+			continue
+		if (proj as Node2D).global_position.distance_squared_to(global_position) <= radio_sq:
+			if proj.has_method("desintegrar_por_dash"):
+				proj.desintegrar_por_dash()
+			else:
+				proj.queue_free()
+
+func iniciar_bloqueo() -> void:
+	if muerto or esta_haciendo_dash or tiempo_retroceso > 0.0:
+		return
+	if atacando:
+		atacando = false
+		_desactivar_zona_ataque()
+	bloqueando = true
+	if tiempo_recarga_parry <= 0.0:
+		tiempo_parry_restante = ventana_parry
+		tiempo_recarga_parry = recarga_parry
+	AudioManager.reproducir_sfx("click_menu", -3.0, 0.12)
+	queue_redraw()
+
+func terminar_bloqueo() -> void:
+	if not bloqueando:
+		return
+	bloqueando = false
+	tiempo_parry_restante = 0.0
+	queue_redraw()
+
+func esta_en_ventana_parry() -> bool:
+	return bloqueando and tiempo_parry_restante > 0.0
+
+func ejecutar_parry_proyectil(proyectil: Node) -> void:
+	var origen_p: Vector2 = global_position + Vector2(mirando * 120.0, 0.0)
+	if is_instance_valid(proyectil) and proyectil is Node2D:
+		origen_p = (proyectil as Node2D).global_position
+		if proyectil.has_method("reflejar"):
+			var dir_devuelta: Vector2 = (origen_p - global_position).normalized()
+			if dir_devuelta == Vector2.ZERO:
+				dir_devuelta = Vector2(mirando, 0.0)
+			proyectil.reflejar(dir_devuelta)
+	_ejecutar_parry_exitoso(origen_p, false)
+
+func _ejecutar_parry_exitoso(origen: Vector2, contraatacar_cercanos: bool = true) -> void:
+	tiempo_parry_restante = 0.0
+	tiempo_recarga_parry = 0.0
+	_flash_parry = 0.28
+	recuperar_bilis(bilis_por_parry)
+	recargar_habilidades_aereas()
+	sacudir_camara(95.0, 0.18)
+	AudioManager.reproducir_sfx("ataque_jugador", 1.0, 0.06)
+
+	var punto_fx: Vector2 = global_position + Vector2(mirando * 90.0, -40.0)
+	if origen != Vector2.INF:
+		punto_fx = global_position.lerp(origen, 0.5)
+	EfectoImpacto.lanzar(self, punto_fx, "PARRY!!", Color(1.0, 0.92, 0.3), 1.85, Color(0.3, 0.98, 1.0))
+
+	# Contra-knockback y daño de contraataque a enemigos cuerpo a cuerpo cercanos
+	if contraatacar_cercanos and get_tree() != null:
+		var radio_contra: float = 520.0
+		for enemigo: Node in get_tree().get_nodes_in_group("enemigos"):
+			if not is_instance_valid(enemigo) or not (enemigo is Node2D):
+				continue
+			var pos_e: Vector2 = (enemigo as Node2D).global_position
+			var dist_e: float = pos_e.distance_to(global_position)
+			var dist_orig: float = pos_e.distance_to(origen) if origen != Vector2.INF else INF
+			if dist_e <= radio_contra or dist_orig <= 220.0:
+				var dir_e: Vector2 = (pos_e - global_position).normalized()
+				if dir_e == Vector2.ZERO:
+					dir_e = Vector2(mirando, -0.2).normalized()
+				if enemigo.has_method("recibir_danio"):
+					enemigo.recibir_danio(dano_contra_parry)
+				if enemigo.has_method("aplicar_knockback"):
+					enemigo.aplicar_knockback(dir_e * 960.0 + Vector2(0.0, -220.0))
+
+	_activar_invulnerabilidad_corta(0.45)
+	queue_redraw()
+
+func _activar_invulnerabilidad_corta(duracion: float) -> void:
+	invulnerable = true
+	await get_tree().create_timer(duracion).timeout
+	if is_inside_tree():
+		invulnerable = false
+
+func _draw() -> void:
+	if not bloqueando and _flash_parry <= 0.0:
+		return
+
+	var es_parry: bool = esta_en_ventana_parry() or _flash_parry > 0.0
+	var centro := Vector2(0.0, 12.0)
+	var radio_base: float = 118.0
+	var col_ext: Color = Color(1.0, 0.92, 0.3, 0.45) if es_parry else Color(0.25, 0.88, 1.0, 0.28)
+	var col_borde: Color = Color(1.0, 0.96, 0.65, 0.95) if es_parry else Color(0.42, 0.96, 1.0, 0.85)
+	var grosor: float = 11.0 if es_parry else 7.0
+
+	# Halo hexagonal submarino alrededor de Walter
+	var hex := PackedVector2Array()
+	for i: int in 7:
+		var ang: float = (TAU * float(i)) / 6.0
+		hex.append(centro + Vector2.RIGHT.rotated(ang) * radio_base)
+	draw_colored_polygon(hex.slice(0, 6), Color(col_ext.r, col_ext.g, col_ext.b, col_ext.a * 0.45))
+	draw_polyline(hex, col_borde, grosor, true)
+
+	# Arco frontal reforzado hacia donde mira Walter
+	var ang_frente: float = 0.0 if mirando >= 0.0 else PI
+	draw_arc(centro, radio_base + 14.0, ang_frente - 0.95, ang_frente + 0.95, 16, col_borde, grosor * 1.15, true)
 
 func atacar() -> void:
 	if tiempo_recarga_ataque > 0.0:
 		return
-
-	var dir: Vector2
-
-	# Preferimos el joystick si está apuntando
-	if joystick_arpon and joystick_arpon.is_aiming():
-		dir = joystick_arpon.get_direction().normalized()
-	else:
-		dir = (get_global_mouse_position() - global_position).normalized()
-
-	if dir == Vector2.ZERO:
-		dir = Vector2(mirando, 0.0)
-
+	var dir: Vector2 = _obtener_direccion_ataque()
 	_ejecutar_ataque(dir)
+
+func _obtener_direccion_ataque() -> Vector2:
+	# 1. En móvil: el joystick de movimiento controla las 8 direcciones al tocar Atacar
+	if joystick_movimiento and joystick_movimiento.has_method("get_direction"):
+		var dir_joy: Vector2 = joystick_movimiento.get_direction()
+		if dir_joy.length() > 0.28:
+			return _normalizar_direccion_8(dir_joy)
+
+	# 2. Teclas direccionales (WASD / Flechas): soporta las 8 direcciones (incluidas diagonales)
+	var dir_teclado: Vector2 = Input.get_vector("mover_izquierda", "mover_derecha", "mover_arriba", "mover_abajo")
+	if dir_teclado.length() > 0.25:
+		return _normalizar_direccion_8(dir_teclado)
+
+	# 3. En móvil real sin stick inclinado: golpea hacia donde mira (no hacia el botón tocado)
+	if Settings != null and Settings.es_dispositivo_movil() and Settings.debe_mostrar_controles_tactiles():
+		return Vector2(mirando, 0.0)
+
+	# 4. En PC sin teclas direccionales: apuntado con el mouse cuantizado a 8 direcciones
+	var delta_mouse: Vector2 = get_global_mouse_position() - global_position
+	if delta_mouse.length() > 30.0:
+		return _normalizar_direccion_8(delta_mouse)
+
+	return Vector2(mirando, 0.0)
+
+func _normalizar_direccion_8(dir: Vector2) -> Vector2:
+	if dir.length_squared() <= 0.001:
+		return Vector2(mirando, 0.0)
+	var paso: float = PI * 0.25 # 45 grados -> 8 direcciones exactas
+	var angulo_cuantizado: float = roundf(dir.angle() / paso) * paso
+	var res: Vector2 = Vector2.RIGHT.rotated(angulo_cuantizado)
+	if absf(res.x) < 0.01:
+		res.x = 0.0
+	if absf(res.y) < 0.01:
+		res.y = 0.0
+	return res.normalized()
+
+func _orientar_zona_ataque(dir_8: Vector2) -> void:
+	if zona_ataque == null:
+		return
+	# Siempre escala positiva en la hitbox para evitar problemas de colisión en 8 ángulos
+	zona_ataque.scale = Vector2.ONE
+	zona_ataque.rotation = dir_8.angle()
+	if slash_visual:
+		slash_visual.flip_v = dir_8.x < -0.05
 
 func _ejecutar_ataque(dir: Vector2) -> void:
 	if tiempo_recarga_ataque > 0.0:
 		return
+	if bloqueando:
+		terminar_bloqueo()
 
 	tiempo_recarga_ataque = recarga_ataque
-	if absf(dir.x) > 0.05:
-		mirando = -1.0 if dir.x < 0.0 else 1.0
+	var dir_8: Vector2 = _normalizar_direccion_8(dir)
+	direccion_ataque_actual = dir_8
+	_recoil_aplicado_ataque = false
+
+	if absf(dir_8.x) > 0.05:
+		mirando = -1.0 if dir_8.x < 0.0 else 1.0
 
 	sprite.flip_h = mirando < 0.0
+	sprite.rotation = 0.0
 	enemigos_golpeados_ataque.clear()
 
-	# Activar zona de ataque invisible solo durante el golpe
+	# Activar zona de ataque y slash visual orientados en cualquiera de las 8 direcciones
 	if zona_ataque and colision_ataque:
-		zona_ataque.scale.x = mirando
+		_orientar_zona_ataque(dir_8)
 		colision_ataque.disabled = false
 		zona_ataque.monitoring = true
 		call_deferred("_aplicar_danio_en_zona")
 
-	# Animación
+	if slash_visual:
+		slash_visual.visible = true
+		slash_visual.frame = 0
+		slash_visual.play("slash")
+
+	# Animación del personaje
 	atacando = true
 	id_ataque += 1
 	var mi_id: int = id_ataque
 	estado_anim.start("attack")
+	if arbol and arbol.active:
+		arbol.advance(0.0)
 	AudioManager.reproducir_sfx("ataque_jugador", -2.0, 0.1)
 
 	await get_tree().create_timer(duracion_zona_ataque).timeout
 	if is_inside_tree() and mi_id == id_ataque:
 		_desactivar_zona_ataque()
 
-	var restante: float = maxf(0.5 - duracion_zona_ataque, 0.0)
+	var restante: float = maxf(0.42 - duracion_zona_ataque, 0.0)
 	if restante > 0.0:
 		await get_tree().create_timer(restante).timeout
 	if is_inside_tree() and mi_id == id_ataque:
@@ -620,6 +906,8 @@ func _desactivar_zona_ataque() -> void:
 		colision_ataque.set_deferred("disabled", true)
 	if zona_ataque:
 		zona_ataque.set_deferred("monitoring", false)
+	if slash_visual and not slash_visual.is_playing():
+		slash_visual.visible = false
 
 func _aplicar_danio_en_zona() -> void:
 	if zona_ataque == null:
@@ -641,9 +929,32 @@ func _intentar_golpear_objetivo(objetivo: Node) -> void:
 	if objetivo.is_in_group("enemigos") and objetivo.has_method("recibir_danio"):
 		enemigos_golpeados_ataque.append(objetivo)
 		objetivo.recibir_danio(dano_ataque)
+
+		# Knockback direccional al enemigo golpeado
+		var impulso_enemigo: Vector2 = direccion_ataque_actual * fuerza_knockback_enemigo
+		if absf(direccion_ataque_actual.y) < 0.2:
+			impulso_enemigo.y = -170.0
+		if objetivo.has_method("aplicar_knockback"):
+			objetivo.aplicar_knockback(impulso_enemigo)
+
+		# Recoil / Pogo al jugador para un combate con peso físico en el agua (incluye diagonales)
+		if not _recoil_aplicado_ataque:
+			_recoil_aplicado_ataque = true
+			if direccion_ataque_actual.y > 0.5 and not is_on_floor():
+				velocity.y = vel_salto * multiplicador_rebote_pogo
+				if absf(direccion_ataque_actual.x) > 0.3:
+					velocity.x = -direccion_ataque_actual.x * fuerza_recoil_golpe * 0.65
+				recargar_habilidades_aereas()
+			elif direccion_ataque_actual.y < -0.5 and not is_on_floor():
+				velocity.y = maxf(velocity.y, 180.0)
+				if absf(direccion_ataque_actual.x) > 0.3:
+					velocity.x = -direccion_ataque_actual.x * fuerza_recoil_golpe * 0.55
+			elif absf(direccion_ataque_actual.x) > 0.5:
+				velocity.x = -direccion_ataque_actual.x * fuerza_recoil_golpe
+
 		recuperar_bilis(ganancia_bilis_por_golpe)
-		sacudir_camara(45.0, 0.12)
-		var punto_fx: Vector2 = global_position + Vector2(mirando * 180.0, -40.0)
+		sacudir_camara(50.0, 0.12)
+		var punto_fx: Vector2 = global_position + direccion_ataque_actual * 180.0
 		if objetivo is Node2D:
 			punto_fx = global_position.lerp((objetivo as Node2D).global_position, 0.55)
 		var palabras: Array[String] = ["PAW!", "ZAS!", "POW!"]
@@ -684,9 +995,21 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	if invulnerable or muerto:
 		return
 
-	AudioManager.reproducir_sfx("danio_jugador", -1.0, 0.08)
+	# Parry perfecto: 0 daño, reflejo/contraataque, +bilis y recarga aérea
+	if esta_en_ventana_parry():
+		_ejecutar_parry_exitoso(origen, true)
+		return
+
+	var fue_bloqueado: bool = bloqueando
+	var cantidad_final: float = cantidad
+	if fue_bloqueado:
+		cantidad_final = maxf(cantidad * (1.0 - reduccion_dano_bloqueo), 1.0)
+		AudioManager.reproducir_sfx("click_menu", 0.0, 0.08)
+	else:
+		AudioManager.reproducir_sfx("danio_jugador", -1.0, 0.08)
+
 	var tanque_roto: bool = false
-	salud_actual -= cantidad
+	salud_actual -= cantidad_final
 	if salud_actual <= 0:
 		if tanques_reserva > 0:
 			tanques_reserva -= 1
@@ -705,6 +1028,19 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 		AudioManager.reproducir_sfx("vida_baja", -3.0, 0.0)
 	salud_cambiada.emit(salud_actual, tanques_reserva)
 
+	if fue_bloqueado and not tanque_roto:
+		sacudir_camara(55.0, 0.12)
+		var punto_bloq: Vector2 = global_position + Vector2(mirando * 85.0, -35.0)
+		if origen != Vector2.INF:
+			punto_bloq = global_position.lerp(origen, 0.4)
+		EfectoImpacto.lanzar(self, punto_bloq, "BLOCK!", Color(0.42, 0.92, 1.0), 1.25, Color(0.95, 1.0, 1.0))
+		var lado_b: float = -mirando
+		if origen != Vector2.INF and absf(global_position.x - origen.x) > 8.0:
+			lado_b = signf(global_position.x - origen.x)
+		velocity.x = lado_b * 420.0
+		_activar_invulnerabilidad_corta(0.25)
+		return
+
 	sacudir_camara(175.0 if tanque_roto else 125.0, 0.36 if tanque_roto else 0.26)
 	var punto_golpe: Vector2 = global_position if origen == Vector2.INF else global_position.lerp(origen, 0.35)
 	EfectoImpacto.lanzar(
@@ -718,15 +1054,23 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 
 	if esta_haciendo_dash:
 		terminar_dash()
+	if bloqueando:
+		terminar_bloqueo()
 	if gancho:
 		gancho.soltar()
 	atacando = false
 	_desactivar_zona_ataque()
 	en_pared = false
+
 	var lado: float = -mirando
-	if origen != Vector2.INF and global_position.x != origen.x:
-		lado = signf(global_position.x - origen.x)
-	velocity = Vector2(lado * fuerza_retroceso.x, fuerza_retroceso.y)
+	var empuje_y: float = fuerza_retroceso.y
+	if origen != Vector2.INF:
+		var desde_origen: Vector2 = global_position - origen
+		if absf(desde_origen.x) > 8.0:
+			lado = signf(desde_origen.x)
+		if desde_origen.y < -60.0:
+			empuje_y = fuerza_retroceso.y * 1.15
+	velocity = Vector2(lado * fuerza_retroceso.x, empuje_y)
 	tiempo_retroceso = duracion_retroceso
 
 	activar_invulnerabilidad()
@@ -752,8 +1096,12 @@ func morir() -> void:
 		return
 	muerto = true
 	invulnerable = false
+	tiempo_retroceso = 0.0
+	velocity = Vector2.ZERO
 	if esta_haciendo_dash:
 		terminar_dash()
+	if bloqueando:
+		terminar_bloqueo()
 	if gancho:
 		gancho.soltar()
 	atacando = false

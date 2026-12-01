@@ -148,9 +148,9 @@ func _physics_process(delta: float) -> void:
 				_cambiar_estado(Estado.PERSECUCION)
 
 		Estado.HERIDO:
-			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
+			velocity.x = move_toward(velocity.x, 0.0, 1450.0 * delta)
 			_reproducir_anim("damage")
-			if tiempo_estado >= 0.28:
+			if tiempo_estado >= 0.30:
 				modulate = Color(1, 1, 1, 1)
 				_cambiar_estado(Estado.PERSECUCION)
 
@@ -217,11 +217,21 @@ func recibir_danio(cantidad: float) -> void:
 		return
 
 	if is_instance_valid(jugador):
-		velocity.x = signf(global_position.x - jugador.global_position.x) * 320.0
+		velocity.x = signf(global_position.x - jugador.global_position.x) * 520.0
+		if is_on_floor():
+			velocity.y = -240.0
 	_cambiar_estado(Estado.HERIDO)
 	modulate = Color(2.5, 2.5, 2.5, 1)
 
+func aplicar_knockback(impulso: Vector2) -> void:
+	if salud_actual <= 0.0:
+		return
+	velocity.x = impulso.x * 0.72
+	velocity.y = minf(velocity.y, -260.0 if impulso.y <= 0.0 else impulso.y * 0.45)
+	_cambiar_estado(Estado.HERIDO)
+
 func morir() -> void:
+	SaveManager.registrar_enemigo_derrotado(self)
 	EfectoImpacto.lanzar(self, global_position, "CRUSH!", Color(0.95, 0.55, 0.25), 1.4)
 	set_physics_process(false)
 	queue_free()

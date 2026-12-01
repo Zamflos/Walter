@@ -30,6 +30,7 @@ func configurar(destino: Vector2, nuevo_marcador: Node2D, nuevo_dano: float, dur
 	velocidad_lateral_subida = randf_range(-340.0, 340.0)
 
 func _ready() -> void:
+	add_to_group("proyectiles_enemigos")
 	rotation = -PI / 2.0
 	body_entered.connect(_on_body_entered)
 	if estela:
@@ -67,7 +68,7 @@ func _physics_process(delta: float) -> void:
 
 			for body: Node2D in get_overlapping_bodies():
 				if body.is_in_group("jugadores"):
-					_explotar(body)
+					_manejar_contacto_jugador(body)
 					return
 
 			if global_position.y >= punto_impacto.y:
@@ -92,7 +93,39 @@ func _on_body_entered(body: Node2D) -> void:
 	if fase != Fase.CAYENDO:
 		return
 	if body.is_in_group("jugadores"):
-		_explotar(body)
+		_manejar_contacto_jugador(body)
+
+func _manejar_contacto_jugador(body: Node2D) -> void:
+	if "esta_haciendo_dash" in body and body.esta_haciendo_dash:
+		desintegrar_por_dash()
+		return
+	if body.has_method("esta_en_ventana_parry") and body.esta_en_ventana_parry():
+		if body.has_method("ejecutar_parry_proyectil"):
+			body.ejecutar_parry_proyectil(self)
+		else:
+			reflejar(Vector2.UP)
+		return
+	_explotar(body)
+
+func desintegrar_por_dash() -> void:
+	if fase == Fase.EXPLOTADO or fase == Fase.ESPERANDO:
+		return
+	fase = Fase.EXPLOTADO
+	set_deferred("monitoring", false)
+	if is_instance_valid(marcador):
+		marcador.queue_free()
+	AudioManager.reproducir_sfx("dash", -5.0, 0.14)
+	EfectoImpacto.lanzar(self, global_position, "SHRED!", Color(0.3, 0.98, 1.0), 1.5, Color(1.0, 1.0, 1.0))
+	queue_free()
+
+func reflejar(_nueva_dir: Vector2) -> void:
+	if fase == Fase.EXPLOTADO:
+		return
+	fase = Fase.EXPLOTADO
+	set_deferred("monitoring", false)
+	if is_instance_valid(marcador):
+		marcador.queue_free()
+	queue_free()
 
 func _explotar(impacto_directo: Node2D = null) -> void:
 	if fase == Fase.EXPLOTADO:

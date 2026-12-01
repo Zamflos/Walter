@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://je7q425j4lue"
-path="res://.godot/imported/joystick_hexagon_pad_b.svg-e1eae446aeca6a58e28c95326410b766.ctex"
+path.s3tc="res://.godot/imported/joystick_hexagon_pad_b.svg-e1eae446aeca6a58e28c95326410b766.s3tc.ctex"
+path.etc2="res://.godot/imported/joystick_hexagon_pad_b.svg-e1eae446aeca6a58e28c95326410b766.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/ui/Vector/Style B/joystick_hexagon_pad_b.svg"
-dest_files=["res://.godot/imported/joystick_hexagon_pad_b.svg-e1eae446aeca6a58e28c95326410b766.ctex"]
+dest_files=["res://.godot/imported/joystick_hexagon_pad_b.svg-e1eae446aeca6a58e28c95326410b766.s3tc.ctex", "res://.godot/imported/joystick_hexagon_pad_b.svg-e1eae446aeca6a58e28c95326410b766.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -150,9 +150,9 @@ func _physics_process(delta: float) -> void:
 					_cambiar_estado(Estado.PATRULLA)
 
 		Estado.HERIDO:
-			velocity = velocity.lerp(Vector2.ZERO, minf(delta * 8.0, 1.0))
+			velocity = velocity.lerp(Vector2.ZERO, minf(delta * 5.2, 1.0))
 			_reproducir_anim("damage")
-			if tiempo_estado >= 0.26:
+			if tiempo_estado >= 0.30:
 				modulate = color_original
 				if jugador != null and dist_sq <= _det_sq:
 					_cambiar_estado(Estado.PERSECUCION)
@@ -214,12 +214,19 @@ func recibir_danio(cantidad: float) -> void:
 
 	if is_instance_valid(jugador):
 		var empuje: Vector2 = (global_position - jugador.global_position).normalized()
-		velocity = empuje * 480.0
+		velocity = empuje * 680.0
 
 	_cambiar_estado(Estado.HERIDO)
 	modulate = Color(3, 3, 3, 1)
 
+func aplicar_knockback(impulso: Vector2) -> void:
+	if salud_actual <= 0.0:
+		return
+	velocity = impulso * 1.05
+	_cambiar_estado(Estado.HERIDO)
+
 func morir() -> void:
+	SaveManager.registrar_enemigo_derrotado(self)
 	EfectoImpacto.lanzar(self, global_position, "K.O.!", Color(0.95, 0.45, 0.3), 1.35, Color(0.4, 0.9, 0.85))
 	set_physics_process(false)
 	if area_dano:

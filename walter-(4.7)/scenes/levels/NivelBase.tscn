@@ -8,13 +8,14 @@
 [ext_resource type="PackedScene" uid="uid://blvlq0k6tl81j" path="res://assets/sprites/effects/paralax.tscn" id="4_vjx6r"]
 [ext_resource type="PackedScene" uid="uid://cg7qt4sika6tn" path="res://scenes/enemies/EnemigoBasico.tscn" id="5_osip8"]
 [ext_resource type="PackedScene" uid="uid://d0lagqgtmx7nj" path="res://scenes/levels/Mapa.tscn" id="8_vjx6r"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/EnemigoCangrejo.tscn" id="10_4dy2o"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ZonaEnemigos.tscn" id="10_isbck"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/EnemigoMedusa.tscn" id="11_isbck"]
+[ext_resource type="PackedScene" uid="uid://bfb7y4ys212a2" path="res://scenes/enemies/EnemigoCangrejo.tscn" id="10_4dy2o"]
+[ext_resource type="PackedScene" uid="uid://1lqx0ebnofkn" path="res://scenes/enemies/ZonaEnemigos.tscn" id="10_isbck"]
+[ext_resource type="PackedScene" uid="uid://b5n8w2r7k4m3p" path="res://scenes/enemies/EnemigoMedusa.tscn" id="11_isbck"]
 [ext_resource type="PackedScene" uid="uid://drs1baj5hq46p" path="res://scenes/enemies/jefe_1.tscn" id="12_kacag"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iwaro"]
 shader = ExtResource("1_iwaro")
+shader_parameter/calidad_shader = 1
 shader_parameter/fuerza_distorsion = 0.0035
 shader_parameter/escala_corriente = 2.3230000865925
 shader_parameter/velocidad_corriente = 0.0
@@ -68,7 +69,7 @@ y_superficie = -21737.0
 y_abismo = 6883.0
 
 [node name="Jugador" parent="." unique_id=156308201 instance=ExtResource("1_vdcwy")]
-position = Vector2(7021, 1710)
+position = Vector2(-14569.998, -10554)
 scale = Vector2(2.34, 2.34)
 
 [node name="ControlesTactiles" parent="." unique_id=1619539230 instance=ExtResource("3_qm8rf")]
