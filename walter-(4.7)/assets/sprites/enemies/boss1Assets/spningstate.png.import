@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6xdgb4sbf4vb"
-path.s3tc="res://.godot/imported/spningstate.png-3304ed10e1b6462141e8ce154fba7c2a.s3tc.ctex"
-path.etc2="res://.godot/imported/spningstate.png-3304ed10e1b6462141e8ce154fba7c2a.etc2.ctex"
+path="res://.godot/imported/spningstate.png-3304ed10e1b6462141e8ce154fba7c2a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/enemies/boss1Assets/spningstate.png"
-dest_files=["res://.godot/imported/spningstate.png-3304ed10e1b6462141e8ce154fba7c2a.s3tc.ctex", "res://.godot/imported/spningstate.png-3304ed10e1b6462141e8ce154fba7c2a.etc2.ctex"]
+dest_files=["res://.godot/imported/spningstate.png-3304ed10e1b6462141e8ce154fba7c2a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://buhj38s6i01po"
-path.s3tc="res://.godot/imported/ataqueslash-0.png-1c768ae7bdb7cc270d4cbc4f88c31eb8.s3tc.ctex"
-path.etc2="res://.godot/imported/ataqueslash-0.png-1c768ae7bdb7cc270d4cbc4f88c31eb8.etc2.ctex"
+path="res://.godot/imported/ataqueslash-0.png-1c768ae7bdb7cc270d4cbc4f88c31eb8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/player/atack/ataqueslash-0.png"
-dest_files=["res://.godot/imported/ataqueslash-0.png-1c768ae7bdb7cc270d4cbc4f88c31eb8.s3tc.ctex", "res://.godot/imported/ataqueslash-0.png-1c768ae7bdb7cc270d4cbc4f88c31eb8.etc2.ctex"]
+dest_files=["res://.godot/imported/ataqueslash-0.png-1c768ae7bdb7cc270d4cbc4f88c31eb8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csrphiccjq51a"
-path.s3tc="res://.godot/imported/arpon.png-8eb4e10679593c8f73735bdb3317081b.s3tc.ctex"
-path.etc2="res://.godot/imported/arpon.png-8eb4e10679593c8f73735bdb3317081b.etc2.ctex"
+path="res://.godot/imported/arpon.png-8eb4e10679593c8f73735bdb3317081b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/player/atack/Arpon/arpon.png"
-dest_files=["res://.godot/imported/arpon.png-8eb4e10679593c8f73735bdb3317081b.s3tc.ctex", "res://.godot/imported/arpon.png-8eb4e10679593c8f73735bdb3317081b.etc2.ctex"]
+dest_files=["res://.godot/imported/arpon.png-8eb4e10679593c8f73735bdb3317081b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

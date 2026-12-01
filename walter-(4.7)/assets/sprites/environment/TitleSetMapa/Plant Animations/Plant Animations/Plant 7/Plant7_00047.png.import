@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chlo3gwjhpfh6"
-path.s3tc="res://.godot/imported/Plant7_00047.png-ebd3ef9d3d82821936934bf1d87181a2.s3tc.ctex"
-path.etc2="res://.godot/imported/Plant7_00047.png-ebd3ef9d3d82821936934bf1d87181a2.etc2.ctex"
+path="res://.godot/imported/Plant7_00047.png-ebd3ef9d3d82821936934bf1d87181a2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/Plant 7/Plant7_00047.png"
-dest_files=["res://.godot/imported/Plant7_00047.png-ebd3ef9d3d82821936934bf1d87181a2.s3tc.ctex", "res://.godot/imported/Plant7_00047.png-ebd3ef9d3d82821936934bf1d87181a2.etc2.ctex"]
+dest_files=["res://.godot/imported/Plant7_00047.png-ebd3ef9d3d82821936934bf1d87181a2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

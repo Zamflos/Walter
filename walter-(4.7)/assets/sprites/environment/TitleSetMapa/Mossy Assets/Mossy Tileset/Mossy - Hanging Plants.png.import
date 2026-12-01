@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccjamqrkgp5x4"
-path.s3tc="res://.godot/imported/Mossy - Hanging Plants.png-16b7df6a81ad97f388658a3572aeb6cc.s3tc.ctex"
-path.etc2="res://.godot/imported/Mossy - Hanging Plants.png-16b7df6a81ad97f388658a3572aeb6cc.etc2.ctex"
+path="res://.godot/imported/Mossy - Hanging Plants.png-16b7df6a81ad97f388658a3572aeb6cc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Mossy Assets/Mossy Tileset/Mossy - Hanging Plants.png"
-dest_files=["res://.godot/imported/Mossy - Hanging Plants.png-16b7df6a81ad97f388658a3572aeb6cc.s3tc.ctex", "res://.godot/imported/Mossy - Hanging Plants.png-16b7df6a81ad97f388658a3572aeb6cc.etc2.ctex"]
+dest_files=["res://.godot/imported/Mossy - Hanging Plants.png-16b7df6a81ad97f388658a3572aeb6cc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

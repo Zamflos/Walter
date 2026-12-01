@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dh8pa3jm0wb8a"
-path.s3tc="res://.godot/imported/Mossy - FloatingPlatforms.png-4e159b0583175c74f7ac65ad840fe478.s3tc.ctex"
-path.etc2="res://.godot/imported/Mossy - FloatingPlatforms.png-4e159b0583175c74f7ac65ad840fe478.etc2.ctex"
+path="res://.godot/imported/Mossy - FloatingPlatforms.png-4e159b0583175c74f7ac65ad840fe478.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Mossy Assets/Mossy Tileset/Mossy - FloatingPlatforms.png"
-dest_files=["res://.godot/imported/Mossy - FloatingPlatforms.png-4e159b0583175c74f7ac65ad840fe478.s3tc.ctex", "res://.godot/imported/Mossy - FloatingPlatforms.png-4e159b0583175c74f7ac65ad840fe478.etc2.ctex"]
+dest_files=["res://.godot/imported/Mossy - FloatingPlatforms.png-4e159b0583175c74f7ac65ad840fe478.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

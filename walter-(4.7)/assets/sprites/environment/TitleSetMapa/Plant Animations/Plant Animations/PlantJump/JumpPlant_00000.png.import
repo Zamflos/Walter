@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bja1gf6agat78"
-path.s3tc="res://.godot/imported/JumpPlant_00000.png-b89bdf96d345f807303b7b5b716cfc08.s3tc.ctex"
-path.etc2="res://.godot/imported/JumpPlant_00000.png-b89bdf96d345f807303b7b5b716cfc08.etc2.ctex"
+path="res://.godot/imported/JumpPlant_00000.png-b89bdf96d345f807303b7b5b716cfc08.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/PlantJump/JumpPlant_00000.png"
-dest_files=["res://.godot/imported/JumpPlant_00000.png-b89bdf96d345f807303b7b5b716cfc08.s3tc.ctex", "res://.godot/imported/JumpPlant_00000.png-b89bdf96d345f807303b7b5b716cfc08.etc2.ctex"]
+dest_files=["res://.godot/imported/JumpPlant_00000.png-b89bdf96d345f807303b7b5b716cfc08.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

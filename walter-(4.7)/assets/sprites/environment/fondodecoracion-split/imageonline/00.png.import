@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hm31m667oscb"
-path.s3tc="res://.godot/imported/00.png-363a967e0652ee71226df9cb8d5e43dd.s3tc.ctex"
-path.etc2="res://.godot/imported/00.png-363a967e0652ee71226df9cb8d5e43dd.etc2.ctex"
+path="res://.godot/imported/00.png-363a967e0652ee71226df9cb8d5e43dd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/fondodecoracion-split/imageonline/00.png"
-dest_files=["res://.godot/imported/00.png-363a967e0652ee71226df9cb8d5e43dd.s3tc.ctex", "res://.godot/imported/00.png-363a967e0652ee71226df9cb8d5e43dd.etc2.ctex"]
+dest_files=["res://.godot/imported/00.png-363a967e0652ee71226df9cb8d5e43dd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

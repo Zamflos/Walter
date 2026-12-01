@@ -26,31 +26,32 @@ var _recoil_aplicado_ataque: bool = false
 @onready var gancho: Node = get_node_or_null("Gancho")
 @export var rapidez_gancho: float = 2500.0
 @export var distancia_llegada_gancho: float = 90.0
-@export_range(0.0, 1.5) var impulso_al_soltar: float = 1.0  # cuánta velocidad conservas al soltarte (propulsión)
+@export_range(0.0, 1.5) var impulso_al_soltar: float = 1.18  # cuánta velocidad conservas al soltarte (propulsión)
 @export var duracion_impulso: float = 0.4      # tiempo que dura el vuelo antes de recuperar el control normal
 @export var control_en_impulso: float = 7000.0 # qué tanto puedes desviar el vuelo con A/D
 var tiempo_impulso: float = 0.0
 var tiempo_atascado: float = 0.0
 
-# --- Columpio (mantener presionado el gancho) ---
-@export var gravedad_columpio: float = 3000.0     # qué tan fuerte cae al columpiarse
-@export var fuerza_columpio: float = 2000.0       # qué tanto te impulsas con A/D
-@export var velocidad_max_columpio: float = 2200.0
-@export var jalon_inicial: float = 3000.0          # cuánto te jala el brazo al engancharte (solo una vez)
-@export var rapidez_jalon_inicial: float = 2500.0 # qué tan rápido es ese primer jalón
-@export var largo_minimo_columpio: float = 300.0  # el jalón nunca te deja más cerca que esto del arpón
+# --- Columpio (mantener presionado el gancho o enganchar arriba con joystick) ---
+@export var gravedad_columpio: float = 2600.0     # qué tan fuerte cae al columpiarse
+@export var fuerza_columpio: float = 2900.0       # qué tanto te impulsas con A/D o stick
+@export var velocidad_max_columpio: float = 2600.0
+@export var jalon_inicial: float = 120.0          # tensa levemente el tentáculo sin acortar todo el columpio
+@export var rapidez_jalon_inicial: float = 1400.0 # qué tan rápido tensa al engancharse
+@export var largo_minimo_columpio: float = 260.0  # largo mínimo para dejar espacio para columpiarte
 var jalon_pendiente: float = 0.0
 @export var rapidez_ajuste_cuerda: float = 1200.0 # W acorta, S alarga
 var largo_cuerda: float = 0.0
 var modo_columpio: bool = false
+var columpio_libre: bool = false
 var enganche_iniciado: bool = false
 
 # --- Movimiento (física fluida bajo el agua) ---
 @export var velocidad_movimiento: float = 1160.0
 @export var multiplicador_aire: float = 1.18   # maniobrabilidad fluida nadando/flotando
-@export var aceleracion_suelo: float = 5400.0
+@export var aceleracion_suelo: float = 6800.0
 @export var frenado_suelo: float = 4000.0
-@export var aceleracion_aire: float = 3800.0
+@export var aceleracion_aire: float = 7800.0
 @export var frenado_aire: float = 1650.0
 @export var inclinacion_max_agua: float = 0.085
 
@@ -66,13 +67,13 @@ var enganche_iniciado: bool = false
 
 # --- Doble salto ---
 @export var doble_salto_activo: bool = true
-@export var altura_doble_salto: float = 440.0
+@export var altura_doble_salto: float = 620.0
 
 # --- Pared (aferrarse, deslizar y saltar) ---
 @export var pared_activa: bool = true
 @export var velocidad_deslizar_pared: float = 220.0
-@export var impulso_salto_pared: float = 1750.0
-@export var bloqueo_control_salto_pared: float = 0.12
+@export var impulso_salto_pared: float = 1320.0
+@export var bloqueo_control_salto_pared: float = 0.06
 var en_pared: bool = false
 var lado_pared: float = 0.0   # dirección para alejarse de la pared (1 o -1)
 
@@ -236,6 +237,13 @@ func configurar_controles() -> void:
 	agregar_tecla("mover_abajo", KEY_S)
 	agregar_tecla("mover_abajo", KEY_DOWN)
 	agregar_tecla("bloquear", KEY_C)
+	if not InputMap.has_action("atacar_tactil"):
+		InputMap.add_action("atacar_tactil")
+	if not InputMap.has_action("bloquear_tactil"):
+		InputMap.add_action("bloquear_tactil")
+
+func _usar_solo_botones_tactiles() -> bool:
+	return Settings != null and (Settings.es_dispositivo_movil() or Settings.debe_mostrar_controles_tactiles())
 
 func agregar_tecla(accion: String, tecla: Key) -> void:
 	if not InputMap.has_action(accion):
@@ -309,21 +317,34 @@ func _physics_process(delta: float) -> void:
 		tirar_hacia_gancho(delta)
 		return
 	enganche_iniciado = false
+	modo_columpio = false
+	columpio_libre = false
 
 	# --- Control de Bloqueo / Parry (C, Clic Derecho o botón PARRY) ---
-	if Input.is_action_just_pressed("bloquear"):
+	var solo_tactil: bool = _usar_solo_botones_tactiles()
+	var bloquear_inicio: bool = Input.is_action_just_pressed("bloquear_tactil") \
+			or (not solo_tactil and Input.is_action_just_pressed("bloquear"))
+	var bloquear_mantenido: bool = Input.is_action_pressed("bloquear_tactil") \
+			or (not solo_tactil and Input.is_action_pressed("bloquear"))
+	if bloquear_inicio:
 		iniciar_bloqueo()
-	elif bloqueando and not Input.is_action_pressed("bloquear"):
+	elif bloqueando and not bloquear_mantenido:
 		terminar_bloqueo()
 	if bloqueando:
 		queue_redraw()
 
-	# --- Suelo / Gravedad submarina con flotabilidad en cúspide ---
+	# --- Suelo / Pared / Gravedad submarina con flotabilidad en cúspide ---
+	var tocando_pared: bool = pared_activa and is_on_wall()
 	if is_on_floor():
 		contador_coyote = tiempo_coyote
 		recargar_habilidades_aereas()
 	else:
-		contador_coyote -= delta
+		if tocando_pared:
+			# Tocar una pared cuenta como tocar el suelo para recargar salto y doble salto
+			contador_coyote = tiempo_coyote
+			recargar_habilidades_aereas()
+		else:
+			contador_coyote -= delta
 		var g: float = grav_subida if velocity.y < 0.0 else grav_caida
 		if absf(velocity.y) < 220.0:
 			g *= gravedad_cuspide_factor
@@ -352,6 +373,11 @@ func _physics_process(delta: float) -> void:
 		elif saltos_extra > 0:
 			saltos_extra -= 1
 			saltar(vel_doble_salto)
+			tiempo_bloqueo_control = 0.0
+			if direccion != 0.0:
+				var vel_obj_aire: float = direccion * velocidad_movimiento * multiplicador_aire
+				velocity.x = lerpf(velocity.x, vel_obj_aire, 0.78)
+				mirando = signf(direccion)
 
 	# Salto variable: al soltar el botón deja de subir
 	if salto_soltado() and velocity.y < 0.0:
@@ -412,8 +438,10 @@ func _physics_process(delta: float) -> void:
 			and (is_on_floor() or en_pared or dash_aereo_disponible):
 		ejecutar_dash()
 
-	# Ataque con Arpón (Clic Izquierdo / botón táctil)
-	if Input.is_action_just_pressed("atacar"):
+	# Ataque con Arpón (en móvil/táctil SOLO con BotonAtacar; en PC con Clic Izquierdo)
+	var atacar_presionado: bool = Input.is_action_just_pressed("atacar_tactil") \
+			or (not solo_tactil and Input.is_action_just_pressed("atacar"))
+	if atacar_presionado:
 		atacar()
 
 	# Curación (Tecla F)
@@ -429,17 +457,37 @@ func tirar_hacia_gancho(delta: float) -> void:
 	var hacia: Vector2 = gancho.punto_enganche - global_position
 
 	# Primer cuadro enganchado: decide el modo.
-	# Botón mantenido = columpio. Un toque rápido = jalón directo.
+	# - Mantener botón/tecla gancho = columpio (se suelta al soltar gancho).
+	# - En móvil, apuntar hacia arriba/techo con JoystickArpon = columpio libre
+	#   (se suelta con Saltar, Dash o tocando Gancho).
+	# - Toque rápido = jalón directo hacia el punto.
 	if not enganche_iniciado:
 		enganche_iniciado = true
-		modo_columpio = Input.is_action_pressed("gancho")
-		largo_cuerda = hacia.length()
+		var desde_joystick: bool = ("lanzado_por_joystick" in gancho) and bool(gancho.lanzado_por_joystick)
+		if Input.is_action_pressed("gancho"):
+			modo_columpio = true
+			columpio_libre = false
+		elif desde_joystick and hacia.y < -80.0:
+			modo_columpio = true
+			columpio_libre = true
+		else:
+			modo_columpio = false
+			columpio_libre = false
+		largo_cuerda = maxf(hacia.length(), largo_minimo_columpio * 0.85)
 		jalon_pendiente = jalon_inicial
+		if modo_columpio and velocity.length() < 350.0:
+			velocity += Vector2(mirando * 320.0, 0.0)
 
 	# Cancelar con salto o con dash (en ambos modos)
 	if Input.is_action_just_pressed("saltar"):
+		var era_columpio: bool = modo_columpio
 		soltar_gancho()
-		saltar(vel_salto * 0.8)
+		if era_columpio:
+			velocity.y = minf(velocity.y - 320.0, vel_salto * 0.88)
+			contador_buffer = 0.0
+			contador_coyote = 0.0
+		else:
+			saltar(vel_salto * 0.85)
 		return
 	if Input.is_action_just_pressed("dash") and tiempo_recarga_dash <= 0.0:
 		soltar_gancho()
@@ -447,11 +495,17 @@ func tirar_hacia_gancho(delta: float) -> void:
 		return
 
 	if modo_columpio:
-		# Soltar el botón = sales volando con la velocidad del columpio
-		if not Input.is_action_pressed("gancho"):
-			soltar_gancho()
-			actualizar_animacion(mirando)
-			return
+		if columpio_libre:
+			if Input.is_action_just_pressed("gancho"):
+				soltar_gancho()
+				actualizar_animacion(mirando)
+				return
+		else:
+			# Soltar el botón = sales volando con la velocidad del columpio
+			if not Input.is_action_pressed("gancho"):
+				soltar_gancho()
+				actualizar_animacion(mirando)
+				return
 		columpiarse(delta)
 		return
 
@@ -480,18 +534,31 @@ func tirar_hacia_gancho(delta: float) -> void:
 
 func columpiarse(delta: float) -> void:
 	var ancla: Vector2 = gancho.punto_enganche
+	var desde_ancla: Vector2 = global_position - ancla
+	var distancia: float = desde_ancla.length()
+	var normal: Vector2 = desde_ancla / distancia if distancia > 0.001 else Vector2.DOWN
 
-	# Gravedad: es lo que hace que el columpio baje y suba
+	# Gravedad: impulsa el movimiento natural de péndulo
 	velocity.y += gravedad_columpio * delta
 
-	# A/D empujan para tomar vuelo
+	# A/D (o joystick izquierdo) bombean el columpio a lo largo de la tangente del arco
 	var empuje: float = Input.get_axis("mover_izquierda", "mover_derecha")
-	velocity.x += empuje * fuerza_columpio * delta
+	if absf(empuje) > 0.05:
+		if normal.y >= 0.15:
+			var tangente := Vector2(-normal.y, normal.x)
+			if tangente.x < 0.0:
+				tangente = -tangente
+			velocity += tangente * empuje * fuerza_columpio * delta
+		else:
+			velocity.x += empuje * fuerza_columpio * delta
+	else:
+		# Amortiguación submarina muy suave para conservar el balanceo
+		velocity *= pow(0.92, delta)
 	velocity = velocity.limit_length(velocidad_max_columpio)
 
-	# W acorta la cuerda (subes), S la alarga (bajas)
+	# W / Arriba acorta la cuerda (subes), S / Abajo la alarga (bajas)
 	var ajuste: float = Input.get_axis("mover_arriba", "mover_abajo")
-	# Jalón solo al engancharte; después el brazo solo cambia con W/S
+	# Jalón breve solo al engancharte para tensar el tentáculo
 	var recoger: float = 0.0
 	if jalon_pendiente > 0.0:
 		recoger = minf(rapidez_jalon_inicial * delta, jalon_pendiente)
@@ -501,17 +568,17 @@ func columpiarse(delta: float) -> void:
 		if recoger <= 0.0:
 			jalon_pendiente = 0.0
 	largo_cuerda += ajuste * rapidez_ajuste_cuerda * delta - recoger
-	largo_cuerda = clampf(largo_cuerda, distancia_llegada_gancho, gancho.alcance_maximo)
+	largo_cuerda = clampf(largo_cuerda, maxf(distancia_llegada_gancho, 160.0), gancho.alcance_maximo)
 
 	move_and_slide()
 
-	# La cuerda no se estira: si te pasas del largo, te regresa al círculo
-	var desde_ancla: Vector2 = global_position - ancla
-	var distancia: float = desde_ancla.length()
-	if distancia > largo_cuerda and distancia > 0.0:
-		var normal: Vector2 = desde_ancla / distancia
+	# La cuerda no se estira: si te pasas del largo, te regresa al círculo del péndulo
+	desde_ancla = global_position - ancla
+	distancia = desde_ancla.length()
+	if distancia > largo_cuerda and distancia > 0.001:
+		normal = desde_ancla / distancia
 		move_and_collide(ancla + normal * largo_cuerda - global_position)
-		# Quita la velocidad que te aleja del ancla; queda solo el balanceo
+		# Quita la velocidad radial que te aleja del ancla; queda el balanceo tangencial
 		var hacia_afuera: float = velocity.dot(normal)
 		if hacia_afuera > 0.0:
 			velocity -= normal * hacia_afuera
@@ -521,9 +588,14 @@ func columpiarse(delta: float) -> void:
 	actualizar_animacion(0.0)
 
 func soltar_gancho() -> void:
+	var era_columpio: bool = modo_columpio
 	enganche_iniciado = false
+	modo_columpio = false
+	columpio_libre = false
 	gancho.soltar()                # el brazo regresa a su lugar
-	velocity *= impulso_al_soltar  # sales disparado con la velocidad del jalón
+	velocity *= impulso_al_soltar  # sales disparado con la velocidad del columpio/jalón
+	if era_columpio and velocity.y > -220.0:
+		velocity.y -= 220.0
 	tiempo_impulso = duracion_impulso
 	tiempo_atascado = 0.0
 	recargar_habilidades_aereas()
@@ -551,24 +623,26 @@ func actualizar_pared(dir: float) -> void:
 		en_pared = false
 		return
 
+	# Cualquier contacto con la pared recarga habilidades aéreas como si tocara el suelo
+	recargar_habilidades_aereas()
+
 	if en_pared:
 		return
 
 	var normal_x: float = signf(get_wall_normal().x)
 	var presiona_hacia_pared: bool = dir != 0.0 and signf(dir) == -normal_x
-	if presiona_hacia_pared and velocity.y >= 0.0:
+	if presiona_hacia_pared and velocity.y >= -320.0:
 		en_pared = true
 		lado_pared = normal_x
 		tiempo_bloqueo_control = 0.0
-		recargar_habilidades_aereas()
 
 func salto_pared() -> void:
 	en_pared = false
-	velocity.y = vel_salto * 0.9
+	velocity.y = vel_salto * 1.06
 	var dir: float = Input.get_axis("mover_izquierda", "mover_derecha")
 
 	if dir != 0.0 and signf(dir) == lado_pared:
-		# Hacia afuera: salto largo alejándote de la pared
+		# Hacia afuera: salto ágil alejándote de la pared (fácil de regresar en el aire)
 		velocity.x = lado_pared * impulso_salto_pared
 		mirando = lado_pared
 		tiempo_bloqueo_control = bloqueo_control_salto_pared
@@ -579,9 +653,9 @@ func salto_pared() -> void:
 		tiempo_bloqueo_control = 0.0
 	else:
 		# Sin dirección: subes casi recto, despegándote apenas
-		velocity.x = lado_pared * impulso_salto_pared * 0.3
+		velocity.x = lado_pared * impulso_salto_pared * 0.28
 		mirando = lado_pared
-		tiempo_bloqueo_control = 0.06
+		tiempo_bloqueo_control = 0.04
 
 	contador_buffer = 0.0
 	contador_coyote = 0.0

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cge3kb57483ve"
-path.s3tc="res://.godot/imported/BlueFlower_00051.png-405fc28c4d3cc8cca432a7cad22768a3.s3tc.ctex"
-path.etc2="res://.godot/imported/BlueFlower_00051.png-405fc28c4d3cc8cca432a7cad22768a3.etc2.ctex"
+path="res://.godot/imported/BlueFlower_00051.png-405fc28c4d3cc8cca432a7cad22768a3.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/BlueFlower1/BlueFlower_00051.png"
-dest_files=["res://.godot/imported/BlueFlower_00051.png-405fc28c4d3cc8cca432a7cad22768a3.s3tc.ctex", "res://.godot/imported/BlueFlower_00051.png-405fc28c4d3cc8cca432a7cad22768a3.etc2.ctex"]
+dest_files=["res://.godot/imported/BlueFlower_00051.png-405fc28c4d3cc8cca432a7cad22768a3.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

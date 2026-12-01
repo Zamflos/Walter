@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bx11p7gdy1sac"
-path.s3tc="res://.godot/imported/PlantPosion_00011.png-a874f6409ad1207d862c64e08b1bce29.s3tc.ctex"
-path.etc2="res://.godot/imported/PlantPosion_00011.png-a874f6409ad1207d862c64e08b1bce29.etc2.ctex"
+path="res://.godot/imported/PlantPosion_00011.png-a874f6409ad1207d862c64e08b1bce29.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/Plant 8 Poison/PlantPosion_00011.png"
-dest_files=["res://.godot/imported/PlantPosion_00011.png-a874f6409ad1207d862c64e08b1bce29.s3tc.ctex", "res://.godot/imported/PlantPosion_00011.png-a874f6409ad1207d862c64e08b1bce29.etc2.ctex"]
+dest_files=["res://.godot/imported/PlantPosion_00011.png-a874f6409ad1207d862c64e08b1bce29.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wc3n7khnja4m"
-path.s3tc="res://.godot/imported/Damage.png-1098fbd100d1410449b76c53a99db932.s3tc.ctex"
-path.etc2="res://.godot/imported/Damage.png-1098fbd100d1410449b76c53a99db932.etc2.ctex"
+path="res://.godot/imported/Damage.png-1098fbd100d1410449b76c53a99db932.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/enemies/EnemigoAssets/tiburon/Damage.png"
-dest_files=["res://.godot/imported/Damage.png-1098fbd100d1410449b76c53a99db932.s3tc.ctex", "res://.godot/imported/Damage.png-1098fbd100d1410449b76c53a99db932.etc2.ctex"]
+dest_files=["res://.godot/imported/Damage.png-1098fbd100d1410449b76c53a99db932.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

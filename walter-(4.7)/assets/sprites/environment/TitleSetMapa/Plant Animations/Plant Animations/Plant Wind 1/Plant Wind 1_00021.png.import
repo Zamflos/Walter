@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjjclhspvqbfr"
-path.s3tc="res://.godot/imported/Plant Wind 1_00021.png-26b0a203088320b77058c9e4089f4a2f.s3tc.ctex"
-path.etc2="res://.godot/imported/Plant Wind 1_00021.png-26b0a203088320b77058c9e4089f4a2f.etc2.ctex"
+path="res://.godot/imported/Plant Wind 1_00021.png-26b0a203088320b77058c9e4089f4a2f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/Plant Wind 1/Plant Wind 1_00021.png"
-dest_files=["res://.godot/imported/Plant Wind 1_00021.png-26b0a203088320b77058c9e4089f4a2f.s3tc.ctex", "res://.godot/imported/Plant Wind 1_00021.png-26b0a203088320b77058c9e4089f4a2f.etc2.ctex"]
+dest_files=["res://.godot/imported/Plant Wind 1_00021.png-26b0a203088320b77058c9e4089f4a2f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

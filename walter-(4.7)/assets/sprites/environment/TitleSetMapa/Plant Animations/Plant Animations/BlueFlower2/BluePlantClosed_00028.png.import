@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn6i5q32qynoy"
-path.s3tc="res://.godot/imported/BluePlantClosed_00028.png-c4f703626974b4ff35116e8f30bd0281.s3tc.ctex"
-path.etc2="res://.godot/imported/BluePlantClosed_00028.png-c4f703626974b4ff35116e8f30bd0281.etc2.ctex"
+path="res://.godot/imported/BluePlantClosed_00028.png-c4f703626974b4ff35116e8f30bd0281.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/environment/TitleSetMapa/Plant Animations/Plant Animations/BlueFlower2/BluePlantClosed_00028.png"
-dest_files=["res://.godot/imported/BluePlantClosed_00028.png-c4f703626974b4ff35116e8f30bd0281.s3tc.ctex", "res://.godot/imported/BluePlantClosed_00028.png-c4f703626974b4ff35116e8f30bd0281.etc2.ctex"]
+dest_files=["res://.godot/imported/BluePlantClosed_00028.png-c4f703626974b4ff35116e8f30bd0281.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -152,7 +152,7 @@ modulate = Color(1, 0.78, 0.72, 0.88)
 position = Vector2(168, 178)
 scale = Vector2(1.45, 1.45)
 texture_normal = ExtResource("4_7tinr")
-action = "atacar"
+action = "atacar_tactil"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonAtacar"]
@@ -257,7 +257,7 @@ modulate = Color(1, 0.92, 0.45, 0.9)
 position = Vector2(180, -34)
 scale = Vector2(1.22, 1.22)
 texture_normal = ExtResource("4_7tinr")
-action = "bloquear"
+action = "bloquear_tactil"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonBloquear"]

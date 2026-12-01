@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bc6ol8brukx4f"
-path.s3tc="res://.godot/imported/misil_jefe.png-3f04db7469bfc2d6a996f7964a1e42c9.s3tc.ctex"
-path.etc2="res://.godot/imported/misil_jefe.png-3f04db7469bfc2d6a996f7964a1e42c9.etc2.ctex"
+path="res://.godot/imported/misil_jefe.png-3f04db7469bfc2d6a996f7964a1e42c9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/enemies/boss1Assets/misil_jefe.png"
-dest_files=["res://.godot/imported/misil_jefe.png-3f04db7469bfc2d6a996f7964a1e42c9.s3tc.ctex", "res://.godot/imported/misil_jefe.png-3f04db7469bfc2d6a996f7964a1e42c9.etc2.ctex"]
+dest_files=["res://.godot/imported/misil_jefe.png-3f04db7469bfc2d6a996f7964a1e42c9.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

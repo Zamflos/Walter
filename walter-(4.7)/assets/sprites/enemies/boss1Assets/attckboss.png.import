@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6kxdv60vy1fc"
-path.s3tc="res://.godot/imported/attckboss.png-a44135b7791b8d406f49cf4e9bf97848.s3tc.ctex"
-path.etc2="res://.godot/imported/attckboss.png-a44135b7791b8d406f49cf4e9bf97848.etc2.ctex"
+path="res://.godot/imported/attckboss.png-a44135b7791b8d406f49cf4e9bf97848.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/enemies/boss1Assets/attckboss.png"
-dest_files=["res://.godot/imported/attckboss.png-a44135b7791b8d406f49cf4e9bf97848.s3tc.ctex", "res://.godot/imported/attckboss.png-a44135b7791b8d406f49cf4e9bf97848.etc2.ctex"]
+dest_files=["res://.godot/imported/attckboss.png-a44135b7791b8d406f49cf4e9bf97848.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

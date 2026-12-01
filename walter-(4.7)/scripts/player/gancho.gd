@@ -36,6 +36,7 @@ var direccion: Vector2 = Vector2.RIGHT
 var distancia_recorrida: float = 0.0
 var tiempo_recarga: float = 0.0
 var posicion_x_base: float = 0.0
+var lanzado_por_joystick: bool = false
 
 # Simulación Verlet del tentáculo (en coordenadas globales para inercia real)
 var _nodos_pos: PackedVector2Array = PackedVector2Array()
@@ -203,9 +204,11 @@ func lanzar_en_direccion(dir: Vector2) -> bool:
 		position.x = posicion_x_base * jugador.mirando
 
 	lanzar(global_position + dir.normalized() * alcance_maximo)
+	lanzado_por_joystick = true
 	return true
 
 func lanzar(objetivo: Vector2) -> void:
+	lanzado_por_joystick = false
 	var jugador := get_parent()
 	if "mirando" in jugador and absf(objetivo.x - jugador.global_position.x) > 12.0:
 		jugador.mirando = signf(objetivo.x - jugador.global_position.x)
@@ -449,6 +452,7 @@ func esta_enganchado() -> bool:
 	return estado == Estado.ENGANCHADO
 
 func ocultar() -> void:
+	lanzado_por_joystick = false
 	punta.visible = false
 	cuerda.visible = false
 	cuerda.clear_points()
