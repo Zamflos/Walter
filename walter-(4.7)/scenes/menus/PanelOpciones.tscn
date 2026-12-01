@@ -161,7 +161,7 @@ horizontal_alignment = 2
 [node name="Controles" type="VBoxContainer" parent="Tabs"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 metadata/_tab_index = 2
 
 [node name="LblDispositivo" type="Label" parent="Tabs/Controles"]
@@ -184,6 +184,53 @@ text = "Botones en pantalla"
 custom_minimum_size = Vector2(220, 38)
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
+
+[node name="FilaTamanoBotones" type="HBoxContainer" parent="Tabs/Controles"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Controles/FilaTamanoBotones"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Tamaño de botones"
+
+[node name="OptTamanoBotones" type="OptionButton" parent="Tabs/Controles/FilaTamanoBotones"]
+custom_minimum_size = Vector2(220, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="FilaOpacidadBotones" type="HBoxContainer" parent="Tabs/Controles"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Tabs/Controles/FilaOpacidadBotones"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Opacidad de botones"
+
+[node name="Slider" type="HSlider" parent="Tabs/Controles/FilaOpacidadBotones"]
+custom_minimum_size = Vector2(165, 28)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.2
+max_value = 1.0
+step = 0.02
+value = 0.88
+
+[node name="Valor" type="Label" parent="Tabs/Controles/FilaOpacidadBotones"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "88%"
+horizontal_alignment = 2
+
+[node name="BtnPersonalizarBotones" type="Button" parent="Tabs/Controles"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Personalizar posición, tamaño y opacidad..."
 
 [node name="ChkOcultarBotones" type="CheckButton" parent="Tabs/Controles"]
 layout_mode = 2
