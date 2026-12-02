@@ -21,6 +21,9 @@ var tiempo_subida: float = 0.36
 var tiempo_transcurrido: float = 0.0
 var velocidad_lateral_subida: float = 0.0
 var _puntos_estela: Array[Vector2] = []
+var _es_movil_ligero: bool = false
+var _usar_estela: bool = true
+var _tick_estela: int = 0
 
 func configurar(destino: Vector2, nuevo_marcador: Node2D, nuevo_dano: float, duracion_aviso: float) -> void:
 	punto_impacto = destino
@@ -33,8 +36,11 @@ func _ready() -> void:
 	add_to_group("proyectiles_enemigos")
 	rotation = -PI / 2.0
 	body_entered.connect(_on_body_entered)
+	_es_movil_ligero = Settings != null and Settings.es_modo_rendimiento_movil()
+	_usar_estela = Settings == null or not Settings.es_modo_ultra_ligero()
 	if estela:
 		estela.top_level = true
+		estela.visible = _usar_estela
 	AudioManager.reproducir_sfx("gancho", -11.0, 0.2)
 
 func _physics_process(delta: float) -> void:
@@ -79,13 +85,20 @@ func _physics_process(delta: float) -> void:
 	_actualizar_estela()
 
 func _actualizar_estela() -> void:
-	if estela == null:
+	if estela == null or not _usar_estela:
 		return
 	if fase == Fase.ESPERANDO:
-		estela.clear_points()
+		if not _puntos_estela.is_empty():
+			_puntos_estela.clear()
+			estela.clear_points()
 		return
+	if _es_movil_ligero:
+		_tick_estela += 1
+		if _tick_estela % 2 != 0:
+			return
 	_puntos_estela.append(global_position)
-	if _puntos_estela.size() > 10:
+	var max_pts: int = 5 if _es_movil_ligero else 10
+	if _puntos_estela.size() > max_pts:
 		_puntos_estela.pop_front()
 	estela.points = PackedVector2Array(_puntos_estela)
 

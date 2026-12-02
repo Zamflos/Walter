@@ -33,7 +33,18 @@ func _ready() -> void:
 
 func _centrar_stick() -> void:
 	if stick:
-		stick.position = (size - stick.size) * 0.5
+		if not touching:
+			stick.position = (size - stick.size) * 0.5
+
+func configurar_dimension(diametro: float, nuevo_margen: float = -1.0) -> void:
+	var d: float = maxf(diametro, 48.0)
+	max_distance = d * 0.39
+	if nuevo_margen >= 0.0:
+		margen_tactil = nuevo_margen
+	if stick:
+		stick.size = Vector2.ONE * (d * 0.46)
+		if not touching:
+			stick.position = (Vector2(d, d) - stick.size) * 0.5
 
 func _radio_efectivo() -> float:
 	var radio_tam: float = minf(size.x, size.y) * 0.42

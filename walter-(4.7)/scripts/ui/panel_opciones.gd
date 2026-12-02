@@ -3,6 +3,7 @@ extends VBoxContainer
 signal volver_presionado
 
 const FPS_OPCIONES: Array[int] = [30, 60, 120, 0]
+const EDITOR_CONTROLES_SCRIPT := preload("res://scripts/ui/editor_controles_tactiles.gd")
 
 @onready var tabs: TabContainer = $Tabs
 
@@ -26,6 +27,10 @@ const FPS_OPCIONES: Array[int] = [30, 60, 120, 0]
 # Pestaña Controles
 @onready var lbl_dispositivo: Label = $Tabs/Controles/LblDispositivo
 @onready var opt_tactil: OptionButton = $Tabs/Controles/FilaTactil/OptTactil
+@onready var opt_tamano_botones: OptionButton = get_node_or_null("Tabs/Controles/FilaTamanoBotones/OptTamanoBotones")
+@onready var slider_opacidad_botones: HSlider = get_node_or_null("Tabs/Controles/FilaOpacidadBotones/Slider")
+@onready var lbl_opacidad_botones_val: Label = get_node_or_null("Tabs/Controles/FilaOpacidadBotones/Valor")
+@onready var btn_personalizar_botones: Button = get_node_or_null("Tabs/Controles/BtnPersonalizarBotones")
 @onready var chk_ocultar_botones: CheckButton = $Tabs/Controles/ChkOcultarBotones
 
 @onready var btn_volver: Button = $BtnVolver
@@ -55,6 +60,11 @@ func _poblar_selectores() -> void:
 		opt_tactil.add_item("Siempre visibles", Settings.ModoTactil.ACTIVADOS)
 		opt_tactil.add_item("Desactivados (Ocultar)", Settings.ModoTactil.DESACTIVADOS)
 
+	if opt_tamano_botones and opt_tamano_botones.item_count == 0:
+		opt_tamano_botones.add_item("Pequeño", Settings.TamanoBotones.PEQUENO)
+		opt_tamano_botones.add_item("Mediano (Recomendado)", Settings.TamanoBotones.MEDIANO)
+		opt_tamano_botones.add_item("Grande", Settings.TamanoBotones.GRANDE)
+
 	if Settings.es_dispositivo_movil():
 		chk_fullscreen.visible = false
 		lbl_dispositivo.text = "Dispositivo detectado: Móvil / Táctil"
@@ -76,6 +86,12 @@ func _conectar_senales() -> void:
 	slider_sfx.value_changed.connect(_on_sfx_changed)
 
 	opt_tactil.item_selected.connect(_on_tactil_selected)
+	if opt_tamano_botones:
+		opt_tamano_botones.item_selected.connect(_on_tamano_botones_selected)
+	if slider_opacidad_botones:
+		slider_opacidad_botones.value_changed.connect(_on_opacidad_botones_changed)
+	if btn_personalizar_botones:
+		btn_personalizar_botones.pressed.connect(_on_personalizar_botones_pressed)
 	chk_ocultar_botones.toggled.connect(_on_ocultar_botones_toggled)
 	btn_volver.pressed.connect(func() -> void: volver_presionado.emit())
 
@@ -103,6 +119,12 @@ func sincronizar_desde_settings() -> void:
 	_actualizar_etiquetas_volumen()
 
 	opt_tactil.select(clampi(Settings.modo_controles_tactiles, 0, 2))
+	if opt_tamano_botones:
+		opt_tamano_botones.select(clampi(Settings.tamano_botones_tactiles, 0, 2))
+	if slider_opacidad_botones:
+		slider_opacidad_botones.value = Settings.opacidad_botones_tactiles
+	if lbl_opacidad_botones_val:
+		lbl_opacidad_botones_val.text = "%d%%" % int(round(Settings.opacidad_botones_tactiles * 100.0))
 	chk_ocultar_botones.button_pressed = (Settings.modo_controles_tactiles == Settings.ModoTactil.DESACTIVADOS)
 
 	_sincronizando = false
@@ -173,6 +195,26 @@ func _on_tactil_selected(idx: int) -> void:
 	chk_ocultar_botones.button_pressed = (idx == Settings.ModoTactil.DESACTIVADOS)
 	_sincronizando = false
 	Settings.establecer_modo_controles_tactiles(idx)
+
+func _on_tamano_botones_selected(idx: int) -> void:
+	if _sincronizando:
+		return
+	Settings.establecer_tamano_botones_tactiles(idx)
+
+func _on_opacidad_botones_changed(valor: float) -> void:
+	if lbl_opacidad_botones_val:
+		lbl_opacidad_botones_val.text = "%d%%" % int(round(valor * 100.0))
+	if _sincronizando:
+		return
+	Settings.establecer_opacidad_botones_tactiles(valor)
+
+func _on_personalizar_botones_pressed() -> void:
+	var panel_padre: CanvasItem = get_parent() as CanvasItem
+	var editor: CanvasLayer = EDITOR_CONTROLES_SCRIPT.abrir(self, panel_padre)
+	if editor:
+		editor.cerrado.connect(func(_guardado: bool) -> void:
+			sincronizar_desde_settings()
+		)
 
 func _on_ocultar_botones_toggled(desactivar: bool) -> void:
 	if _sincronizando:

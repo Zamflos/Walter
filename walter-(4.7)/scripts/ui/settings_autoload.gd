@@ -7,6 +7,7 @@ const SETTINGS_PATH := "user://settings.cfg"
 
 enum Calidad { BAJO = 0, MEDIO = 1, ALTO = 2 }
 enum ModoTactil { AUTOMATICO = 0, ACTIVADOS = 1, DESACTIVADOS = 2 }
+enum TamanoBotones { PEQUENO = 0, MEDIANO = 1, GRANDE = 2 }
 
 signal ajustes_cambiados
 
@@ -26,6 +27,10 @@ var mostrar_fps: bool = false
 
 # Controles en pantalla / detección móvil
 var modo_controles_tactiles: int = ModoTactil.AUTOMATICO
+var tamano_botones_tactiles: int = TamanoBotones.MEDIANO
+var opacidad_botones_tactiles: float = 0.88
+# Personalización por botón/joystick: id -> {"pos": Vector2(0..1), "escala": float, "opacidad": float}
+var layout_tactil_personalizado: Dictionary = {}
 
 # Overlay ligero de FPS en tiempo real
 var _capa_fps: CanvasLayer = null
@@ -130,6 +135,12 @@ func debe_mostrar_controles_tactiles() -> bool:
 			return false
 		_:
 			return es_dispositivo_movil()
+
+func es_modo_rendimiento_movil() -> bool:
+	return es_dispositivo_movil() or calidad_grafica <= Calidad.MEDIO
+
+func es_modo_ultra_ligero() -> bool:
+	return calidad_grafica == Calidad.BAJO or not particulas_activas
 
 func _establecer_defaults_por_dispositivo() -> void:
 	if es_dispositivo_movil():
@@ -262,6 +273,68 @@ func establecer_modo_controles_tactiles(modo: int, guardar: bool = true) -> void
 		guardar_ajustes()
 	ajustes_cambiados.emit()
 
+func obtener_escala_botones_tactiles() -> float:
+	match tamano_botones_tactiles:
+		TamanoBotones.PEQUENO:
+			return 0.82
+		TamanoBotones.GRANDE:
+			return 1.22
+		_:
+			return 1.0
+
+func establecer_tamano_botones_tactiles(preset: int, guardar: bool = true) -> void:
+	tamano_botones_tactiles = clampi(preset, TamanoBotones.PEQUENO, TamanoBotones.GRANDE)
+	if guardar:
+		guardar_ajustes()
+	ajustes_cambiados.emit()
+
+func establecer_opacidad_botones_tactiles(opacidad: float, guardar: bool = true) -> void:
+	opacidad_botones_tactiles = clampf(opacidad, 0.2, 1.0)
+	# Si había opacidades individuales previas, sincronizarlas con el slider global
+	for id: String in layout_tactil_personalizado.keys():
+		var item: Variant = layout_tactil_personalizado[id]
+		if item is Dictionary:
+			var copia: Dictionary = (item as Dictionary).duplicate()
+			copia["opacidad"] = opacidad_botones_tactiles
+			layout_tactil_personalizado[id] = copia
+	if guardar:
+		guardar_ajustes()
+	ajustes_cambiados.emit()
+
+func obtener_config_control_tactil(id: String) -> Dictionary:
+	var val: Variant = layout_tactil_personalizado.get(id, {})
+	return (val as Dictionary) if val is Dictionary else {}
+
+func establecer_layout_tactil_personalizado(nuevo_layout: Dictionary, guardar: bool = true) -> void:
+	var limpio: Dictionary = {}
+	for id_raw: Variant in nuevo_layout.keys():
+		var id: String = str(id_raw)
+		var val: Variant = nuevo_layout[id_raw]
+		if not (val is Dictionary):
+			continue
+		var d: Dictionary = val as Dictionary
+		var entrada: Dictionary = {}
+		if d.has("pos") and d["pos"] is Vector2:
+			var p: Vector2 = d["pos"] as Vector2
+			entrada["pos"] = Vector2(clampf(p.x, 0.0, 1.0), clampf(p.y, 0.0, 1.0))
+		if d.has("escala"):
+			entrada["escala"] = clampf(float(d["escala"]), 0.55, 1.8)
+		if d.has("opacidad"):
+			entrada["opacidad"] = clampf(float(d["opacidad"]), 0.2, 1.0)
+		if not entrada.is_empty():
+			limpio[id] = entrada
+	layout_tactil_personalizado = limpio
+	if guardar:
+		guardar_ajustes()
+	ajustes_cambiados.emit()
+
+func restablecer_layout_tactil(guardar: bool = true) -> void:
+	layout_tactil_personalizado.clear()
+	opacidad_botones_tactiles = 0.88
+	if guardar:
+		guardar_ajustes()
+	ajustes_cambiados.emit()
+
 func guardar_ajustes() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "master", volumen_master)
@@ -277,6 +350,10 @@ func guardar_ajustes() -> void:
 	config.set_value("video", "mostrar_fps", mostrar_fps)
 
 	config.set_value("controles", "modo_tactil", modo_controles_tactiles)
+	config.set_value("controles", "tamano_botones", tamano_botones_tactiles)
+	config.set_value("controles", "opacidad_botones", opacidad_botones_tactiles)
+	for id: String in layout_tactil_personalizado.keys():
+		config.set_value("controles_layout", id, layout_tactil_personalizado[id])
 	config.save(SETTINGS_PATH)
 
 func cargar_ajustes() -> void:
@@ -297,6 +374,25 @@ func cargar_ajustes() -> void:
 	mostrar_fps = bool(config.get_value("video", "mostrar_fps", mostrar_fps))
 
 	modo_controles_tactiles = clampi(int(config.get_value("controles", "modo_tactil", modo_controles_tactiles)), ModoTactil.AUTOMATICO, ModoTactil.DESACTIVADOS)
+	tamano_botones_tactiles = clampi(int(config.get_value("controles", "tamano_botones", tamano_botones_tactiles)), TamanoBotones.PEQUENO, TamanoBotones.GRANDE)
+	opacidad_botones_tactiles = clampf(float(config.get_value("controles", "opacidad_botones", opacidad_botones_tactiles)), 0.2, 1.0)
+
+	layout_tactil_personalizado.clear()
+	if config.has_section("controles_layout"):
+		for id: String in config.get_section_keys("controles_layout"):
+			var val: Variant = config.get_value("controles_layout", id, {})
+			if val is Dictionary:
+				var d: Dictionary = val as Dictionary
+				var entrada: Dictionary = {}
+				if d.has("pos") and d["pos"] is Vector2:
+					var p: Vector2 = d["pos"] as Vector2
+					entrada["pos"] = Vector2(clampf(p.x, 0.0, 1.0), clampf(p.y, 0.0, 1.0))
+				if d.has("escala"):
+					entrada["escala"] = clampf(float(d["escala"]), 0.55, 1.8)
+				if d.has("opacidad"):
+					entrada["opacidad"] = clampf(float(d["opacidad"]), 0.2, 1.0)
+				if not entrada.is_empty():
+					layout_tactil_personalizado[id] = entrada
 
 # Optimiza automáticamente sprites animados decorativos del mapa (ej. plantas de 80 frames)
 # pausándolos fuera de pantalla para ahorrar CPU/GPU en móvil.

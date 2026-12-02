@@ -61,16 +61,17 @@ func _aplicar_ajustes_particulas() -> void:
 		emitting = false
 		return
 	if Settings:
+		var es_movil: bool = Settings.es_dispositivo_movil()
 		match Settings.calidad_grafica:
 			Settings.Calidad.BAJO:
-				fixed_fps = 20
-				amount = maxi(int(cantidad * 0.4), 6)
+				fixed_fps = 12 if es_movil else 20
+				amount = 4 if es_movil else maxi(int(cantidad * 0.4), 6)
 			Settings.Calidad.MEDIO:
-				fixed_fps = 24
-				amount = maxi(int(cantidad * 0.65), 10)
+				fixed_fps = 18 if es_movil else 24
+				amount = 10 if es_movil else maxi(int(cantidad * 0.65), 10)
 			_:
-				fixed_fps = 30
-				amount = cantidad
+				fixed_fps = 24 if es_movil else 30
+				amount = 16 if es_movil else cantidad
 
 func _physics_process(_delta: float) -> void:
 	if _padre == null:
