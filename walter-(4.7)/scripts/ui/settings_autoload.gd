@@ -58,6 +58,12 @@ func debe_mostrar_controles_tactiles() -> bool:
 		_:
 			return es_dispositivo_movil()
 
+func es_modo_rendimiento_movil() -> bool:
+	return es_dispositivo_movil() or calidad_grafica <= Calidad.MEDIO
+
+func es_modo_ultra_ligero() -> bool:
+	return calidad_grafica == Calidad.BAJO or not particulas_activas
+
 func _establecer_defaults_por_dispositivo() -> void:
 	if es_dispositivo_movil():
 		# En móvil arrancamos en Medio + 60 FPS para rendimiento fluido sin sobrecalentar
