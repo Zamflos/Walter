@@ -8,10 +8,22 @@
 [ext_resource type="Texture2D" uid="uid://ds3wrdg5yfd6v" path="res://assets/sprites/ui/Vector/Icons/icon_menu.svg" id="6_ohw52"]
 [ext_resource type="PackedScene" uid="uid://2wmk68ud2i8n" path="res://scenes/menus/pausa.tscn" id="7_b7ag8"]
 [ext_resource type="Texture2D" uid="uid://824koiufkned" path="res://assets/sprites/player/tanqueOxigenoDañado.png" id="8_tanque_roto"]
+[ext_resource type="Shader" path="res://assets/shaders/barra_hud.gdshader" id="9_barra_shader"]
+[ext_resource type="Texture2D" uid="uid://bafhuq4mr8rjb" path="res://assets/sprites/ui/barrita/barra.png" id="10_barra_tex"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_barra_salud"]
+shader = ExtResource("9_barra_shader")
+shader_parameter/porcentaje = 1.0
+shader_parameter/es_bilis = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_barra_bilis"]
+shader = ExtResource("9_barra_shader")
+shader_parameter/porcentaje = 0.0
+shader_parameter/es_bilis = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6873a"]
 shader = ExtResource("4_6873a")
-shader_parameter/rect_size = Vector2(420, 200)
+shader_parameter/rect_size = Vector2(368, 208)
 shader_parameter/frame_margin = Vector4(0, 0, 0, 0)
 shader_parameter/corner_radius = 0.0
 shader_parameter/inside_feather = 0.02000000095
@@ -104,73 +116,90 @@ icon = ExtResource("6_ohw52")
 
 [node name="Node2D" parent="." unique_id=2015327865 instance=ExtResource("7_b7ag8")]
 
-[node name="BarraSalud" type="ProgressBar" parent="." unique_id=17925549]
-modulate = Color(0.3, 0.85, 0.4, 1)
-offset_left = 44.0
-offset_top = 85.0
-offset_right = 286.0
-offset_bottom = 102.0
-value = 100.0
-show_percentage = false
+[node name="BarraSalud" type="TextureRect" parent="." unique_id=17925549]
+texture_filter = 2
+material = SubResource("ShaderMaterial_barra_salud")
+offset_left = 42.0
+offset_top = 66.0
+offset_right = 304.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("10_barra_tex")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="Tanque1" type="TextureRect" parent="." unique_id=1251101656]
 texture_filter = 4
-offset_left = 42.0
-offset_top = 33.0
-offset_right = 94.0
-offset_bottom = 85.0
+offset_left = 44.0
+offset_top = 28.0
+offset_right = 88.0
+offset_bottom = 72.0
 texture = ExtResource("2_oa3m5")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Tanque2" type="TextureRect" parent="." unique_id=1713744621]
 texture_filter = 4
-offset_left = 76.0
-offset_top = 33.0
-offset_right = 128.0
-offset_bottom = 85.0
+offset_left = 78.0
+offset_top = 28.0
+offset_right = 122.0
+offset_bottom = 72.0
 texture = ExtResource("2_oa3m5")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Tanque3" type="TextureRect" parent="." unique_id=1969827970]
 texture_filter = 4
-offset_left = 110.0
-offset_top = 33.0
-offset_right = 162.0
-offset_bottom = 85.0
+offset_left = 112.0
+offset_top = 28.0
+offset_right = 156.0
+offset_bottom = 72.0
 texture = ExtResource("2_oa3m5")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BarraBilis" type="ProgressBar" parent="." unique_id=1569453513]
-modulate = Color(0.95, 0.7, 0.15, 1)
-offset_left = 44.0
-offset_top = 107.0
-offset_right = 286.0
-offset_bottom = 127.0
-show_percentage = false
+[node name="BarraBilis" type="TextureRect" parent="." unique_id=1569453513]
+texture_filter = 2
+material = SubResource("ShaderMaterial_barra_bilis")
+offset_left = 42.0
+offset_top = 116.0
+offset_right = 304.0
+offset_bottom = 172.0
+mouse_filter = 2
+texture = ExtResource("10_barra_tex")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="LabelSalud" type="Label" parent="." unique_id=264999925]
-offset_left = 55.0
-offset_top = 81.0
-offset_right = 130.0
+offset_left = 76.0
+offset_top = 84.0
+offset_right = 148.0
 offset_bottom = 106.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 1, 0.9, 0.92)
+theme_override_colors/font_outline_color = Color(0.03, 0.08, 0.04, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
 text = "Tubo"
 
 [node name="LabelBilis" type="Label" parent="." unique_id=895517222]
-offset_left = 56.0
-offset_top = 104.0
-offset_right = 146.0
-offset_bottom = 127.0
+offset_left = 76.0
+offset_top = 134.0
+offset_right = 148.0
+offset_bottom = 156.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.78, 0.92)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.01, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
 text = "Bilis"
 
 [node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=777215378]
 material = SubResource("ShaderMaterial_6873a")
 offset_left = -9.0
 offset_top = -3.0
-offset_right = 339.0
-offset_bottom = 177.0
+offset_right = 359.0
+offset_bottom = 205.0
 theme = SubResource("Theme_dn7c2")
 texture = ExtResource("4_cwgh2")
 
@@ -178,9 +207,9 @@ texture = ExtResource("4_cwgh2")
 z_index = -1
 material = SubResource("ShaderMaterial_vhd36")
 layout_mode = 0
-offset_left = 33.0
-offset_top = 21.0
-offset_right = 315.0
-offset_bottom = 155.0
+offset_left = 34.0
+offset_top = 22.0
+offset_right = 334.0
+offset_bottom = 182.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0.2509804)

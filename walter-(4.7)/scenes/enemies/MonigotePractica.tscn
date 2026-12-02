@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/monigote_practica.gd" id="1_monigote"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/monigote/monigote_madera.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_monigote"]
+radius = 115.0
+height = 410.0
+
+[node name="MonigotePractica" type="CharacterBody2D" groups=["enemigos"]]
+collision_layer = 2
+collision_mask = 8
+script = ExtResource("1_monigote")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0, -14)
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("2_tex")
+offset = Vector2(0, -215)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -210)
+shape = SubResource("CapsuleShape2D_monigote")
+
+[node name="PuntoDisparo" type="Marker2D" parent="."]
+position = Vector2(-170, -335)
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-1200, -1200, 2400, 2400)

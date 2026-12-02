@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/proyectil_enemigo.gd" id="1_proj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/monigote/estaca_madera.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_estaca"]
+radius = 24.0
+height = 136.0
+
+[node name="EstacaMadera" type="Area2D"]
+z_index = 4
+collision_layer = 16
+collision_mask = 9
+script = ExtResource("1_proj")
+dano = 12.0
+gravedad = 0.0
+tiempo_vida = 3.6
+rotar_con_velocidad = true
+texto_impacto = "THWACK!"
+color_impacto = Color(0.96, 0.78, 0.42, 1)
+escala_impacto = 1.25
+multiplicador_dano_reflejado = 3.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(1.15, 1.15)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_estaca")

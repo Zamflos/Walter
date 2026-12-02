@@ -1,7 +1,7 @@
 extends CanvasLayer
 
-@onready var barra_salud: ProgressBar = $BarraSalud
-@onready var barra_bilis: ProgressBar = $BarraBilis
+@onready var barra_salud: TextureRect = $BarraSalud
+@onready var barra_bilis: TextureRect = $BarraBilis
 @onready var panel_inventario: Panel = $PanelInventario
 @onready var btn_pausa: Button = $BtnPausa
 @onready var menu_pausa: CanvasLayer = $Node2D   # ← nombre real del nodo de pausa
@@ -9,6 +9,7 @@ extends CanvasLayer
 # Exportamos las dos texturas para asignarlas fácilmente desde el Inspector
 const TEXTURA_TANQUE_LLENO_DEFAULT: Texture2D = preload("res://assets/sprites/player/tanqueOxigeno.png")
 const TEXTURA_TANQUE_ROTO_DEFAULT: Texture2D = preload("res://assets/sprites/player/tanqueOxigenoDañado.png")
+const SHADER_CRISTAL_LIGERO: Shader = preload("res://assets/shaders/cristal_hud_ligero.gdshader")
 
 @export var textura_tanque_lleno: Texture2D
 @export var textura_tanque_roto: Texture2D
@@ -20,8 +21,16 @@ const TEXTURA_TANQUE_ROTO_DEFAULT: Texture2D = preload("res://assets/sprites/pla
 @onready var marco_hud: NinePatchRect = get_node_or_null("NinePatchRect")
 @onready var fondo_hud: ColorRect = get_node_or_null("NinePatchRect/FondoHUD")
 
+var _salud_maxima: float = 100.0
+var _bilis_maxima: float = 100.0
+var _porcentaje_salud: float = 1.0
+var _porcentaje_bilis: float = 0.0
+var _tween_salud: Tween = null
+var _tween_bilis: Tween = null
 var _lbl_autoguardado: Label = null
 var _tween_autoguardado: Tween = null
+var _mat_fondo_alto: Material = null
+var _mat_fondo_ligero: ShaderMaterial = null
 
 func _ready() -> void:
 	if textura_tanque_lleno == null:
@@ -31,6 +40,15 @@ func _ready() -> void:
 
 	if panel_inventario:
 		panel_inventario.visible = false
+
+	# Guardar material original del fondo de cristal y preparar variante sin copia de pantalla
+	if fondo_hud:
+		_mat_fondo_alto = fondo_hud.material
+		_mat_fondo_ligero = ShaderMaterial.new()
+		_mat_fondo_ligero.shader = SHADER_CRISTAL_LIGERO
+	# El marco metálico NinePatchRect no necesita refracción de pantalla propia (evita 1 copia de pantalla entera cada frame)
+	if marco_hud:
+		marco_hud.material = null
 
 	# Conectar optimización de shaders del HUD a los ajustes gráficos
 	if Settings:
@@ -56,19 +74,18 @@ func _ready() -> void:
 		if jugador.has_signal("inventario_alternado"):
 			jugador.inventario_alternado.connect(_on_inventario_alternado)
 
-		if barra_salud and "salud_maxima" in jugador:
-			barra_salud.max_value = jugador.salud_maxima
-		if barra_bilis and "bilis_maxima" in jugador:
-			barra_bilis.max_value = jugador.bilis_maxima
+		if "salud_maxima" in jugador:
+			_salud_maxima = maxf(float(jugador.salud_maxima), 1.0)
+		if "bilis_maxima" in jugador:
+			_bilis_maxima = maxf(float(jugador.bilis_maxima), 1.0)
 		if "salud_actual" in jugador and "tanques_reserva" in jugador:
-			_on_salud_cambiada(jugador.salud_actual, jugador.tanques_reserva)
+			_actualizar_barra_salud(float(jugador.salud_actual), true)
+			actualizar_tanques(int(jugador.tanques_reserva))
 		if "bilis_actual" in jugador:
-			_on_bilis_cambiada(jugador.bilis_actual)
+			_actualizar_barra_bilis(float(jugador.bilis_actual), true)
 
 func _on_salud_cambiada(salud: float, tanques: int) -> void:
-	if barra_salud:
-		barra_salud.value = salud
-	
+	_actualizar_barra_salud(salud, false)
 	# Actualizar visual de los 3 tanques con las imágenes correspondientes
 	actualizar_tanques(tanques)
 
@@ -83,8 +100,53 @@ func actualizar_tanques(cantidad: int) -> void:
 			t.texture = llena if cantidad >= (i + 1) else rota
 
 func _on_bilis_cambiada(nuevo_valor: float) -> void:
-	if barra_bilis:
-		barra_bilis.value = nuevo_valor
+	_actualizar_barra_bilis(nuevo_valor, false)
+
+func _actualizar_barra_salud(salud: float, inmediato: bool) -> void:
+	var objetivo: float = clampf(salud / _salud_maxima, 0.0, 1.0)
+	if barra_salud == null or not (barra_salud.material is ShaderMaterial):
+		_porcentaje_salud = objetivo
+		return
+	var mat: ShaderMaterial = barra_salud.material as ShaderMaterial
+	if _tween_salud and _tween_salud.is_running():
+		_tween_salud.kill()
+	if inmediato or not is_inside_tree():
+		_porcentaje_salud = objetivo
+		mat.set_shader_parameter("porcentaje", objetivo)
+		return
+	var actual_param: Variant = mat.get_shader_parameter("porcentaje")
+	var inicio: float = float(actual_param) if (actual_param is float or actual_param is int) else _porcentaje_salud
+	_porcentaje_salud = objetivo
+	_tween_salud = create_tween()
+	_tween_salud.tween_method(
+		func(valor: float) -> void: mat.set_shader_parameter("porcentaje", valor),
+		inicio,
+		objetivo,
+		0.18
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+func _actualizar_barra_bilis(bilis: float, inmediato: bool) -> void:
+	var objetivo: float = clampf(bilis / _bilis_maxima, 0.0, 1.0)
+	if barra_bilis == null or not (barra_bilis.material is ShaderMaterial):
+		_porcentaje_bilis = objetivo
+		return
+	var mat: ShaderMaterial = barra_bilis.material as ShaderMaterial
+	if _tween_bilis and _tween_bilis.is_running():
+		_tween_bilis.kill()
+	if inmediato or not is_inside_tree():
+		_porcentaje_bilis = objetivo
+		mat.set_shader_parameter("porcentaje", objetivo)
+		return
+	var actual_param: Variant = mat.get_shader_parameter("porcentaje")
+	var inicio: float = float(actual_param) if (actual_param is float or actual_param is int) else _porcentaje_bilis
+	_porcentaje_bilis = objetivo
+	_tween_bilis = create_tween()
+	_tween_bilis.tween_method(
+		func(valor: float) -> void: mat.set_shader_parameter("porcentaje", valor),
+		inicio,
+		objetivo,
+		0.18
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _on_inventario_alternado() -> void:
 	if panel_inventario:
@@ -95,17 +157,17 @@ func _on_pausa_pressed() -> void:
 		menu_pausa.pausar()
 
 func _aplicar_ajustes_hud() -> void:
-	# Evita 2 copias completas del backbuffer por frame en móvil (calidad Bajo/Medio)
+	# Evita copias completas del backbuffer por frame en calidad Bajo/Medio (y elimina siempre la copia duplicada del marco)
 	var usar_refraccion: bool = Settings != null and Settings.calidad_grafica >= Settings.Calidad.ALTO and Settings.filtro_agua
-	var detalle: float = 1.0 if usar_refraccion else (0.35 if (Settings != null and Settings.calidad_grafica == Settings.Calidad.MEDIO) else 0.0)
-	if marco_hud and marco_hud.material is ShaderMaterial:
-		var m1: ShaderMaterial = marco_hud.material as ShaderMaterial
-		m1.set_shader_parameter("use_screen_refraction", usar_refraccion)
-		m1.set_shader_parameter("detail_opacity", detalle)
-	if fondo_hud and fondo_hud.material is ShaderMaterial:
-		var m2: ShaderMaterial = fondo_hud.material as ShaderMaterial
-		m2.set_shader_parameter("use_screen_refraction", usar_refraccion)
-		m2.set_shader_parameter("detail_opacity", detalle)
+	if fondo_hud:
+		if usar_refraccion and _mat_fondo_alto != null:
+			fondo_hud.material = _mat_fondo_alto
+			if _mat_fondo_alto is ShaderMaterial:
+				var m2: ShaderMaterial = _mat_fondo_alto as ShaderMaterial
+				m2.set_shader_parameter("use_screen_refraction", true)
+				m2.set_shader_parameter("detail_opacity", 1.0)
+		elif _mat_fondo_ligero != null:
+			fondo_hud.material = _mat_fondo_ligero
 
 func _crear_indicador_autoguardado() -> void:
 	_lbl_autoguardado = Label.new()
@@ -115,8 +177,8 @@ func _crear_indicador_autoguardado() -> void:
 	_lbl_autoguardado.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_lbl_autoguardado.offset_left = -360.0
 	_lbl_autoguardado.offset_right = -78.0
-	_lbl_autoguardado.offset_top = 18.0
-	_lbl_autoguardado.offset_bottom = 48.0
+	_lbl_autoguardado.offset_top = 52.0
+	_lbl_autoguardado.offset_bottom = 82.0
 	_lbl_autoguardado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lbl_autoguardado.add_theme_font_size_override("font_size", 18)
 	_lbl_autoguardado.add_theme_color_override("font_color", Color(0.55, 0.98, 0.86, 1.0))

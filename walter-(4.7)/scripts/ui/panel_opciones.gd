@@ -13,6 +13,7 @@ const FPS_OPCIONES: Array[int] = [30, 60, 120, 0]
 @onready var chk_particulas: CheckButton = $Tabs/Gráficos/ChkParticulas
 @onready var chk_vsync: CheckButton = $Tabs/Gráficos/ChkVSync
 @onready var chk_fullscreen: CheckButton = $Tabs/Gráficos/ChkFullscreen
+@onready var chk_mostrar_fps: CheckButton = $Tabs/Gráficos/ChkMostrarFPS
 
 # Pestaña Audio
 @onready var slider_master: HSlider = $Tabs/Audio/Master/Slider
@@ -68,6 +69,7 @@ func _conectar_senales() -> void:
 	chk_particulas.toggled.connect(_on_particulas_toggled)
 	chk_vsync.toggled.connect(_on_vsync_toggled)
 	chk_fullscreen.toggled.connect(_on_fullscreen_toggled)
+	chk_mostrar_fps.toggled.connect(_on_mostrar_fps_toggled)
 
 	slider_master.value_changed.connect(_on_master_changed)
 	slider_music.value_changed.connect(_on_music_changed)
@@ -93,6 +95,7 @@ func sincronizar_desde_settings() -> void:
 	chk_particulas.button_pressed = Settings.particulas_activas
 	chk_vsync.button_pressed = Settings.vsync
 	chk_fullscreen.button_pressed = Settings.pantalla_completa
+	chk_mostrar_fps.button_pressed = Settings.mostrar_fps
 
 	slider_master.value = Settings.volumen_master
 	slider_music.value = Settings.volumen_musica
@@ -139,6 +142,11 @@ func _on_fullscreen_toggled(activo: bool) -> void:
 	if _sincronizando:
 		return
 	Settings.establecer_pantalla_completa(activo)
+
+func _on_mostrar_fps_toggled(activo: bool) -> void:
+	if _sincronizando:
+		return
+	Settings.establecer_mostrar_fps(activo)
 
 func _on_master_changed(valor: float) -> void:
 	_actualizar_etiquetas_volumen()

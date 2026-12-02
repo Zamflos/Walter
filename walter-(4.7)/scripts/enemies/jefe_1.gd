@@ -99,7 +99,31 @@ func _physics_process(delta: float) -> void:
 			return
 
 	var hacia_jugador: Vector2 = jugador.global_position - global_position
-	var distancia: float = hacia_jugador.length()
+	var dist_sq: float = hacia_jugador.length_squared()
+
+	# Si el jefe está dormido, apoyado en el suelo y lejos de la cámara, evita físicas y animación innecesarias
+	if estado == Estado.DORMIDO:
+		var rango_sq: float = rango_activacion * rango_activacion
+		if dist_sq <= rango_sq:
+			if anim and not anim.is_playing():
+				anim.play("idle")
+			_activar_combate()
+		elif is_on_floor():
+			var lejos_sq: float = (rango_activacion + 3500.0) * (rango_activacion + 3500.0)
+			if dist_sq > lejos_sq:
+				if anim and anim.is_playing():
+					anim.stop()
+				return
+			elif anim and not anim.is_playing():
+				anim.play("idle")
+			return
+		else:
+			velocity.x = 0.0
+			_aplicar_gravedad(delta)
+			move_and_slide()
+			return
+
+	var distancia: float = sqrt(dist_sq)
 	var dist_x: float = absf(hacia_jugador.x)
 	var dir_x: float = signf(hacia_jugador.x)
 	if dir_x == 0.0:

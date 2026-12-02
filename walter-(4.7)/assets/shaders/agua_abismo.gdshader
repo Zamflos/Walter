@@ -187,39 +187,41 @@ void fragment() {
 		float latido = mix(0.75, 1.0, pulso);
 
 		float masc_corr = 0.0;
-		if (nivel_corrupcion > 0.01) {
-			float base_vetas = fbm(pc * 2.5 + vec2(t * 0.03, -t * 0.02));
+		if (nivel_corrupcion > 0.02) {
+			float base_vetas = fbm2(pc * 2.5 + vec2(t * 0.03, -t * 0.02));
 			float crudo = dist_centro * 1.15 + (base_vetas - 0.45) * 0.9;
 			masc_corr = smoothstep(0.9 - nivel_corrupcion * 0.8, 1.2, crudo) * min(nivel_corrupcion * 4.0, 1.0);
 		}
 
-		vec2 q = pc * escala_corriente;
-		vec2 flujo = vec2(
-			vnoise(q + vec2(t * velocidad_corriente, 0.0)),
-			vnoise(q + vec2(5.2, 1.3) - vec2(0.0, t * velocidad_corriente))
-		) - 0.5;
-		vec2 ondas = vec2(sin(uv.y * 6.0 + t * 0.8), cos(uv.x * aspect * 5.0 + t * 0.7)) * 0.3;
+		vec2 ondas = vec2(sin(uv.y * 6.0 + t * 0.8), cos(uv.x * aspect * 5.0 + t * 0.7)) * 0.35;
+		vec2 flujo = vec2(0.0);
+		if (velocidad_corriente > 0.001) {
+			vec2 q = pc * escala_corriente;
+			flujo = vec2(
+				vnoise(q + vec2(t * velocidad_corriente, 0.0)),
+				vnoise(q + vec2(5.2, 1.3) - vec2(0.0, t * velocidad_corriente))
+			) - 0.5;
+		}
 		float fuerza = fuerza_distorsion * (1.0 + masc_corr * 1.5 * latido);
 		vec2 uvd = clamp(uv + (flujo * 2.0 + ondas) * fuerza, vec2(0.002), vec2(0.998));
 
-		vec3 col;
+		vec3 col = texture(screen_texture, uvd).rgb;
 		if (aberracion_cromatica > 0.0001) {
 			vec2 dir = uvd - 0.5;
-			float ab = aberracion_cromatica * (dot(dir, dir) * 4.0) * (1.0 + masc_corr * 1.5);
-			col.r = texture(screen_texture, uvd + dir * ab).r;
-			col.g = texture(screen_texture, uvd).g;
-			col.b = texture(screen_texture, uvd - dir * ab).b;
-		} else {
-			col = texture(screen_texture, uvd).rgb;
+			float radio_sq = dot(dir, dir);
+			if (radio_sq > 0.02) {
+				float ab = aberracion_cromatica * (radio_sq * 4.0) * (1.0 + masc_corr * 1.5);
+				col.r = texture(screen_texture, uvd + dir * ab).r;
+				col.b = texture(screen_texture, uvd - dir * ab).b;
+			}
 		}
 
 		if (intensidad_glow > 0.01) {
 			vec2 px = SCREEN_PIXEL_SIZE * radio_glow;
-			vec3 g = texture(screen_texture, uvd + vec2(px.x, 0.0)).rgb
-				+ texture(screen_texture, uvd - vec2(px.x, 0.0)).rgb
-				+ texture(screen_texture, uvd + vec2(0.0, px.y)).rgb
-				+ texture(screen_texture, uvd - vec2(0.0, px.y)).rgb;
-			g *= 0.25;
+			// 2 lecturas diagonales + centro: misma suavidad con la mitad de ancho de banda GPU
+			vec3 g = (col
+				+ texture(screen_texture, uvd + px).rgb
+				+ texture(screen_texture, uvd - px).rgb) * 0.3333;
 			float lg = dot(g, vec3(0.299, 0.587, 0.114));
 			col += g * smoothstep(umbral_glow, 1.0, lg) * intensidad_glow;
 		}
@@ -261,9 +263,8 @@ void fragment() {
 
 		if (intensidad_burbujas > 0.01 && frecuencia_burbujas > 0.01) {
 			vec2 mundo = offset_camara + uv * tamano_viewport / zoom_camara;
-			float burb = burbujas_capa(mundo, t, tamano_celda_burbujas, 0.15, frecuencia_burbujas)
-				+ 0.6 * burbujas_capa(mundo + vec2(137.0, 59.0), t, tamano_celda_burbujas * 0.6, 0.25, frecuencia_burbujas);
-			col += mix(vec3(0.7, 0.95, 1.0), color_corrupcion.rgb * 1.8, masc_corr) * burb * intensidad_burbujas * 0.5;
+			float burb = burbujas_capa(mundo, t, tamano_celda_burbujas, 0.16, frecuencia_burbujas);
+			col += mix(vec3(0.7, 0.95, 1.0), color_corrupcion.rgb * 1.8, masc_corr) * burb * intensidad_burbujas * 0.55;
 		}
 
 		float luz_j = 1.0 - smoothstep(0.0, radio_luz, length((uv - posicion_jugador) * vec2(aspect, 1.0)));

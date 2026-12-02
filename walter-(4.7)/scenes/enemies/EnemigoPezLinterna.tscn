@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemigo_pez_linterna.gd" id="1_pez"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/pez_linterna/pez_linterna.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cuerpo"]
+radius = 135.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mordida"]
+radius = 140.0
+
+[node name="EnemigoPezLinterna" type="CharacterBody2D" groups=["enemigos"]]
+collision_layer = 2
+collision_mask = 8
+motion_mode = 1
+script = ExtResource("1_pez")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(10, 12)
+shape = SubResource("CircleShape2D_cuerpo")
+
+[node name="AreaMordida" type="Area2D" parent="."]
+position = Vector2(125, 22)
+collision_layer = 16
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaMordida"]
+shape = SubResource("CircleShape2D_mordida")
+debug_color = Color(0.95, 0.8, 0.2, 0.22)
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-1200, -1200, 2400, 2400)

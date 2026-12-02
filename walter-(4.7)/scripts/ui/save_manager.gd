@@ -8,7 +8,7 @@ const NUM_RANURAS: int = 3
 const SAVE_PATH := "user://save_slot_1.cfg" # Compatibilidad con referencias directas (ranura 1)
 const LEGACY_SAVE_PATH := "user://save.cfg"
 const ESCENA_PANTALLA_CARGA := "res://scenes/menus/PantallaCarga.tscn"
-const INTERVALO_AUTOGUARDADO: float = 20.0
+const INTERVALO_AUTOGUARDADO: float = 120.0
 
 signal autoguardado_realizado(ranura: int)
 

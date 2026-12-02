@@ -108,6 +108,9 @@ var invulnerable: bool = false
 @export var salud_maxima: float = 100.0
 var salud_actual: float = 100.0
 @export var tanques_reserva: int = 3
+@export var tanques_maximos: int = 3
+@export var tiempo_recarga_tanque: float = 2.0
+@export var costo_recuperar_tanque: float = 45.0
 
 # --- Energía (Barra de Bilis) ---
 @export var bilis_maxima: float = 100.0
@@ -148,6 +151,8 @@ var _shake_duracion: float = 0.0
 var _shake_tiempo: float = 0.0
 var _camara_offset_base: Vector2 = Vector2.ZERO
 var _efecto_dash_actual: EfectoRayosDash = null
+var _tiempo_recargando_tanque: float = 0.0
+var _tanque_recargado_en_pulsacion: bool = false
 
 # Signals
 signal salud_cambiada(salud, tanques)
@@ -444,9 +449,8 @@ func _physics_process(delta: float) -> void:
 	if atacar_presionado:
 		atacar()
 
-	# Curación (Tecla F)
-	if Input.is_action_just_pressed("curar"):
-		intentar_curacion()
+	# Curación rápida (F) y recarga de tanque manteniendo F durante 2 segundos con vida completa
+	_actualizar_curacion_y_tanque(delta)
 
 	# Abrir/Cerrar Inventario (Tecla Tab)
 	if Input.is_action_just_pressed("inventario"):
@@ -701,6 +705,7 @@ func actualizar_animacion(dir: float) -> void:
 		estado_anim.travel(nuevo)
 
 func ejecutar_dash() -> void:
+	_cancelar_recarga_tanque()
 	if bloqueando:
 		terminar_bloqueo()
 	if atacando:
@@ -854,11 +859,22 @@ func _activar_invulnerabilidad_corta(duracion: float) -> void:
 		invulnerable = false
 
 func _draw() -> void:
+	var centro := Vector2(0.0, 12.0)
+
+	# Anillo de progreso al mantener F por 2s para recuperar un tanque de oxígeno
+	if _tiempo_recargando_tanque > 0.0:
+		var prog: float = clampf(_tiempo_recargando_tanque / maxf(tiempo_recarga_tanque, 0.01), 0.0, 1.0)
+		var radio_carga: float = 108.0
+		var pulso_carga: float = 0.85 + 0.15 * sin(_tiempo_recargando_tanque * 10.0)
+		draw_circle(centro, radio_carga * 0.85, Color(0.2, 0.95, 0.68, 0.12 * prog * pulso_carga))
+		draw_arc(centro, radio_carga, 0.0, TAU, 36, Color(0.05, 0.16, 0.14, 0.65), 11.0, true)
+		var col_arco: Color = Color(0.35, 1.0, 0.72, 0.95).lerp(Color(1.0, 0.92, 0.35, 1.0), prog * 0.55)
+		draw_arc(centro, radio_carga, -PI * 0.5, -PI * 0.5 + TAU * prog, 36, col_arco, 10.0, true)
+
 	if not bloqueando and _flash_parry <= 0.0:
 		return
 
 	var es_parry: bool = esta_en_ventana_parry() or _flash_parry > 0.0
-	var centro := Vector2(0.0, 12.0)
 	var radio_base: float = 118.0
 	var col_ext: Color = Color(1.0, 0.92, 0.3, 0.45) if es_parry else Color(0.25, 0.88, 1.0, 0.28)
 	var col_borde: Color = Color(1.0, 0.96, 0.65, 0.95) if es_parry else Color(0.42, 0.96, 1.0, 0.85)
@@ -1064,6 +1080,59 @@ func intentar_curacion() -> void:
 		bilis_cambiada.emit(bilis_actual)
 		AudioManager.reproducir_sfx("curar", -2.0, 0.05)
 
+func _actualizar_curacion_y_tanque(delta: float) -> void:
+	if Input.is_action_just_pressed("curar"):
+		_tanque_recargado_en_pulsacion = false
+		if salud_actual < salud_maxima:
+			intentar_curacion()
+			_cancelar_recarga_tanque()
+			return
+
+	if not Input.is_action_pressed("curar"):
+		_tanque_recargado_en_pulsacion = false
+		if _tiempo_recargando_tanque > 0.0:
+			_cancelar_recarga_tanque()
+		return
+
+	if _tanque_recargado_en_pulsacion:
+		return
+
+	var puede_recargar: bool = salud_actual >= salud_maxima \
+			and tanques_reserva < tanques_maximos \
+			and bilis_actual >= costo_recuperar_tanque \
+			and not atacando \
+			and not bloqueando \
+			and not esta_haciendo_dash \
+			and tiempo_retroceso <= 0.0
+
+	if not puede_recargar:
+		if _tiempo_recargando_tanque > 0.0:
+			_cancelar_recarga_tanque()
+		return
+
+	_tiempo_recargando_tanque += delta
+	queue_redraw()
+	if _tiempo_recargando_tanque >= tiempo_recarga_tanque:
+		_completar_recarga_tanque()
+
+func _completar_recarga_tanque() -> void:
+	bilis_actual = maxf(bilis_actual - costo_recuperar_tanque, 0.0)
+	tanques_reserva = mini(tanques_reserva + 1, tanques_maximos)
+	_tiempo_recargando_tanque = 0.0
+	_tanque_recargado_en_pulsacion = true
+	bilis_cambiada.emit(bilis_actual)
+	salud_cambiada.emit(salud_actual, tanques_reserva)
+	AudioManager.reproducir_sfx("curar", 0.0, 0.04)
+	AudioManager.reproducir_sfx("respiracion", -5.0, 0.05)
+	sacudir_camara(65.0, 0.16)
+	EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -90.0), "+1 TANQUE!", Color(0.35, 1.0, 0.72), 1.6, Color(1.0, 0.92, 0.35))
+	queue_redraw()
+
+func _cancelar_recarga_tanque() -> void:
+	if _tiempo_recargando_tanque > 0.0:
+		_tiempo_recargando_tanque = 0.0
+		queue_redraw()
+
 # origen: posición de lo que hizo daño (para saber hacia dónde empujar)
 func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	if invulnerable or muerto:
@@ -1130,6 +1199,7 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 		terminar_dash()
 	if bloqueando:
 		terminar_bloqueo()
+	_cancelar_recarga_tanque()
 	if gancho:
 		gancho.soltar()
 	atacando = false
@@ -1176,6 +1246,7 @@ func morir() -> void:
 		terminar_dash()
 	if bloqueando:
 		terminar_bloqueo()
+	_cancelar_recarga_tanque()
 	if gancho:
 		gancho.soltar()
 	atacando = false

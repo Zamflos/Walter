@@ -139,7 +139,9 @@ collision_mask = 8
 script = ExtResource("1_cangrejo")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-scale = Vector2(2.2, 2.2)
+texture_filter = 2
+position = Vector2(0, -14)
+scale = Vector2(2.15, 2.15)
 sprite_frames = SubResource("SpriteFrames_cangrejo")
 animation = &"walk"
 autoplay = "walk"
@@ -163,4 +165,4 @@ target_position = Vector2(0, 180)
 collision_mask = 8
 
 [node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
-rect = Rect2(-320, -260, 640, 520)
+rect = Rect2(-1200, -1200, 2400, 2400)

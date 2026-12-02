@@ -3,7 +3,7 @@ shader_type canvas_item;
 // Ponlo en un ColorRect (con un ShaderMaterial) que cubra el interior del marco,
 // por debajo de tus iconos y labels.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disable;
 
 group_uniforms general;
 uniform float aspect = 2.2;                 // ancho / alto del ColorRect
@@ -68,14 +68,10 @@ float vnoise(vec2 p) {
 }
 
 float fbm(vec2 p) {
-	float v = 0.0;
-	float a = 0.5;
-	for (int i = 0; i < 4; i++) {
-		v += a * vnoise(p);
-		p *= 2.03;
-		a *= 0.5;
-	}
-	return v;
+	float v = 0.5 * vnoise(p);
+	p *= 2.03;
+	v += 0.25 * vnoise(p);
+	return v * 1.3333;
 }
 
 // Distancia con signo a una caja redondeada: negativa dentro, 0 en el borde
@@ -114,10 +110,10 @@ void fragment() {
 
 	vec3 base = glass_tint.rgb;
 	if (use_screen_refraction) {
-		vec2 suv = SCREEN_UV + off;
-		base.r = textureLod(screen_tex, suv + off * chroma, blur).r;
-		base.g = textureLod(screen_tex, suv, blur).g;
-		base.b = textureLod(screen_tex, suv - off * chroma, blur).b;
+		vec2 suv = clamp(SCREEN_UV + off, vec2(0.002), vec2(0.998));
+		base.r = texture(screen_tex, suv + off * chroma).r;
+		base.g = texture(screen_tex, suv).g;
+		base.b = texture(screen_tex, suv - off * chroma).b;
 		base = mix(base, glass_tint.rgb, glass_tint.a);
 	}
 

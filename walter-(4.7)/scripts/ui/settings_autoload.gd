@@ -22,18 +22,96 @@ var filtro_agua: bool = true
 var particulas_activas: bool = true
 var vsync: bool = true
 var pantalla_completa: bool = false
+var mostrar_fps: bool = false
 
 # Controles en pantalla / detección móvil
 var modo_controles_tactiles: int = ModoTactil.AUTOMATICO
+
+# Overlay ligero de FPS en tiempo real
+var _capa_fps: CanvasLayer = null
+var _lbl_fps: Label = null
+var _acumulador_fps: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_asegurar_buses()
 	_establecer_defaults_por_dispositivo()
 	cargar_ajustes()
+	_crear_overlay_fps()
 	aplicar_todo()
 	get_tree().node_added.connect(_on_node_added)
 	call_deferred("_optimizar_escena_actual")
+
+func _process(delta: float) -> void:
+	if not mostrar_fps or _lbl_fps == null:
+		set_process(false)
+		return
+	_acumulador_fps += delta
+	if _acumulador_fps < 0.25:
+		return
+	_acumulador_fps = 0.0
+	var fps: int = int(Engine.get_frames_per_second())
+	var ms: float = 1000.0 / float(maxi(fps, 1))
+	_lbl_fps.text = "%d FPS  (%.1f ms)" % [fps, ms]
+	if fps >= 50:
+		_lbl_fps.add_theme_color_override("font_color", Color(0.42, 1.0, 0.62, 1.0))
+	elif fps >= 30:
+		_lbl_fps.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32, 1.0))
+	else:
+		_lbl_fps.add_theme_color_override("font_color", Color(1.0, 0.35, 0.32, 1.0))
+
+func _crear_overlay_fps() -> void:
+	if _capa_fps != null:
+		return
+	_capa_fps = CanvasLayer.new()
+	_capa_fps.name = "OverlayFPS"
+	_capa_fps.layer = 100
+	_capa_fps.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel.offset_left = -225.0
+	panel.offset_right = -74.0
+	panel.offset_top = 12.0
+	panel.offset_bottom = 44.0
+
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.02, 0.06, 0.07, 0.78)
+	estilo.border_width_left = 1
+	estilo.border_width_top = 1
+	estilo.border_width_right = 1
+	estilo.border_width_bottom = 1
+	estilo.border_color = Color(0.32, 0.88, 0.76, 0.55)
+	estilo.corner_radius_top_left = 8
+	estilo.corner_radius_top_right = 8
+	estilo.corner_radius_bottom_left = 8
+	estilo.corner_radius_bottom_right = 8
+	estilo.content_margin_left = 10.0
+	estilo.content_margin_right = 10.0
+	estilo.content_margin_top = 4.0
+	estilo.content_margin_bottom = 4.0
+	panel.add_theme_stylebox_override("panel", estilo)
+
+	_lbl_fps = Label.new()
+	_lbl_fps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lbl_fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lbl_fps.add_theme_font_size_override("font_size", 15)
+	_lbl_fps.add_theme_color_override("font_color", Color(0.42, 1.0, 0.62, 1.0))
+	_lbl_fps.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+	_lbl_fps.add_theme_constant_override("outline_size", 3)
+	_lbl_fps.text = "60 FPS"
+	panel.add_child(_lbl_fps)
+
+	_capa_fps.add_child(panel)
+	add_child(_capa_fps)
+	_actualizar_visibilidad_fps()
+
+func _actualizar_visibilidad_fps() -> void:
+	if _capa_fps != null:
+		_capa_fps.visible = mostrar_fps
+	_acumulador_fps = 0.25
+	set_process(mostrar_fps)
 
 func es_dispositivo_movil() -> bool:
 	# No usamos DisplayServer.is_touchscreen_available() porque emulate_touch_from_mouse=true
@@ -105,6 +183,8 @@ func aplicar_video() -> void:
 			if DisplayServer.window_get_mode() != modo_win:
 				DisplayServer.window_set_mode(modo_win)
 
+	_actualizar_visibilidad_fps()
+
 func aplicar_todo() -> void:
 	aplicar_audio()
 	aplicar_video()
@@ -169,6 +249,13 @@ func establecer_pantalla_completa(activo: bool, guardar: bool = true) -> void:
 		guardar_ajustes()
 	aplicar_todo()
 
+func establecer_mostrar_fps(activo: bool, guardar: bool = true) -> void:
+	mostrar_fps = activo
+	_actualizar_visibilidad_fps()
+	if guardar:
+		guardar_ajustes()
+	ajustes_cambiados.emit()
+
 func establecer_modo_controles_tactiles(modo: int, guardar: bool = true) -> void:
 	modo_controles_tactiles = clampi(modo, ModoTactil.AUTOMATICO, ModoTactil.DESACTIVADOS)
 	if guardar:
@@ -187,6 +274,7 @@ func guardar_ajustes() -> void:
 	config.set_value("video", "particulas_activas", particulas_activas)
 	config.set_value("video", "vsync", vsync)
 	config.set_value("video", "fullscreen", pantalla_completa)
+	config.set_value("video", "mostrar_fps", mostrar_fps)
 
 	config.set_value("controles", "modo_tactil", modo_controles_tactiles)
 	config.save(SETTINGS_PATH)
@@ -206,6 +294,7 @@ func cargar_ajustes() -> void:
 	particulas_activas = bool(config.get_value("video", "particulas_activas", particulas_activas))
 	vsync = bool(config.get_value("video", "vsync", vsync))
 	pantalla_completa = bool(config.get_value("video", "fullscreen", pantalla_completa))
+	mostrar_fps = bool(config.get_value("video", "mostrar_fps", mostrar_fps))
 
 	modo_controles_tactiles = clampi(int(config.get_value("controles", "modo_tactil", modo_controles_tactiles)), ModoTactil.AUTOMATICO, ModoTactil.DESACTIVADOS)
 

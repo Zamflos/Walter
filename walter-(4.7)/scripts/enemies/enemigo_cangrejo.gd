@@ -203,7 +203,7 @@ func _escupir_proyectil(hacia: Vector2) -> void:
 	var vx: float = hacia.x / tiempo_vuelo
 	var vy: float = (hacia.y - 0.5 * g_proj * tiempo_vuelo * tiempo_vuelo) / tiempo_vuelo
 	if glob.has_method("configurar"):
-		glob.configurar(Vector2(vx, vy), dano_acido)
+		glob.configurar(Vector2(vx, vy), dano_acido, self)
 	AudioManager.reproducir_sfx("gancho", -5.0, 0.15)
 
 func recibir_danio(cantidad: float) -> void:

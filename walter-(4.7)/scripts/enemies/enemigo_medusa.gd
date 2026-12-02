@@ -154,7 +154,7 @@ func _disparar_abanico_orbes(dir_base: Vector2) -> void:
 		escena_destino.add_child(orbe)
 		orbe.global_position = global_position
 		if orbe.has_method("configurar"):
-			orbe.configurar(dir_base.rotated(ang) * rapidez_orbe, dano_orbe)
+			orbe.configurar(dir_base.rotated(ang) * rapidez_orbe, dano_orbe, self)
 	AudioManager.reproducir_sfx("gancho", -6.0, 0.14)
 
 func _ejecutar_pulso_electrico() -> void:

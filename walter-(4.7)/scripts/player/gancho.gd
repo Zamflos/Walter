@@ -125,7 +125,8 @@ func _physics_process(delta: float) -> void:
 			if estado == Estado.REGRESANDO:
 				_simular_verlet_regreso(delta)
 
-	actualizar_cuerda()
+	if estado != Estado.INACTIVO:
+		actualizar_cuerda()
 
 func _actualizar_mira_arpon(jugador: Node) -> void:
 	var nueva_activa: bool = false

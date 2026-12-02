@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/zona_enemigos.gd" id="1_zona"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
-size = Vector2(11406, 6385)
+size = Vector2(20000, 12000)
 
 [node name="ZonaEnemigos" type="Area2D" unique_id=1598680148]
 collision_layer = 0

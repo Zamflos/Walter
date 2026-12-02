@@ -8,6 +8,8 @@ extends ColorRect
 
 var profundidad_actual: float = 0.0
 var _mat: ShaderMaterial = null
+var _calidad_cache: int = 1
+var _vp_size_cache: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -20,10 +22,11 @@ func _ready() -> void:
 
 func _aplicar_ajustes_graficos() -> void:
 	var activo: bool = Settings.filtro_agua if Settings else true
+	_calidad_cache = Settings.calidad_grafica if Settings else 1
 	visible = activo
 	set_process(activo)
-	if _mat != null and Settings != null:
-		_mat.set_shader_parameter("calidad_shader", Settings.calidad_grafica)
+	if _mat != null:
+		_mat.set_shader_parameter("calidad_shader", _calidad_cache)
 
 func _process(delta: float) -> void:
 	if jugador == null or _mat == null or not visible:
@@ -40,10 +43,12 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("posicion_jugador", pos_pantalla / vp_size)
 
 	# Solo subir parámetros de cámara/mundo si calidad >= Medio (en Bajo no hay burbujas en shader)
-	if Settings == null or Settings.calidad_grafica >= 1:
+	if _calidad_cache >= 1:
 		_mat.set_shader_parameter("offset_camara", ct.affine_inverse().origin)
 		_mat.set_shader_parameter("zoom_camara", maxf(ct.get_scale().x, 0.001))
-		_mat.set_shader_parameter("tamano_viewport", vp_size)
+		if vp_size != _vp_size_cache:
+			_vp_size_cache = vp_size
+			_mat.set_shader_parameter("tamano_viewport", vp_size)
 
 	# Profundidad según la altura del jugador, con transición suave
 	var objetivo: float = clampf(inverse_lerp(y_superficie, y_abismo, jugador.global_position.y), 0.0, 1.0)

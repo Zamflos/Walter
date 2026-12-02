@@ -12,6 +12,11 @@
 [ext_resource type="PackedScene" uid="uid://1lqx0ebnofkn" path="res://scenes/enemies/ZonaEnemigos.tscn" id="10_isbck"]
 [ext_resource type="PackedScene" uid="uid://b5n8w2r7k4m3p" path="res://scenes/enemies/EnemigoMedusa.tscn" id="11_isbck"]
 [ext_resource type="PackedScene" uid="uid://drs1baj5hq46p" path="res://scenes/enemies/jefe_1.tscn" id="12_kacag"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemigoTorretaPlanta.tscn" id="13_torreta"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemigoPezLinterna.tscn" id="14_pez"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PantallaTutorial.tscn" id="15_pantalla_tut"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ZonaTutorial.tscn" id="16_zona_tut"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/MonigotePractica.tscn" id="17_monigote"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iwaro"]
 shader = ExtResource("1_iwaro")
@@ -69,12 +74,14 @@ y_superficie = -21737.0
 y_abismo = 6883.0
 
 [node name="Jugador" parent="." unique_id=156308201 instance=ExtResource("1_vdcwy")]
-position = Vector2(-14569.998, -10554)
+position = Vector2(-53584, 3360)
 scale = Vector2(2.34, 2.34)
 
 [node name="ControlesTactiles" parent="." unique_id=1619539230 instance=ExtResource("3_qm8rf")]
 
 [node name="HUB" parent="." unique_id=1434394209 instance=ExtResource("4_f3834")]
+
+[node name="PantallaTutorial" parent="." unique_id=920000600 instance=ExtResource("15_pantalla_tut")]
 
 [node name="Mapa" parent="." unique_id=720613284 instance=ExtResource("8_vjx6r")]
 position = Vector2(4013, 4256)
@@ -86,16 +93,20 @@ position = Vector2(1977, -118)
 position = Vector2(-37564, -9042)
 
 [node name="ZonaEnemigos" parent="." unique_id=1665022311 instance=ExtResource("10_isbck")]
-position = Vector2(-34598, 1980)
+position = Vector2(-31500, 2200)
 
 [node name="EnemigoMedusa" parent="ZonaEnemigos" unique_id=1672301603 instance=ExtResource("11_isbck")]
-position = Vector2(-1520, 594)
+position = Vector2(-1800, 350)
 
 [node name="EnemigoCangrejo2" parent="ZonaEnemigos" unique_id=621233330 instance=ExtResource("10_4dy2o")]
-position = Vector2(-1103, 1289)
+position = Vector2(-300, 1660)
 
 [node name="EnemigoCangrejo" parent="ZonaEnemigos" unique_id=1152335150 instance=ExtResource("10_4dy2o")]
-position = Vector2(-1953, 1287)
+position = Vector2(-1400, 1660)
+
+[node name="TorretaPlanta_Z1" parent="ZonaEnemigos" unique_id=920000101 instance=ExtResource("13_torreta")]
+position = Vector2(700, 1850)
+direccion_defecto = -1.0
 
 [node name="ZonaEnemigos2" parent="." unique_id=801845430 instance=ExtResource("10_isbck")]
 position = Vector2(6535, 2886)
@@ -111,3 +122,127 @@ scale = Vector2(3, 3)
 [node name="Enemigo1" parent="ZonaEnemigos2" unique_id=572441692 instance=ExtResource("5_osip8")]
 position = Vector2(889, 1340)
 scale = Vector2(3, 3)
+
+[node name="ZonaEnemigos3_EsteAlto" parent="." unique_id=920000200 instance=ExtResource("10_isbck")]
+position = Vector2(-5400, -10800)
+
+[node name="TorretaPlanta1" parent="ZonaEnemigos3_EsteAlto" unique_id=920000201 instance=ExtResource("13_torreta")]
+position = Vector2(-4664, 529)
+direccion_defecto = -1.0
+
+[node name="TorretaPlanta2" parent="ZonaEnemigos3_EsteAlto" unique_id=920000202 instance=ExtResource("13_torreta")]
+position = Vector2(2504, -2031)
+direccion_defecto = -1.0
+
+[node name="EnemigoCangrejo1" parent="ZonaEnemigos3_EsteAlto" unique_id=920000203 instance=ExtResource("10_4dy2o")]
+position = Vector2(-3128, -3240)
+
+[node name="PezLinterna1" parent="ZonaEnemigos3_EsteAlto" unique_id=920000204 instance=ExtResource("14_pez")]
+position = Vector2(3528, -2901)
+
+[node name="EnemigoMedusa1" parent="ZonaEnemigos3_EsteAlto" unique_id=920000205 instance=ExtResource("11_isbck")]
+position = Vector2(-1080, -2400)
+
+[node name="ZonaEnemigos4_CaminoJefe" parent="." unique_id=920000300 instance=ExtResource("10_isbck")]
+position = Vector2(-22000, -8200)
+
+[node name="TorretaPlanta1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000301 instance=ExtResource("13_torreta")]
+position = Vector2(1696, -535)
+direccion_defecto = 1.0
+
+[node name="TorretaPlanta2" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000302 instance=ExtResource("13_torreta")]
+position = Vector2(-2912, -2583)
+direccion_defecto = 1.0
+
+[node name="PezLinterna1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000303 instance=ExtResource("14_pez")]
+position = Vector2(-4448, -893)
+
+[node name="EnemigoMedusa1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000304 instance=ExtResource("11_isbck")]
+position = Vector2(4256, -2429)
+
+[node name="EnemigoCangrejo1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000305 instance=ExtResource("10_4dy2o")]
+position = Vector2(3744, -720)
+
+[node name="ZonaEnemigos5_CentroBajo" parent="." unique_id=920000400 instance=ExtResource("10_isbck")]
+position = Vector2(-17500, 5400)
+
+[node name="TorretaPlanta1" parent="ZonaEnemigos5_CentroBajo" unique_id=920000401 instance=ExtResource("13_torreta")]
+position = Vector2(268, -1847)
+direccion_defecto = 1.0
+
+[node name="TorretaPlanta2" parent="ZonaEnemigos5_CentroBajo" unique_id=920000402 instance=ExtResource("13_torreta")]
+position = Vector2(2316, 1225)
+direccion_defecto = -1.0
+
+[node name="EnemigoCangrejo1" parent="ZonaEnemigos5_CentroBajo" unique_id=920000403 instance=ExtResource("10_4dy2o")]
+position = Vector2(-1780, 1040)
+
+[node name="PezLinterna1" parent="ZonaEnemigos5_CentroBajo" unique_id=920000404 instance=ExtResource("14_pez")]
+position = Vector2(2316, -3229)
+
+[node name="EnemigoMedusa1" parent="ZonaEnemigos5_CentroBajo" unique_id=920000405 instance=ExtResource("11_isbck")]
+position = Vector2(-4340, -2205)
+
+[node name="ZonaEnemigos6_AbismoEste" parent="." unique_id=920000500 instance=ExtResource("10_isbck")]
+position = Vector2(-2400, 2600)
+
+[node name="TorretaPlanta1" parent="ZonaEnemigos6_AbismoEste" unique_id=920000501 instance=ExtResource("13_torreta")]
+position = Vector2(-4080, -1095)
+direccion_defecto = 1.0
+
+[node name="TorretaPlanta2" parent="ZonaEnemigos6_AbismoEste" unique_id=920000502 instance=ExtResource("13_torreta")]
+position = Vector2(2064, -1095)
+direccion_defecto = -1.0
+
+[node name="EnemigoCangrejo1" parent="ZonaEnemigos6_AbismoEste" unique_id=920000503 instance=ExtResource("10_4dy2o")]
+position = Vector2(528, 1280)
+
+[node name="PezLinterna1" parent="ZonaEnemigos6_AbismoEste" unique_id=920000504 instance=ExtResource("14_pez")]
+position = Vector2(4112, -1453)
+
+[node name="PezLinterna2" parent="ZonaEnemigos6_AbismoEste" unique_id=920000505 instance=ExtResource("14_pez")]
+position = Vector2(-1520, -4013)
+
+[node name="EnemigoMedusa1" parent="ZonaEnemigos6_AbismoEste" unique_id=920000506 instance=ExtResource("11_isbck")]
+position = Vector2(-4080, -3950)
+
+[node name="ZonaTutoriales" type="Node2D" parent="." unique_id=920000700]
+
+[node name="Tutorial_Salto" parent="ZonaTutoriales" unique_id=920000701 instance=ExtResource("16_zona_tut")]
+position = Vector2(-52560, 3520)
+tipo = 3
+
+[node name="Tutorial_Dash" parent="ZonaTutoriales" unique_id=920000703 instance=ExtResource("16_zona_tut")]
+position = Vector2(-50000, 3522)
+tipo = 2
+
+[node name="Tutorial_Gancho" parent="ZonaTutoriales" unique_id=920000704 instance=ExtResource("16_zona_tut")]
+position = Vector2(-47952, 3523)
+tipo = 5
+
+[node name="Tutorial_SaltoDoble" parent="ZonaTutoriales" unique_id=920000702 instance=ExtResource("16_zona_tut")]
+position = Vector2(-44880, 3525)
+tipo = 4
+
+[node name="Tutorial_Curar" parent="ZonaTutoriales" unique_id=920000707 instance=ExtResource("16_zona_tut")]
+position = Vector2(-42832, 3527)
+tipo = 6
+
+[node name="Tutorial_RecuperarTanque" parent="ZonaTutoriales" unique_id=920000708 instance=ExtResource("16_zona_tut")]
+position = Vector2(-41808, 3015)
+tipo = 7
+
+[node name="Tutorial_Ataque" parent="ZonaTutoriales" unique_id=920000705 instance=ExtResource("16_zona_tut")]
+position = Vector2(-40784, 3528)
+tipo = 0
+
+[node name="Tutorial_Parry" parent="ZonaTutoriales" unique_id=920000706 instance=ExtResource("16_zona_tut")]
+position = Vector2(-40100, 3528)
+tipo = 1
+
+[node name="ZonaEnemigos_Tutorial" parent="." unique_id=920000800 instance=ExtResource("10_isbck")]
+position = Vector2(-42200, 2600)
+
+[node name="MonigotePractica" parent="ZonaEnemigos_Tutorial" unique_id=920000801 instance=ExtResource("17_monigote")]
+position = Vector2(2952, 928)
+direccion_disparo = -1.0

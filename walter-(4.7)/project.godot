@@ -26,6 +26,7 @@ config/icon="res://icon.svg"
 Settings="*res://scripts/ui/settings_autoload.gd"
 SaveManager="*res://scripts/ui/save_manager.gd"
 AudioManager="*res://scripts/ui/audio_manager.gd"
+HuevoPascua="*res://scripts/ui/huevo_pascua.gd"
 
 [display]
 
@@ -33,6 +34,10 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="Walter (4.7)"
 
 [global_group]
 

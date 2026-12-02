@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemigo_torreta_planta.gd" id="1_torreta"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/torreta_planta/torreta_planta.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_torreta"]
+radius = 128.0
+height = 380.0
+
+[node name="EnemigoTorretaPlanta" type="CharacterBody2D" groups=["enemigos"]]
+collision_layer = 2
+collision_mask = 8
+script = ExtResource("1_torreta")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0, -18)
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("2_tex")
+offset = Vector2(0, -210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -195)
+shape = SubResource("CapsuleShape2D_torreta")
+
+[node name="PuntoDisparo" type="Marker2D" parent="."]
+position = Vector2(115, -280)
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-1200, -1200, 2400, 2400)

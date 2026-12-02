@@ -3,6 +3,13 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemigo_medusa.gd" id="1_medusa"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/medusa/idle.png" id="2_idle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/medusa/attack.png" id="3_atk"]
+[ext_resource type="Shader" path="res://assets/shaders/medusa_abismo.gdshader" id="4_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_medusa"]
+shader = ExtResource("4_shader")
+shader_parameter/amplitud_tentaculos = 6.5
+shader_parameter/velocidad_onda = 3.2
+shader_parameter/pulso_brillo = 0.22
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a0"]
 atlas = ExtResource("3_atk")
@@ -86,7 +93,9 @@ motion_mode = 1
 script = ExtResource("1_medusa")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-scale = Vector2(2, 2)
+texture_filter = 2
+material = SubResource("ShaderMaterial_medusa")
+scale = Vector2(2.15, 2.15)
 sprite_frames = SubResource("SpriteFrames_medusa")
 animation = &"idle"
 autoplay = "idle"
@@ -104,4 +113,4 @@ shape = SubResource("CircleShape2D_pulso")
 debug_color = Color(0.2, 0.9, 0.7, 0.15)
 
 [node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
-rect = Rect2(-320, -320, 640, 640)
+rect = Rect2(-1200, -1200, 2400, 2400)

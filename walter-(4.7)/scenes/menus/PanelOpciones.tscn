@@ -77,6 +77,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "Pantalla completa"
 
+[node name="ChkMostrarFPS" type="CheckButton" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Mostrar FPS en tiempo real"
+
 [node name="Audio" type="VBoxContainer" parent="Tabs"]
 visible = false
 layout_mode = 2

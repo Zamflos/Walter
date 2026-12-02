@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/proyectil_enemigo.gd" id="1_proj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/torreta_planta/proyectil_espora.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_espora"]
+radius = 48.0
+
+[node name="ProyectilTorreta" type="Area2D"]
+z_index = 4
+collision_layer = 16
+collision_mask = 9
+script = ExtResource("1_proj")
+dano = 20.0
+gravedad = 0.0
+tiempo_vida = 4.2
+rotar_con_velocidad = true
+texto_impacto = "SPORE!"
+color_impacto = Color(0.45, 1, 0.45, 1)
+escala_impacto = 1.35
+multiplicador_dano_reflejado = 2.6
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_espora")
