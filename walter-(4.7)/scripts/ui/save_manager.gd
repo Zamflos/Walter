@@ -132,6 +132,14 @@ func iniciar_nueva_partida(ranura: int = 1) -> void:
 		remove_meta("cargar_al_iniciar")
 	if has_meta("ranura_a_cargar"):
 		remove_meta("ranura_a_cargar")
+	if has_meta("saltar_tutorial_al_iniciar"):
+		remove_meta("saltar_tutorial_al_iniciar")
+
+func marcar_tutorial_saltado() -> void:
+	for i: int in 8:
+		eventos_completados["tutorial_visto_%d" % i] = true
+	eventos_completados["tutorial_saltado"] = true
+	set_meta("saltar_tutorial_al_iniciar", true)
 
 func preparar_carga_ranura(ranura: int) -> bool:
 	var r: int = clampi(ranura, 1, NUM_RANURAS)
@@ -182,7 +190,7 @@ func evento_completado(id_evento: String) -> bool:
 func _clave_escena(escena: Node) -> String:
 	if escena == null:
 		return "default"
-	return escena.scene_file_path if not escena.scene_file_path.is_empty() else escena.name
+	return escena.scene_file_path if not escena.scene_file_path.is_empty() else String(escena.name)
 
 func _duplicar_enemigos_derrotados() -> Dictionary:
 	var copia: Dictionary = {}
@@ -258,7 +266,7 @@ func guardar(jugador: Node, ranura: int = -1) -> bool:
 	config.set_value("save", "tiempo_jugado", tiempo_jugado)
 	config.set_value("save", "scene_path", escena.scene_file_path if escena != null else "res://scenes/levels/NivelBase.tscn")
 	config.set_value("save", "scene_key", ruta_escena)
-	config.set_value("save", "scene_name", escena.name if escena != null else "NivelBase")
+	config.set_value("save", "scene_name", String(escena.name) if escena != null else "NivelBase")
 
 	config.set_value("save", "position", jugador.global_position)
 	if "mirando" in jugador:
@@ -326,7 +334,7 @@ func cargar(jugador: Node, ranura: int = -1) -> bool:
 	for prop: String in ["esta_haciendo_dash", "en_pared", "atacando", "bloqueando", "invulnerable", "muerto"]:
 		if prop in jugador:
 			jugador.set(prop, false)
-	for prop_f: String in ["tiempo_dash_restante", "tiempo_recarga_dash", "tiempo_retroceso", "tiempo_bloqueo_control", "tiempo_impulso", "tiempo_parry_restante", "tiempo_recarga_parry"]:
+	for prop_f: String in ["tiempo_dash_restante", "tiempo_recarga_dash", "tiempo_retroceso", "tiempo_bloqueo_control", "tiempo_impulso", "tiempo_parry_restante", "tiempo_recarga_parry", "tiempo_ultimo_aliento_activo", "tiempo_cooldown_ultimo_aliento"]:
 		if prop_f in jugador:
 			jugador.set(prop_f, 0.0)
 	if jugador is CanvasItem:
@@ -335,6 +343,8 @@ func cargar(jugador: Node, ranura: int = -1) -> bool:
 		(jugador.sprite as Node2D).rotation = 0.0
 	if jugador.has_method("_desactivar_zona_ataque"):
 		jugador._desactivar_zona_ataque()
+	if jugador.has_method("_cancelar_carga_ataque"):
+		jugador._cancelar_carga_ataque()
 	if "gancho" in jugador and jugador.gancho != null and jugador.gancho.has_method("ocultar"):
 		jugador.gancho.ocultar()
 		if "estado" in jugador.gancho:
@@ -457,7 +467,7 @@ func obtener_info_ranura(ranura: int) -> Dictionary:
 
 func formatear_tiempo(segundos: float) -> String:
 	var total: int = maxi(int(segundos), 0)
-	var mins: int = total / 60
+	var mins: int = floori(float(total) / 60.0)
 	var segs: int = total % 60
 	return "%02d:%02d" % [mins, segs]
 

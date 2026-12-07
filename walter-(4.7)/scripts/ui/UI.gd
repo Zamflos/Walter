@@ -9,7 +9,9 @@ extends CanvasLayer
 @onready var indicador_tanque: Panel = get_node_or_null("IndicadorTanque")
 @onready var barra_carga_tanque: ColorRect = get_node_or_null("IndicadorTanque/BarraCargaTanque")
 @onready var label_indicador_tanque: Label = get_node_or_null("IndicadorTanque/LabelIndicadorTanque")
+@onready var fondo_inventario: ColorRect = get_node_or_null("FondoInventario")
 @onready var panel_inventario: Panel = $PanelInventario
+@onready var btn_inventario: Button = get_node_or_null("BtnInventario")
 @onready var btn_pausa: Button = $BtnPausa
 @onready var menu_pausa: CanvasLayer = $Node2D   # ← nombre real del nodo de pausa
 
@@ -17,8 +19,10 @@ extends CanvasLayer
 const TEXTURA_TANQUE_LLENO_DEFAULT: Texture2D = preload("res://assets/sprites/player/tanqueOxigeno.png")
 const TEXTURA_TANQUE_ROTO_DEFAULT: Texture2D = preload("res://assets/sprites/player/tanqueOxigenoDañado.png")
 const TEXTURA_LLAVE_JEFE: Texture2D = preload("res://assets/sprites/ui/objetos/llave_jefe.png")
+const TEXTURA_PANEL_POPUP: Texture2D = preload("res://assets/sprites/ui/tema_abismo/panel_popup.png")
 const TEMA_HUD: Theme = preload("res://assets/sprites/ui/menu/tema_menu.tres")
 const SHADER_CRISTAL_LIGERO: Shader = preload("res://assets/shaders/cristal_hud_ligero.gdshader")
+const TESORO_SCRIPT := preload("res://scripts/levels/tesoro_ultimo_aliento.gd")
 
 @export var textura_tanque_lleno: Texture2D
 @export var textura_tanque_roto: Texture2D
@@ -47,10 +51,29 @@ var _mat_fondo_alto: Material = null
 var _mat_fondo_ligero: ShaderMaterial = null
 var _tiempo_hud: float = 0.0
 var _insignia_llave: PanelContainer = null
+var _insignia_tesoro: PanelContainer = null
+var _icono_insignia_tesoro: TextureRect = null
+var _lbl_cd_tesoro: Label = null
 var _panel_aviso: PanelContainer = null
 var _lbl_aviso_titulo: Label = null
 var _lbl_aviso_sub: Label = null
 var _tween_aviso: Tween = null
+
+# Inventario - Tesoro Último Aliento
+var _tex_octagono_dorado: Texture2D = null
+var _tex_octagono_gris: Texture2D = null
+var _inv_vacio_caja: PanelContainer = null
+var _inv_vacio: Label = null
+var _inv_tarjeta_tesoro: PanelContainer = null
+var _inv_marco_icono: PanelContainer = null
+var _inv_icono_tesoro: TextureRect = null
+var _inv_lbl_nombre: Label = null
+var _inv_lbl_estado: Label = null
+var _inv_lbl_tipo: Label = null
+var _inv_lbl_desc: Label = null
+var _inv_lbl_detalle: Label = null
+var _inv_btn_equipar: Button = null
+var _tween_inventario: Tween = null
 
 func _ready() -> void:
 	if textura_tanque_lleno == null:
@@ -58,6 +81,8 @@ func _ready() -> void:
 	if textura_tanque_roto == null:
 		textura_tanque_roto = TEXTURA_TANQUE_ROTO_DEFAULT
 
+	if fondo_inventario:
+		fondo_inventario.visible = false
 	if panel_inventario:
 		panel_inventario.visible = false
 	if indicador_tanque:
@@ -78,16 +103,22 @@ func _ready() -> void:
 
 	_crear_indicador_autoguardado()
 	_crear_insignia_llave_y_avisos()
+	_construir_inventario()
 	if SaveManager:
 		if SaveManager.has_signal("autoguardado_realizado") and not SaveManager.autoguardado_realizado.is_connected(_on_autoguardado_realizado):
 			SaveManager.autoguardado_realizado.connect(_on_autoguardado_realizado)
 		if SaveManager.has_signal("evento_actualizado") and not SaveManager.evento_actualizado.is_connected(_on_evento_guardado):
 			SaveManager.evento_actualizado.connect(_on_evento_guardado)
-		if SaveManager.has_signal("estado_cargado") and not SaveManager.estado_cargado.is_connected(_actualizar_insignia_llave):
-			SaveManager.estado_cargado.connect(_actualizar_insignia_llave)
+		if SaveManager.has_signal("estado_cargado") and not SaveManager.estado_cargado.is_connected(_on_estado_guardado_cargado):
+			SaveManager.estado_cargado.connect(_on_estado_guardado_cargado)
 	_actualizar_insignia_llave()
+	_actualizar_inventario_ui()
 
+	if btn_inventario:
+		btn_inventario.focus_mode = Control.FOCUS_NONE
+		btn_inventario.pressed.connect(_on_inventario_alternado)
 	if btn_pausa and menu_pausa:
+		btn_pausa.focus_mode = Control.FOCUS_NONE
 		btn_pausa.pressed.connect(_on_pausa_pressed)
 
 	_jugador = get_tree().get_first_node_in_group("jugadores")
@@ -98,6 +129,8 @@ func _ready() -> void:
 			_jugador.bilis_cambiada.connect(_on_bilis_cambiada)
 		if _jugador.has_signal("inventario_alternado"):
 			_jugador.inventario_alternado.connect(_on_inventario_alternado)
+		if _jugador.has_signal("ultimo_aliento_cambiado"):
+			_jugador.ultimo_aliento_cambiado.connect(_actualizar_inventario_ui)
 
 		if "salud_maxima" in _jugador:
 			_salud_maxima = maxf(float(_jugador.salud_maxima), 1.0)
@@ -117,10 +150,28 @@ func _ready() -> void:
 			_actualizar_barra_bilis(_bilis_actual, true)
 
 	_actualizar_alertas_y_tanque(0.0)
+	_actualizar_inventario_ui()
 
 func _process(delta: float) -> void:
 	_tiempo_hud += delta
 	_actualizar_alertas_y_tanque(delta)
+	_actualizar_estado_insignia_tesoro()
+
+func _input(event: InputEvent) -> void:
+	if panel_inventario == null or not panel_inventario.visible or get_tree().paused:
+		return
+	if event.is_action_pressed("interactuar"):
+		get_viewport().set_input_as_handled()
+		_alternar_equipar_tesoro()
+		return
+	var es_escape: bool = event.is_action_pressed("ui_cancel")
+	if not es_escape and event is InputEventKey:
+		var kev: InputEventKey = event as InputEventKey
+		es_escape = kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE
+	if es_escape:
+		get_viewport().set_input_as_handled()
+		_establecer_inventario_abierto(false)
+		AudioManager.reproducir_sfx("click_menu", -5.0, 0.06)
 
 func _on_salud_cambiada(salud: float, tanques: int) -> void:
 	_salud_actual = salud
@@ -257,7 +308,32 @@ func _actualizar_alertas_y_tanque(_delta: float) -> void:
 
 func _on_inventario_alternado() -> void:
 	if panel_inventario:
-		panel_inventario.visible = not panel_inventario.visible
+		_establecer_inventario_abierto(not panel_inventario.visible)
+		AudioManager.reproducir_sfx("click_menu", -4.0, 0.06)
+
+func _establecer_inventario_abierto(abierto: bool) -> void:
+	if panel_inventario == null:
+		return
+	if _tween_inventario and _tween_inventario.is_running():
+		_tween_inventario.kill()
+	if abierto:
+		_actualizar_inventario_ui()
+		if fondo_inventario:
+			fondo_inventario.visible = true
+			fondo_inventario.modulate.a = 0.0
+		panel_inventario.visible = true
+		panel_inventario.pivot_offset = panel_inventario.size * 0.5
+		panel_inventario.scale = Vector2(0.94, 0.94)
+		panel_inventario.modulate.a = 0.0
+		_tween_inventario = create_tween().set_parallel(true)
+		if fondo_inventario:
+			_tween_inventario.tween_property(fondo_inventario, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween_inventario.tween_property(panel_inventario, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween_inventario.tween_property(panel_inventario, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		panel_inventario.visible = false
+		if fondo_inventario:
+			fondo_inventario.visible = false
 
 func _on_pausa_pressed() -> void:
 	if menu_pausa:
@@ -282,9 +358,9 @@ func _crear_indicador_autoguardado() -> void:
 	_lbl_autoguardado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_lbl_autoguardado.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_lbl_autoguardado.offset_left = -360.0
-	_lbl_autoguardado.offset_right = -78.0
-	_lbl_autoguardado.offset_top = 52.0
-	_lbl_autoguardado.offset_bottom = 82.0
+	_lbl_autoguardado.offset_right = -16.0
+	_lbl_autoguardado.offset_top = 80.0
+	_lbl_autoguardado.offset_bottom = 110.0
 	_lbl_autoguardado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lbl_autoguardado.add_theme_font_size_override("font_size", 18)
 	_lbl_autoguardado.add_theme_color_override("font_color", Color(0.55, 0.98, 0.86, 1.0))
@@ -394,6 +470,11 @@ func _crear_insignia_llave_y_avisos() -> void:
 
 func _on_evento_guardado(_id_evento: String, _valor: Variant) -> void:
 	_actualizar_insignia_llave()
+	_actualizar_inventario_ui()
+
+func _on_estado_guardado_cargado() -> void:
+	_actualizar_insignia_llave()
+	_actualizar_inventario_ui()
 
 func _actualizar_insignia_llave() -> void:
 	if _insignia_llave == null or SaveManager == null:
@@ -401,6 +482,352 @@ func _actualizar_insignia_llave() -> void:
 	var tiene_llave: bool = SaveManager.evento_completado("llave_jefe_obtenida")
 	var puerta_abierta: bool = SaveManager.evento_completado("puerta_jefe_abierta") or SaveManager.evento_completado("jefe1_derrotado")
 	_insignia_llave.visible = tiene_llave and not puerta_abierta
+
+func _construir_inventario() -> void:
+	_tex_octagono_dorado = TESORO_SCRIPT.crear_textura_octagono(112, true)
+	_tex_octagono_gris = TESORO_SCRIPT.crear_textura_octagono(112, false)
+
+	# Insignia discreta en el HUD cuando Último Aliento está equipado
+	_insignia_tesoro = PanelContainer.new()
+	_insignia_tesoro.name = "InsigniaTesoroUltimoAliento"
+	_insignia_tesoro.offset_left = 454.0
+	_insignia_tesoro.offset_top = 74.0
+	_insignia_tesoro.offset_right = 502.0
+	_insignia_tesoro.offset_bottom = 122.0
+	_insignia_tesoro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st_ins := StyleBoxFlat.new()
+	st_ins.bg_color = Color(0.05, 0.13, 0.13, 0.90)
+	st_ins.border_width_left = 2
+	st_ins.border_width_top = 2
+	st_ins.border_width_right = 2
+	st_ins.border_width_bottom = 2
+	st_ins.border_color = Color(0.96, 0.82, 0.30, 0.95)
+	st_ins.corner_radius_top_left = 8
+	st_ins.corner_radius_top_right = 8
+	st_ins.corner_radius_bottom_right = 8
+	st_ins.corner_radius_bottom_left = 8
+	st_ins.content_margin_left = 4.0
+	st_ins.content_margin_top = 4.0
+	st_ins.content_margin_right = 4.0
+	st_ins.content_margin_bottom = 4.0
+	_insignia_tesoro.add_theme_stylebox_override("panel", st_ins)
+
+	var capa_ins := Control.new()
+	capa_ins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_insignia_tesoro.add_child(capa_ins)
+
+	_icono_insignia_tesoro = TextureRect.new()
+	_icono_insignia_tesoro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_icono_insignia_tesoro.texture = _tex_octagono_dorado
+	_icono_insignia_tesoro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icono_insignia_tesoro.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icono_insignia_tesoro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa_ins.add_child(_icono_insignia_tesoro)
+
+	_lbl_cd_tesoro = Label.new()
+	_lbl_cd_tesoro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lbl_cd_tesoro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lbl_cd_tesoro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_lbl_cd_tesoro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lbl_cd_tesoro.add_theme_font_size_override("font_size", 13)
+	_lbl_cd_tesoro.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82, 1.0))
+	_lbl_cd_tesoro.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.05, 0.98))
+	_lbl_cd_tesoro.add_theme_constant_override("outline_size", 4)
+	_lbl_cd_tesoro.visible = false
+	capa_ins.add_child(_lbl_cd_tesoro)
+
+	_insignia_tesoro.visible = false
+	add_child(_insignia_tesoro)
+
+	if panel_inventario == null:
+		return
+
+	# Usar el diseño abisal nativo de tema_menu.tres (panel_opciones.png, panel_subcard.png y panel_popup.png)
+	panel_inventario.theme = TEMA_HUD
+
+	var margen := MarginContainer.new()
+	margen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margen.add_theme_constant_override("margin_left", 48)
+	margen.add_theme_constant_override("margin_top", 40)
+	margen.add_theme_constant_override("margin_right", 48)
+	margen.add_theme_constant_override("margin_bottom", 38)
+	panel_inventario.add_child(margen)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margen.add_child(vbox)
+
+	# Encabezado al estilo de Pausa / PantallaTutorial
+	var hbox_top := HBoxContainer.new()
+	vbox.add_child(hbox_top)
+
+	var vbox_titulo := VBoxContainer.new()
+	vbox_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox_titulo.add_theme_constant_override("separation", 2)
+	hbox_top.add_child(vbox_titulo)
+
+	var lbl_sub := Label.new()
+	lbl_sub.text = "RELIQUIAS DEL ABISMO · PASIVAS"
+	lbl_sub.add_theme_font_size_override("font_size", 12)
+	lbl_sub.add_theme_color_override("font_color", Color(0.42, 0.96, 0.86, 1.0))
+	vbox_titulo.add_child(lbl_sub)
+
+	var lbl_titulo := Label.new()
+	lbl_titulo.text = "INVENTARIO"
+	lbl_titulo.add_theme_font_size_override("font_size", 28)
+	lbl_titulo.add_theme_color_override("font_color", Color(0.92, 0.94, 0.78, 1.0))
+	lbl_titulo.add_theme_color_override("font_outline_color", Color(0.02, 0.06, 0.07, 0.95))
+	lbl_titulo.add_theme_constant_override("outline_size", 5)
+	vbox_titulo.add_child(lbl_titulo)
+
+	var pill_cerrar := PanelContainer.new()
+	pill_cerrar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pill_cerrar.theme_type_variation = &"SubTarjeta"
+	hbox_top.add_child(pill_cerrar)
+
+	var lbl_cerrar := Label.new()
+	lbl_cerrar.text = "[TAB] Cerrar"
+	lbl_cerrar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl_cerrar.add_theme_font_size_override("font_size", 12)
+	lbl_cerrar.add_theme_color_override("font_color", Color(0.74, 0.96, 0.90, 0.95))
+	pill_cerrar.add_child(lbl_cerrar)
+
+	# Estado vacío antes de encontrar el tesoro (dentro de SubTarjeta del tema abismo)
+	_inv_vacio_caja = PanelContainer.new()
+	_inv_vacio_caja.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inv_vacio_caja.theme_type_variation = &"SubTarjeta"
+	vbox.add_child(_inv_vacio_caja)
+
+	_inv_vacio = Label.new()
+	_inv_vacio.text = "Aún no has encontrado tesoros perdidos.\nExplora las plataformas del lado derecho del mapa."
+	_inv_vacio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_inv_vacio.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_inv_vacio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inv_vacio.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inv_vacio.add_theme_font_size_override("font_size", 16)
+	_inv_vacio.add_theme_color_override("font_color", Color(0.76, 0.88, 0.86, 0.90))
+	_inv_vacio_caja.add_child(_inv_vacio)
+
+	# Tarjeta del Tesoro - Último aliento usando panel_subcard.png (SubTarjeta)
+	_inv_tarjeta_tesoro = PanelContainer.new()
+	_inv_tarjeta_tesoro.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inv_tarjeta_tesoro.theme_type_variation = &"SubTarjeta"
+	vbox.add_child(_inv_tarjeta_tesoro)
+
+	var vbox_card := VBoxContainer.new()
+	vbox_card.add_theme_constant_override("separation", 14)
+	_inv_tarjeta_tesoro.add_child(vbox_card)
+
+	var hbox_item := HBoxContainer.new()
+	hbox_item.add_theme_constant_override("separation", 18)
+	hbox_item.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox_card.add_child(hbox_item)
+
+	# Marco marino del icono con textura panel_popup.png
+	_inv_marco_icono = PanelContainer.new()
+	_inv_marco_icono.custom_minimum_size = Vector2(118.0, 118.0)
+	_inv_marco_icono.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var st_ico := StyleBoxTexture.new()
+	st_ico.texture = TEXTURA_PANEL_POPUP
+	st_ico.texture_margin_left = 18.0
+	st_ico.texture_margin_top = 18.0
+	st_ico.texture_margin_right = 18.0
+	st_ico.texture_margin_bottom = 18.0
+	st_ico.content_margin_left = 10.0
+	st_ico.content_margin_top = 10.0
+	st_ico.content_margin_right = 10.0
+	st_ico.content_margin_bottom = 10.0
+	_inv_marco_icono.add_theme_stylebox_override("panel", st_ico)
+	hbox_item.add_child(_inv_marco_icono)
+
+	_inv_icono_tesoro = TextureRect.new()
+	_inv_icono_tesoro.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_inv_icono_tesoro.custom_minimum_size = Vector2(96.0, 96.0)
+	_inv_icono_tesoro.texture = _tex_octagono_gris
+	_inv_icono_tesoro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_inv_icono_tesoro.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_inv_marco_icono.add_child(_inv_icono_tesoro)
+
+	var vbox_info := VBoxContainer.new()
+	vbox_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox_info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vbox_info.add_theme_constant_override("separation", 6)
+	hbox_item.add_child(vbox_info)
+
+	var hbox_nom := HBoxContainer.new()
+	hbox_nom.add_theme_constant_override("separation", 8)
+	vbox_info.add_child(hbox_nom)
+
+	_inv_lbl_nombre = Label.new()
+	_inv_lbl_nombre.text = "Tesoro - Último aliento"
+	_inv_lbl_nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inv_lbl_nombre.add_theme_font_size_override("font_size", 19)
+	_inv_lbl_nombre.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.05, 0.95))
+	_inv_lbl_nombre.add_theme_constant_override("outline_size", 4)
+	hbox_nom.add_child(_inv_lbl_nombre)
+
+	_inv_lbl_estado = Label.new()
+	_inv_lbl_estado.text = "NO EQUIPADO"
+	_inv_lbl_estado.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_inv_lbl_estado.add_theme_font_size_override("font_size", 12)
+	hbox_nom.add_child(_inv_lbl_estado)
+
+	_inv_lbl_tipo = Label.new()
+	_inv_lbl_tipo.text = "Habilidad pasiva"
+	_inv_lbl_tipo.add_theme_font_size_override("font_size", 12)
+	_inv_lbl_tipo.add_theme_color_override("font_color", Color(0.48, 0.96, 0.86, 0.95))
+	vbox_info.add_child(_inv_lbl_tipo)
+
+	_inv_lbl_desc = Label.new()
+	_inv_lbl_desc.text = "Este tesoro te permite un momento de invulnerabilidad cuando estés a punto de morir."
+	_inv_lbl_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inv_lbl_desc.add_theme_font_size_override("font_size", 14)
+	_inv_lbl_desc.add_theme_color_override("font_color", Color(0.90, 0.95, 0.93, 0.96))
+	vbox_info.add_child(_inv_lbl_desc)
+
+	_inv_lbl_detalle = Label.new()
+	_inv_lbl_detalle.text = "Al pasar de 2 a 1 tanque de vida: inmune a todo daño por 2s (Enfriamiento: 30s)."
+	_inv_lbl_detalle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inv_lbl_detalle.add_theme_font_size_override("font_size", 12)
+	_inv_lbl_detalle.add_theme_color_override("font_color", Color(0.96, 0.88, 0.50, 0.95))
+	vbox_info.add_child(_inv_lbl_detalle)
+
+	_inv_btn_equipar = Button.new()
+	_inv_btn_equipar.custom_minimum_size = Vector2(240.0, 48.0)
+	_inv_btn_equipar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_inv_btn_equipar.theme_type_variation = &"BotonSecundario"
+	_inv_btn_equipar.add_theme_font_size_override("font_size", 16)
+	_inv_btn_equipar.text = "[E] EQUIPAR"
+	_inv_btn_equipar.pressed.connect(_alternar_equipar_tesoro)
+	vbox_card.add_child(_inv_btn_equipar)
+
+func _obtener_estado_tesoro() -> Dictionary:
+	var obtenido: bool = false
+	var equipado: bool = false
+	var activo: float = 0.0
+	var cd: float = 0.0
+	if is_instance_valid(_jugador) and "ultimo_aliento_obtenido" in _jugador:
+		obtenido = bool(_jugador.ultimo_aliento_obtenido)
+		equipado = bool(_jugador.ultimo_aliento_equipado)
+		activo = float(_jugador.tiempo_ultimo_aliento_activo)
+		cd = float(_jugador.tiempo_cooldown_ultimo_aliento)
+	elif SaveManager != null:
+		obtenido = SaveManager.evento_completado("tesoro_ultimo_aliento_obtenido")
+		equipado = obtenido and SaveManager.evento_completado("tesoro_ultimo_aliento_equipado")
+	return {"obtenido": obtenido, "equipado": equipado, "activo": activo, "cd": cd}
+
+func _actualizar_inventario_ui() -> void:
+	var est: Dictionary = _obtener_estado_tesoro()
+	var obtenido: bool = bool(est["obtenido"])
+	var equipado: bool = bool(est["equipado"])
+	var cd: float = float(est["cd"])
+	var activo: float = float(est["activo"])
+
+	if _inv_vacio_caja:
+		_inv_vacio_caja.visible = not obtenido
+	if _inv_tarjeta_tesoro:
+		_inv_tarjeta_tesoro.visible = obtenido
+
+	if obtenido:
+		if _inv_icono_tesoro:
+			_inv_icono_tesoro.texture = _tex_octagono_dorado if equipado else _tex_octagono_gris
+		if _inv_tarjeta_tesoro:
+			_inv_tarjeta_tesoro.self_modulate = Color(1.16, 1.08, 0.86, 1.0) if equipado else Color(0.88, 0.92, 0.94, 0.96)
+		if _inv_marco_icono:
+			_inv_marco_icono.self_modulate = Color(1.25, 1.12, 0.72, 1.0) if equipado else Color(0.76, 0.82, 0.85, 0.92)
+		if _inv_lbl_nombre:
+			_inv_lbl_nombre.add_theme_color_override("font_color", Color(1.0, 0.92, 0.42, 1.0) if equipado else Color(0.76, 0.80, 0.82, 0.95))
+		if _inv_lbl_estado:
+			_inv_lbl_estado.text = "EQUIPADO" if equipado else "NO EQUIPADO"
+			_inv_lbl_estado.add_theme_color_override("font_color", Color(1.0, 0.90, 0.34, 1.0) if equipado else Color(0.62, 0.66, 0.68, 0.92))
+		if _inv_lbl_tipo:
+			if not equipado:
+				_inv_lbl_tipo.text = "Habilidad pasiva"
+			elif activo > 0.0:
+				_inv_lbl_tipo.text = "Habilidad pasiva · ACTIVA (%.1fs)" % activo
+			elif cd > 0.0:
+				_inv_lbl_tipo.text = "Habilidad pasiva · Enfriamiento: %ds" % int(ceil(cd))
+			else:
+				_inv_lbl_tipo.text = "Habilidad pasiva · Lista"
+		if _inv_btn_equipar:
+			_inv_btn_equipar.text = "[E] DESEQUIPAR" if equipado else "[E] EQUIPAR"
+
+	_actualizar_estado_insignia_tesoro()
+
+func _actualizar_estado_insignia_tesoro() -> void:
+	if _insignia_tesoro == null:
+		return
+	var est: Dictionary = _obtener_estado_tesoro()
+	var equipado: bool = bool(est["equipado"])
+	var activo: float = float(est["activo"])
+	var cd: float = float(est["cd"])
+	_insignia_tesoro.visible = equipado
+	if not equipado:
+		return
+
+	if _icono_insignia_tesoro:
+		_icono_insignia_tesoro.texture = _tex_octagono_gris if (cd > 0.0 and activo <= 0.0) else _tex_octagono_dorado
+	if _lbl_cd_tesoro:
+		if activo > 0.0:
+			_lbl_cd_tesoro.visible = true
+			_lbl_cd_tesoro.text = "%.1f" % activo
+		elif cd > 0.0:
+			_lbl_cd_tesoro.visible = true
+			_lbl_cd_tesoro.text = "%ds" % int(ceil(cd))
+		else:
+			_lbl_cd_tesoro.visible = false
+	if activo > 0.0:
+		var pulso_a: float = 0.5 + 0.5 * sin(_tiempo_hud * 14.0)
+		_insignia_tesoro.modulate = Color(1.0 + 0.25 * pulso_a, 1.0 + 0.2 * pulso_a, 0.78 + 0.22 * pulso_a, 1.0)
+	elif cd > 0.0:
+		_insignia_tesoro.modulate = Color(0.72, 0.76, 0.78, 0.84)
+	else:
+		_insignia_tesoro.modulate = Color.WHITE
+
+	# Actualizar texto de enfriamiento en vivo si el inventario está abierto
+	if panel_inventario and panel_inventario.visible and _inv_lbl_tipo:
+		if activo > 0.0:
+			_inv_lbl_tipo.text = "Habilidad pasiva · ACTIVA (%.1fs)" % activo
+		elif cd > 0.0:
+			_inv_lbl_tipo.text = "Habilidad pasiva · Enfriamiento: %ds" % int(ceil(cd))
+		else:
+			_inv_lbl_tipo.text = "Habilidad pasiva · Lista"
+
+func _alternar_equipar_tesoro() -> void:
+	var est: Dictionary = _obtener_estado_tesoro()
+	if not bool(est["obtenido"]):
+		return
+	var nuevo_estado: bool = false
+	if is_instance_valid(_jugador) and _jugador.has_method("alternar_equipar_ultimo_aliento"):
+		nuevo_estado = bool(_jugador.alternar_equipar_ultimo_aliento())
+	elif SaveManager != null:
+		nuevo_estado = not SaveManager.evento_completado("tesoro_ultimo_aliento_equipado")
+		SaveManager.marcar_evento("tesoro_ultimo_aliento_equipado", nuevo_estado)
+	AudioManager.reproducir_sfx("curar" if nuevo_estado else "click_menu", -2.0, 0.06)
+	_actualizar_inventario_ui()
+
+func mostrar_ventana_tesoro_encontrado() -> void:
+	var escena: Node = get_tree().current_scene
+	var pantalla: Node = get_tree().get_first_node_in_group("pantalla_tutorial")
+	if pantalla == null and escena != null:
+		pantalla = escena.find_child("PantallaTutorial", true, false)
+	if pantalla and pantalla.has_method("mostrar"):
+		var tex_ico: Texture2D = _tex_octagono_dorado if _tex_octagono_dorado != null else TESORO_SCRIPT.crear_textura_octagono(112, true)
+		pantalla.mostrar({
+			"categoria": "TESORO PERDIDO",
+			"titulo": "TESORO ???",
+			"tecla": "[TAB] ABRIR INVENTARIO",
+			"descripcion": "Has encontrado un tesoro perdido, abre tu inventario para más detalles.",
+			"icono": tex_ico,
+			"acento": Color(1.0, 0.88, 0.34, 1.0),
+		})
+	else:
+		mostrar_aviso_exploracion(
+			"TESORO PERDIDO",
+			"Has encontrado un tesoro perdido, abre tu inventario (TAB) para más detalles.",
+			Color(1.0, 0.88, 0.34, 1.0),
+			5.0
+		)
 
 func mostrar_aviso_exploracion(titulo: String, subtitulo: String, color_titulo: Color = Color(1.0, 0.92, 0.48, 1.0), duracion: float = 4.0) -> void:
 	if _panel_aviso == null or not is_inside_tree():

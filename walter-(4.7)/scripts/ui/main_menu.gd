@@ -8,9 +8,15 @@ extends Control
 @onready var telon_entrada: ColorRect = get_node_or_null("TelonEntrada")
 @onready var capa_ranuras: ColorRect = get_node_or_null("CapaRanuras")
 @onready var panel_ranuras: VBoxContainer = get_node_or_null("CapaRanuras/Panel/PanelRanuras")
+@onready var capa_saltar_tutorial: ColorRect = get_node_or_null("CapaSaltarTutorial")
+@onready var panel_saltar_tutorial: Panel = get_node_or_null("CapaSaltarTutorial/Panel")
+@onready var btn_si_saltar: Button = get_node_or_null("CapaSaltarTutorial/Panel/Margen/VBox/BotonesConfirm/BtnSi")
+@onready var btn_no_saltar: Button = get_node_or_null("CapaSaltarTutorial/Panel/Margen/VBox/BotonesConfirm/BtnNo")
 
 var _tiempo_menu: float = 0.0
 var _logo_y_base: float = 14.0
+var _ranura_nueva_pendiente: int = 1
+var _tween_tutorial_modal: Tween = null
 
 func _ready() -> void:
 	SaveManager._contando_tiempo = false
@@ -41,6 +47,12 @@ func _ready() -> void:
 
 	if capa_ranuras:
 		capa_ranuras.visible = false
+	if capa_saltar_tutorial:
+		capa_saltar_tutorial.visible = false
+	if btn_si_saltar:
+		btn_si_saltar.pressed.connect(_on_confirmar_saltar_tutorial.bind(true))
+	if btn_no_saltar:
+		btn_no_saltar.pressed.connect(_on_confirmar_saltar_tutorial.bind(false))
 
 	_actualizar_boton_cargar()
 	btn_iniciar.grab_focus()
@@ -54,14 +66,19 @@ func _process(delta: float) -> void:
 		logo_juego.offset_bottom = _logo_y_base + 314.0 + flote
 
 func _input(event: InputEvent) -> void:
-	if capa_ranuras != null and capa_ranuras.visible:
-		var es_escape: bool = event.is_action_pressed("ui_cancel")
-		if not es_escape and event is InputEventKey:
-			var kev: InputEventKey = event as InputEventKey
-			es_escape = kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE
-		if es_escape:
-			get_viewport().set_input_as_handled()
-			_cerrar_ranuras()
+	var es_escape: bool = event.is_action_pressed("ui_cancel")
+	if not es_escape and event is InputEventKey:
+		var kev: InputEventKey = event as InputEventKey
+		es_escape = kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE
+	if not es_escape:
+		return
+
+	if capa_saltar_tutorial != null and capa_saltar_tutorial.visible:
+		get_viewport().set_input_as_handled()
+		_cerrar_modal_saltar_tutorial()
+	elif capa_ranuras != null and capa_ranuras.visible:
+		get_viewport().set_input_as_handled()
+		_cerrar_ranuras()
 
 func _actualizar_boton_cargar() -> void:
 	btn_cargar.visible = SaveManager.existe_alguna_partida()
@@ -75,6 +92,8 @@ func _abrir_ranuras(modo: int) -> void:
 func _cerrar_ranuras() -> void:
 	if capa_ranuras:
 		capa_ranuras.visible = false
+	if capa_saltar_tutorial:
+		capa_saltar_tutorial.visible = false
 	_actualizar_boton_cargar()
 	btn_iniciar.grab_focus()
 
@@ -82,8 +101,7 @@ func _on_iniciar_pressed() -> void:
 	if panel_ranuras != null:
 		_abrir_ranuras(panel_ranuras.Modo.INICIAR)
 	else:
-		SaveManager.iniciar_nueva_partida(1)
-		SaveManager.cambiar_escena_con_carga("res://scenes/levels/NivelBase.tscn")
+		_abrir_modal_saltar_tutorial(1)
 
 func _on_cargar_pressed() -> void:
 	if not SaveManager.existe_alguna_partida():
@@ -99,12 +117,49 @@ func _on_ranura_elegida(ranura: int, modo: int) -> void:
 				var ruta_ex: String = SaveManager.obtener_escena_ranura(ranura)
 				SaveManager.cambiar_escena_con_carga(ruta_ex)
 		else:
-			SaveManager.iniciar_nueva_partida(ranura)
-			SaveManager.cambiar_escena_con_carga("res://scenes/levels/NivelBase.tscn")
+			_abrir_modal_saltar_tutorial(ranura)
 	elif panel_ranuras != null and modo == panel_ranuras.Modo.CARGAR:
 		if SaveManager.preparar_carga_ranura(ranura):
 			var ruta: String = SaveManager.obtener_escena_ranura(ranura)
 			SaveManager.cambiar_escena_con_carga(ruta)
+
+func _abrir_modal_saltar_tutorial(ranura: int) -> void:
+	_ranura_nueva_pendiente = ranura
+	if capa_saltar_tutorial == null:
+		SaveManager.iniciar_nueva_partida(ranura)
+		SaveManager.cambiar_escena_con_carga("res://scenes/levels/NivelBase.tscn")
+		return
+	if capa_ranuras:
+		capa_ranuras.visible = false
+	capa_saltar_tutorial.visible = true
+	capa_saltar_tutorial.modulate.a = 0.0
+	if panel_saltar_tutorial:
+		panel_saltar_tutorial.pivot_offset = panel_saltar_tutorial.size * 0.5
+		panel_saltar_tutorial.scale = Vector2(0.92, 0.92)
+	if _tween_tutorial_modal and _tween_tutorial_modal.is_running():
+		_tween_tutorial_modal.kill()
+	_tween_tutorial_modal = create_tween().set_parallel(true)
+	_tween_tutorial_modal.tween_property(capa_saltar_tutorial, "modulate:a", 1.0, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if panel_saltar_tutorial:
+		_tween_tutorial_modal.tween_property(panel_saltar_tutorial, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if btn_no_saltar:
+		btn_no_saltar.grab_focus()
+
+func _cerrar_modal_saltar_tutorial() -> void:
+	if capa_saltar_tutorial:
+		capa_saltar_tutorial.visible = false
+	if panel_ranuras != null and capa_ranuras != null:
+		capa_ranuras.visible = true
+	else:
+		btn_iniciar.grab_focus()
+
+func _on_confirmar_saltar_tutorial(saltar: bool) -> void:
+	if capa_saltar_tutorial:
+		capa_saltar_tutorial.visible = false
+	SaveManager.iniciar_nueva_partida(_ranura_nueva_pendiente)
+	if saltar:
+		SaveManager.marcar_tutorial_saltado()
+	SaveManager.cambiar_escena_con_carga("res://scenes/levels/NivelBase.tscn")
 
 func _on_ranura_borrada(_ranura: int) -> void:
 	_actualizar_boton_cargar()

@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/MonigotePractica.tscn" id="17_monigote"]
 [ext_resource type="PackedScene" uid="uid://lvo42ucsbw5b" path="res://scenes/levels/PuertaJefe.tscn" id="18_puerta_jefe"]
 [ext_resource type="PackedScene" path="res://scenes/levels/LlaveJefe.tscn" id="19_llave_jefe"]
+[ext_resource type="PackedScene" path="res://scenes/levels/TesoroUltimoAliento.tscn" id="20_tesoro_ultimo_aliento"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iwaro"]
 shader = ExtResource("1_iwaro")
@@ -100,6 +101,9 @@ position = Vector2(-31307, -11397)
 
 [node name="LlaveJefe" parent="." unique_id=797564436 instance=ExtResource("19_llave_jefe")]
 position = Vector2(13750, -3060)
+
+[node name="TesoroUltimoAliento" parent="." unique_id=920000900 instance=ExtResource("20_tesoro_ultimo_aliento")]
+position = Vector2(9913, -1960)
 
 [node name="ZonaEnemigos" parent="." unique_id=1665022311 instance=ExtResource("10_isbck")]
 position = Vector2(-31500, 2200)

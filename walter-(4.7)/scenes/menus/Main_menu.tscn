@@ -172,6 +172,93 @@ offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="CapaSaltarTutorial" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.04, 0.06, 0.74)
+
+[node name="Panel" type="Panel" parent="CapaSaltarTutorial"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -185.0
+offset_right = 310.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margen" type="MarginContainer" parent="CapaSaltarTutorial/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 38
+
+[node name="VBox" type="VBoxContainer" parent="CapaSaltarTutorial/Panel/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LblCategoria" type="Label" parent="CapaSaltarTutorial/Panel/Margen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "NUEVA PARTIDA"
+horizontal_alignment = 1
+
+[node name="LblTitulo" type="Label" parent="CapaSaltarTutorial/Panel/Margen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.07, 0.96)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 28
+text = "¿Quieres saltar el tutorial?"
+horizontal_alignment = 1
+
+[node name="CajaInfo" type="PanelContainer" parent="CapaSaltarTutorial/Panel/Margen/VBox"]
+layout_mode = 2
+theme_type_variation = &"SubTarjeta"
+
+[node name="LblDescripcion" type="Label" parent="CapaSaltarTutorial/Panel/Margen/VBox/CajaInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.94, 0.92, 0.95)
+theme_override_font_sizes/font_size = 15
+text = "Si eliges Sí, omitirás la zona de práctica y empezarás directamente en la aventura. Si eliges No, comenzarás desde el inicio con los tutoriales."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BotonesConfirm" type="HBoxContainer" parent="CapaSaltarTutorial/Panel/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="BtnSi" type="Button" parent="CapaSaltarTutorial/Panel/Margen/VBox/BotonesConfirm"]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Sí"
+
+[node name="BtnNo" type="Button" parent="CapaSaltarTutorial/Panel/Margen/VBox/BotonesConfirm"]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_type_variation = &"BotonSecundario"
+theme_override_font_sizes/font_size = 22
+text = "No"
+
 [node name="TelonEntrada" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15

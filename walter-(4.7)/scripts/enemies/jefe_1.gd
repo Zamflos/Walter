@@ -40,6 +40,12 @@ const UMBRALES_ARMADURA: Array[float] = [0.80, 0.60, 0.40, 0.20]
 @export var distancia_optima: float = 1500.0
 @export var distancia_cercana: float = 920.0
 
+@export_group("Fase 2 (Velocidad)")
+@export var multiplicador_velocidad_fase_2: float = 1.75
+@export var multiplicador_giro_fase_2: float = 1.75
+@export var multiplicador_anim_fase_2: float = 1.75
+@export var multiplicador_ritmo_ataque_fase_2: float = 1.75
+
 @export_group("Armadura Invulnerable")
 @export var duracion_armadura: float = 20.0
 @export var radio_onda_armadura: float = 1150.0
@@ -175,6 +181,8 @@ func _physics_process(delta: float) -> void:
 	if vida <= 0.0:
 		return
 
+	_sincronizar_velocidad_fase_2()
+
 	if _flash_rebote_armadura > 0.0:
 		_flash_rebote_armadura = maxf(_flash_rebote_armadura - delta, 0.0)
 		_redibujar_vfx()
@@ -264,7 +272,7 @@ func _physics_process(delta: float) -> void:
 				if anim.animation != "idle":
 					anim.play("idle")
 
-			var espera_acecho: float = 0.42 if fase_2 else 0.68
+			var espera_acecho: float = (0.68 / maxf(multiplicador_ritmo_ataque_fase_2, 1.0)) if fase_2 else 0.68
 			if tiempo_estado >= espera_acecho:
 				_elegir_siguiente_ataque(hacia_jugador, distancia)
 
@@ -289,14 +297,15 @@ func _physics_process(delta: float) -> void:
 				_iniciar_embestida(dir_x)
 
 		Estado.EMBESTIDA_GIRO:
-			var vel_carga: float = velocidad_giro * (1.22 if fase_2 else 1.0)
+			var vel_carga: float = velocidad_giro * (multiplicador_giro_fase_2 if fase_2 else 1.0)
 			velocity.x = direccion_giro_x * vel_carga
 			_aplicar_gravedad(delta)
 			move_and_slide()
 			_redibujar_vfx()
 
-			if is_on_wall() or tiempo_estado >= 1.05:
-				colision_dano.disabled = true
+			var dur_max_giro: float = (1.05 / maxf(multiplicador_giro_fase_2, 1.0)) if fase_2 else 1.05
+			if is_on_wall() or tiempo_estado >= dur_max_giro:
+				colision_dano.set_deferred("disabled", true)
 				if _armadura_pendiente:
 					_iniciar_fase_armadura()
 					return
@@ -316,7 +325,7 @@ func _physics_process(delta: float) -> void:
 		Estado.GOLPE_CERCANO:
 			velocity.x = 0.0
 			_aplicar_gravedad(delta)
-			var duracion_aviso_golpe: float = 0.36 if fase_2 else 0.48
+			var duracion_aviso_golpe: float = (0.48 / maxf(multiplicador_ritmo_ataque_fase_2, 1.0)) if fase_2 else 0.48
 			if anim.animation == "idle":
 				_mirar_hacia(dir_x)
 				var pulso_g: float = 0.5 + 0.5 * sin(tiempo_estado * 26.0)
@@ -347,7 +356,8 @@ func _physics_process(delta: float) -> void:
 			if transicion_fase_2_pendiente and tiempo_estado >= 0.25:
 				_iniciar_transicion_fase_2()
 				return
-			var duracion_rec: float = 3.2 if _armadura_quebrada_por_golpes else (2.2 if _recuperacion_tras_armadura else (0.85 if fase_2 else 1.05))
+			var rec_normal: float = (1.05 / maxf(multiplicador_ritmo_ataque_fase_2, 1.0)) if fase_2 else 1.05
+			var duracion_rec: float = 3.2 if _armadura_quebrada_por_golpes else (2.2 if _recuperacion_tras_armadura else rec_normal)
 			if tiempo_estado >= duracion_rec:
 				_recuperacion_tras_armadura = false
 				_armadura_quebrada_por_golpes = false
@@ -355,8 +365,19 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+func _sincronizar_velocidad_fase_2() -> void:
+	if _muriendo:
+		return
+	if fase_2:
+		_color_base = Color(1.26, 0.72, 0.70, 1.0)
+		if anim and not is_equal_approx(anim.speed_scale, multiplicador_anim_fase_2):
+			anim.speed_scale = multiplicador_anim_fase_2
+	else:
+		if anim and not is_equal_approx(anim.speed_scale, 1.0):
+			anim.speed_scale = 1.0
+
 func _duracion_telegrafia_giro() -> float:
-	return 1.10 if fase_2 else 1.35
+	return (1.35 / maxf(multiplicador_ritmo_ataque_fase_2, 1.0)) if fase_2 else 1.35
 
 func _aplicar_gravedad(delta: float) -> void:
 	if is_on_floor() and velocity.y > 0.0:
@@ -374,12 +395,12 @@ func _activar_combate() -> void:
 func _cambiar_estado(nuevo: Estado) -> void:
 	estado = nuevo
 	tiempo_estado = 0.0
-	colision_dano.disabled = true
+	colision_dano.set_deferred("disabled", true)
 	modulate = _color_base
 	_redibujar_vfx()
 
 func _velocidad_actual() -> float:
-	return velocidad * (1.3 if fase_2 else 1.0)
+	return velocidad * (multiplicador_velocidad_fase_2 if fase_2 else 1.0)
 
 func _mirar_hacia(dir_x: float) -> void:
 	if absf(dir_x) <= 0.05:
@@ -607,9 +628,13 @@ func _iniciar_transicion_fase_2() -> void:
 	transicion_fase_2_pendiente = false
 	_subfase_salto = 0
 	_ha_despegado = false
+	_sincronizar_velocidad_fase_2()
 	_cambiar_estado(Estado.TRANSICION_FASE_2)
 	anim.play("idle")
-	AudioManager.reproducir_sfx("jefe_2", 2.0, 0.04)
+	AudioManager.reproducir_sfx("jefe_2", 2.5, 0.04)
+	EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -560.0), "¡FASE II!", Color(1.0, 0.30, 0.16), 2.6, Color(1.0, 0.90, 0.30))
+	if is_instance_valid(jugador) and jugador.has_method("sacudir_camara"):
+		jugador.sacudir_camara(145.0, 0.34)
 
 func _procesar_transicion_fase_2(delta: float, dir_x: float) -> void:
 	match _subfase_salto:
@@ -626,7 +651,7 @@ func _procesar_transicion_fase_2(delta: float, dir_x: float) -> void:
 				velocity.y = -salto_fase_2
 				velocity.x = dir_x * 260.0
 				anim.play("giro")
-				colision_dano.disabled = false
+				colision_dano.set_deferred("disabled", false)
 				ya_golpeo_en_este_ataque = false
 		1:
 			velocity.y = minf(velocity.y + gravedad * delta, caida_maxima)
@@ -634,7 +659,7 @@ func _procesar_transicion_fase_2(delta: float, dir_x: float) -> void:
 				_ha_despegado = true
 			elif _ha_despegado and velocity.y >= 0.0:
 				velocity = Vector2.ZERO
-				colision_dano.disabled = true
+				colision_dano.set_deferred("disabled", true)
 				_activar_onda_impacto(radio_onda_fase_2, "SLAM!")
 				_iniciar_salva_misiles()
 
@@ -658,7 +683,7 @@ func _iniciar_embestida(dir_x: float) -> void:
 	ya_golpeo_en_este_ataque = false
 	_cambiar_estado(Estado.EMBESTIDA_GIRO)
 	anim.play("giro")
-	colision_dano.disabled = false
+	colision_dano.set_deferred("disabled", false)
 	AudioManager.reproducir_sfx("jefe_2", -1.0, 0.08)
 
 func _iniciar_salva_misiles() -> void:
@@ -685,7 +710,7 @@ func _lanzar_salva_misiles() -> void:
 
 	var cantidad: int = cantidad_misiles_fase_2 if fase_2 else cantidad_misiles_fase_1
 	var objetivos_x: Array[float] = _calcular_objetivos_misiles(cantidad)
-	var aviso: float = tiempo_aviso_misil * (0.84 if fase_2 else 1.0)
+	var aviso: float = tiempo_aviso_misil * (0.74 if fase_2 else 1.0)
 	var escena_destino: Node = get_tree().current_scene if get_tree().current_scene != null else get_parent()
 
 	for i: int in objetivos_x.size():
@@ -712,7 +737,8 @@ func _lanzar_salva_misiles() -> void:
 			misil.configurar(punto_suelo, marcador, dano_misil, aviso)
 
 		if i < objetivos_x.size() - 1:
-			await get_tree().create_timer(0.10 if fase_2 else 0.14).timeout
+			var intervalo_m: float = (0.14 / maxf(multiplicador_ritmo_ataque_fase_2, 1.0)) if fase_2 else 0.14
+			await get_tree().create_timer(intervalo_m).timeout
 
 func _calcular_objetivos_misiles(cantidad: int) -> Array[float]:
 	var resultado: Array[float] = []
@@ -953,28 +979,28 @@ func _on_timer_timeout() -> void:
 
 func _on_animated_sprite_2d_frame_changed() -> void:
 	if _muriendo or estado == Estado.ARMADURA_INVULNERABLE:
-		colision_dano.disabled = true
+		colision_dano.set_deferred("disabled", true)
 		return
 	if anim.animation == "ataque":
 		if estado == Estado.DISPARO_MISILES:
-			colision_dano.disabled = true
+			colision_dano.set_deferred("disabled", true)
 			if anim.frame == 3:
 				_lanzar_salva_misiles()
 		elif estado == Estado.GOLPE_CERCANO:
 			var ultimo_frame: int = anim.sprite_frames.get_frame_count("ataque") - 1
-			colision_dano.disabled = (anim.frame < ultimo_frame - 1)
+			colision_dano.set_deferred("disabled", anim.frame < ultimo_frame - 1)
 		else:
-			colision_dano.disabled = true
+			colision_dano.set_deferred("disabled", true)
 	elif anim.animation == "giro" and (estado == Estado.EMBESTIDA_GIRO or (estado == Estado.TRANSICION_FASE_2 and _subfase_salto == 1)):
-		colision_dano.disabled = false
+		colision_dano.set_deferred("disabled", false)
 	else:
-		colision_dano.disabled = true
+		colision_dano.set_deferred("disabled", true)
 
 func _on_animated_sprite_2d_animation_finished() -> void:
 	if _muriendo or estado == Estado.ARMADURA_INVULNERABLE:
 		return
 	if anim.animation == "ataque":
-		colision_dano.disabled = true
+		colision_dano.set_deferred("disabled", true)
 		if estado == Estado.DISPARO_MISILES or estado == Estado.GOLPE_CERCANO:
 			_entrar_recuperacion(false)
 
@@ -986,6 +1012,26 @@ func _on_zona_dano_body_entered(body: Node2D) -> void:
 		EfectoImpacto.lanzar(self, body.global_position + Vector2(0.0, -80.0), "SMASH!", Color(1.0, 0.35, 0.2), 1.9, Color(1.0, 0.85, 0.25))
 		body.recibir_danio(dano_ataque, global_position)
 		ya_golpeo_en_este_ataque = true
+
+func recibir_ataque_cargado(cantidad: float) -> void:
+	if vida <= 0.0 or _muriendo:
+		return
+	if estado == Estado.DORMIDO:
+		_activar_combate()
+
+	# Un solo ataque cargado rompe instantáneamente la barrera de 8 golpes
+	if estado == Estado.ARMADURA_INVULNERABLE:
+		_golpes_armadura = maxi(golpes_romper_armadura, 1)
+		_flash_rebote_armadura = 0.35
+		var pos_fx: Vector2 = global_position + Vector2(0.0, -220.0)
+		if is_instance_valid(jugador):
+			pos_fx = global_position.lerp(jugador.global_position, 0.5)
+		EfectoImpacto.lanzar(self, pos_fx, "¡ROMPE-ESCUDO!", Color(1.0, 0.30, 0.20), 2.35, Color(1.0, 0.92, 0.32))
+		_terminar_fase_armadura(true)
+		_redibujar_vfx()
+		return
+
+	recibir_danio(cantidad)
 
 func recibir_danio(cantidad: float) -> void:
 	if vida <= 0.0 or _muriendo:
@@ -1037,7 +1083,7 @@ func recibir_danio(cantidad: float) -> void:
 	if not fase_2 and vida > 0.0 and vida <= vida_maxima * 0.5:
 		fase_2 = true
 		transicion_fase_2_pendiente = true
-		_color_base = Color(1.22, 0.78, 0.78, 1.0)
+		_sincronizar_velocidad_fase_2()
 		if estado == Estado.ACECHANDO or estado == Estado.RECUPERACION:
 			_iniciar_transicion_fase_2()
 

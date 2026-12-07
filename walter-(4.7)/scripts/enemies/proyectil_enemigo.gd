@@ -99,8 +99,8 @@ func reflejar(nueva_dir: Vector2) -> void:
 	gravedad = 0.0
 	scale *= 1.2
 	modulate = Color(1.45, 1.2, 0.38, 1.0)
-	collision_layer = 4
-	collision_mask = 2 | 8
+	set_deferred("collision_layer", 4)
+	set_deferred("collision_mask", 2 | 8)
 
 func _destruir() -> void:
 	if not _vivo:

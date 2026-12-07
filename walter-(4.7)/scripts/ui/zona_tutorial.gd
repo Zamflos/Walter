@@ -145,13 +145,14 @@ func _obtener_datos_tutorial() -> Dictionary:
 		TipoTutorial.ATAQUE:
 			return {
 				"categoria": "TUTORIAL — COMBATE",
-				"titulo": "ATAQUE",
-				"tecla": "CLIC IZQUIERDO",
-				"tecla_tactil": "BOTÓN ATACAR",
-				"descripcion": "Para atacar usa Clic Izquierdo. Puedes golpear en 8 direcciones con WASD y llenar tu barra de Bilis al impactar enemigos.",
-				"descripcion_tactil": "Toca el botón ATACAR para golpear en la dirección del stick y llenar tu barra de Bilis.",
+				"titulo": "ATAQUE Y ATAQUE CARGADO",
+				"tecla": "CLIC IZQ (NORMAL)  ·  MANTÉN 2s (CARGADO)",
+				"tecla_tactil": "TOCA ATACAR  ·  MANTÉN 2s (CARGADO)",
+				"descripcion": "• Ataque normal: Usa Clic Izquierdo (en 8 direcciones con WASD) para golpear y llenar tu barra de Bilis.\n\n• Ataque cargado: Mantén Clic Izquierdo durante 2 segundos hasta ver los tres signos rojos (!!!) sobre Walter y suelta para infligir 2.5× de daño y romper de un solo golpe la barrera del jefe.",
+				"descripcion_tactil": "• Ataque normal: Toca ATACAR en la dirección del stick para golpear y llenar tu barra de Bilis.\n\n• Ataque cargado: Mantén ATACAR durante 2 segundos hasta ver los tres signos rojos (!!!) sobre Walter y suelta para infligir 2.5× de daño y romper de un solo golpe la barrera del jefe.",
 				"icono": ICONO_ATAQUE,
 				"acento": Color(0.32, 0.96, 0.85, 1.0),
+				"ancho_tarjeta": 700.0,
 			}
 		TipoTutorial.PARRY:
 			return {

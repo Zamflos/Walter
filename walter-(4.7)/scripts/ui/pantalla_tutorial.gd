@@ -62,6 +62,12 @@ func mostrar(datos: Dictionary) -> void:
 	var descripcion: String = str(datos.get("descripcion", ""))
 	var textura: Texture2D = datos.get("icono", null) as Texture2D
 	var acento: Color = datos.get("acento", Color(0.35, 0.96, 0.85, 1.0))
+	var ancho_tarjeta: float = float(datos.get("ancho_tarjeta", 580.0))
+
+	if tarjeta:
+		tarjeta.custom_minimum_size.x = ancho_tarjeta
+	if lbl_descripcion:
+		lbl_descripcion.custom_minimum_size.x = maxf(ancho_tarjeta - 110.0, 460.0)
 
 	# En móvil adaptamos el texto del botón si existen controles táctiles activos
 	var usar_tactil: bool = Settings != null and Settings.debe_mostrar_controles_tactiles()

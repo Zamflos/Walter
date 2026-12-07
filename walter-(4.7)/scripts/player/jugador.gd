@@ -16,6 +16,25 @@ var tiempo_recarga_ataque: float = 0.0
 var enemigos_golpeados_ataque: Array[Node] = []
 var direccion_ataque_actual: Vector2 = Vector2.RIGHT
 var _recoil_aplicado_ataque: bool = false
+
+# --- Ataque Cargado (mantener clic 2s -> 2.5x daño y rompe escudo del jefe de 1 golpe) ---
+@export_group("Ataque Cargado")
+@export var tiempo_inicio_carga: float = 0.20
+@export var tiempo_carga_ataque: float = 2.0
+@export var multiplicador_dano_cargado: float = 2.5
+@export var multiplicador_escala_ataque_cargado: float = 1.38
+@export_group("")
+var _manteniendo_ataque: bool = false
+var _tiempo_manteniendo_ataque: float = 0.0
+var _cargando_ataque: bool = false
+var _progreso_carga_ataque: float = 0.0
+var _ataque_cargado_listo: bool = false
+var _tiempo_visual_carga: float = 0.0
+var _tiempo_carga_lista: float = 0.0
+var _flash_carga_lista: float = 0.0
+var _ataque_actual_es_cargado: bool = false
+var _slash_scale_base: Vector2 = Vector2(0.9857031, 0.75390625)
+var _slash_modulate_base: Color = Color(0.88, 1.0, 0.98, 0.95)
 # --- Para disparo / zona de ataque ---
 @onready var punto_disparo: Marker2D = $PuntoDisparo
 @onready var zona_ataque: Area2D = get_node_or_null("ZonaAtaque")
@@ -125,6 +144,21 @@ var bilis_actual: float = 0.0
 @export var costo_curacion: float = 30.0
 @export var curacion_cantidad: float = 25.0
 
+# --- Habilidad Pasiva: Tesoro - Último Aliento ---
+const EVENTO_TESORO_OBTENIDO := "tesoro_ultimo_aliento_obtenido"
+const EVENTO_TESORO_EQUIPADO := "tesoro_ultimo_aliento_equipado"
+@export_group("Tesoro - Último Aliento")
+@export var duracion_ultimo_aliento: float = 2.0
+@export var cooldown_ultimo_aliento: float = 30.0
+var ultimo_aliento_obtenido: bool = false
+var ultimo_aliento_equipado: bool = false
+var tiempo_ultimo_aliento_activo: float = 0.0
+var tiempo_cooldown_ultimo_aliento: float = 0.0
+var _tiempo_visual_ultimo_aliento: float = 0.0
+var _flash_ultimo_aliento: float = 0.0
+var _cooldown_sfx_ultimo_aliento: float = 0.0
+@export_group("")
+
 # --- Arpón ---
 @export var arpon_scene: PackedScene
 @export var pantalla_muerte_scene: PackedScene = preload("res://scenes/ui/PantallaMuerte.tscn")
@@ -171,6 +205,7 @@ var _sprite_pos_base: Vector2 = Vector2(12.0, 12.0)
 signal salud_cambiada(salud, tanques)
 signal bilis_cambiada(nuevo_valor)
 signal inventario_alternado()
+signal ultimo_aliento_cambiado()
 
 func _ready() -> void:
 	# Añadir al grupo para que los enemigos puedan encontrarlo
@@ -190,6 +225,8 @@ func _ready() -> void:
 	if colision_ataque:
 		colision_ataque.disabled = true
 	if slash_visual:
+		_slash_scale_base = slash_visual.scale
+		_slash_modulate_base = slash_visual.modulate
 		slash_visual.visible = false
 		slash_visual.animation_finished.connect(_on_slash_terminado)
 	if camara:
@@ -226,13 +263,26 @@ func _ready() -> void:
 		SaveManager.cargar(self)
 		SaveManager.remove_meta("cargar_al_iniciar")
 	else:
+		if SaveManager.has_meta("saltar_tutorial_al_iniciar") and SaveManager.get_meta("saltar_tutorial_al_iniciar"):
+			SaveManager.remove_meta("saltar_tutorial_al_iniciar")
+			global_position = Vector2(-35658.0, 3150.0)
+			reset_physics_interpolation()
 		SaveManager._contando_tiempo = true
 		if not SaveManager.existe_partida(SaveManager.ranura_actual):
 			SaveManager.programar_autoguardado(1.2)
 
+	if SaveManager:
+		if not SaveManager.estado_cargado.is_connected(sincronizar_tesoros_desde_guardado):
+			SaveManager.estado_cargado.connect(sincronizar_tesoros_desde_guardado)
+		if not SaveManager.evento_actualizado.is_connected(_on_evento_save_actualizado):
+			SaveManager.evento_actualizado.connect(_on_evento_save_actualizado)
+	sincronizar_tesoros_desde_guardado()
+
 func _on_slash_terminado() -> void:
 	if slash_visual:
 		slash_visual.visible = false
+		slash_visual.scale = _slash_scale_base
+		slash_visual.modulate = _slash_modulate_base
 
 func _on_joystick_disparar(dir: Vector2) -> void:
 	# El joystick de apuntado lanza el arpón/gancho en la dirección elegida
@@ -340,9 +390,28 @@ func _physics_process(delta: float) -> void:
 	else:
 		_tiempo_escudo = 0.0
 
+	# --- Temporizadores de la pasiva Tesoro - Último Aliento ---
+	if _cooldown_sfx_ultimo_aliento > 0.0:
+		_cooldown_sfx_ultimo_aliento = maxf(_cooldown_sfx_ultimo_aliento - delta, 0.0)
+	if tiempo_ultimo_aliento_activo > 0.0:
+		tiempo_ultimo_aliento_activo = maxf(tiempo_ultimo_aliento_activo - delta, 0.0)
+		_tiempo_visual_ultimo_aliento += delta
+		if _flash_ultimo_aliento > 0.0:
+			_flash_ultimo_aliento = maxf(_flash_ultimo_aliento - delta, 0.0)
+		if tiempo_ultimo_aliento_activo <= 0.0:
+			tiempo_cooldown_ultimo_aliento = cooldown_ultimo_aliento
+			_flash_ultimo_aliento = 0.0
+			ultimo_aliento_cambiado.emit()
+		_redibujar_efectos_frente()
+	elif tiempo_cooldown_ultimo_aliento > 0.0:
+		tiempo_cooldown_ultimo_aliento = maxf(tiempo_cooldown_ultimo_aliento - delta, 0.0)
+		if tiempo_cooldown_ultimo_aliento <= 0.0:
+			ultimo_aliento_cambiado.emit()
+
 	# --- Durante el dash: recto en la dirección elegida, sin gravedad, destruye proyectiles ---
 	if esta_haciendo_dash:
 		tiempo_dash_restante -= delta
+		_actualizar_carga_ataque(delta, true)
 		_eliminar_proyectiles_en_dash()
 		velocity = direccion_dash * rapidez_dash
 		move_and_slide()
@@ -369,6 +438,7 @@ func _physics_process(delta: float) -> void:
 	if gancho and gancho.esta_enganchado():
 		if bloqueando:
 			terminar_bloqueo()
+		_actualizar_carga_ataque(delta, true)
 		tirar_hacia_gancho(delta)
 		return
 	enganche_iniciado = false
@@ -493,11 +563,8 @@ func _physics_process(delta: float) -> void:
 			and (is_on_floor() or en_pared or dash_aereo_disponible):
 		ejecutar_dash()
 
-	# Ataque con Arpón (en móvil/táctil SOLO con BotonAtacar; en PC con Clic Izquierdo)
-	var atacar_presionado: bool = Input.is_action_just_pressed("atacar_tactil") \
-			or (not solo_tactil and Input.is_action_just_pressed("atacar"))
-	if atacar_presionado:
-		atacar()
+	# Ataque con Arpón y Ataque Cargado (mantener clic/atacar 2s y soltar para 2.5x daño y romper escudo del jefe)
+	_actualizar_carga_ataque(delta, false)
 
 	# Curación rápida (F) y recarga de tanque manteniendo F durante 2 segundos con vida completa
 	_actualizar_curacion_y_tanque(delta)
@@ -883,6 +950,7 @@ func _eliminar_proyectiles_en_dash() -> void:
 func iniciar_bloqueo() -> void:
 	if muerto or esta_haciendo_dash or tiempo_retroceso > 0.0:
 		return
+	_cancelar_carga_ataque()
 	if atacando:
 		atacando = false
 		_desactivar_zona_ataque()
@@ -1013,6 +1081,85 @@ func _dibujar_efectos_frente() -> void:
 		var punta_ang: float = -PI * 0.5 + TAU * prog
 		canvas.draw_circle(centro_jugador + Vector2.RIGHT.rotated(punta_ang) * radio_carga, 10.0, Color(1.0, 0.98, 0.82, 0.98))
 
+	# Barrera octogonal dorada de la pasiva Tesoro - Último Aliento (estilo parry alrededor del personaje)
+	if tiempo_ultimo_aliento_activo > 0.0:
+		var entrada_ua: float = lerpf(0.72, 1.0, clampf(_tiempo_visual_ultimo_aliento / 0.12, 0.0, 1.0))
+		var pulso_ua: float = 1.0 + 0.045 * sin(_tiempo_visual_ultimo_aliento * 16.0)
+		var parpadeo_fin: float = 1.0
+		if tiempo_ultimo_aliento_activo < 0.45:
+			parpadeo_fin = 0.48 + 0.52 * absf(sin(_tiempo_visual_ultimo_aliento * 24.0))
+		var radio_ua: float = 228.0 * entrada_ua * pulso_ua
+		var rot_ua_ext: float = _tiempo_visual_ultimo_aliento * 1.15
+		var rot_ua_int: float = -_tiempo_visual_ultimo_aliento * 1.65
+		var oct_ua_ext := PackedVector2Array()
+		var oct_ua_int := PackedVector2Array()
+		for i: int in 9:
+			var a1: float = rot_ua_ext + (TAU * float(i)) / 8.0
+			var a2: float = rot_ua_int + (TAU * float(i)) / 8.0
+			oct_ua_ext.append(centro_jugador + Vector2.RIGHT.rotated(a1) * radio_ua)
+			oct_ua_int.append(centro_jugador + Vector2.RIGHT.rotated(a2) * (radio_ua * 0.76))
+
+		var col_ua_relleno := Color(1.0, 0.84, 0.22, 0.24 * parpadeo_fin)
+		var col_ua_borde := Color(1.0, 0.95, 0.50, 0.98 * parpadeo_fin)
+		var col_ua_laton := Color(0.95, 0.72, 0.18, 0.88 * parpadeo_fin)
+		var col_ua_tinta := Color(0.10, 0.06, 0.01, 0.68 * parpadeo_fin)
+
+		canvas.draw_colored_polygon(oct_ua_ext.slice(0, 8), col_ua_relleno)
+		canvas.draw_polyline(oct_ua_ext, col_ua_tinta, 21.0, aa)
+		canvas.draw_polyline(oct_ua_ext, col_ua_borde, 14.0, aa)
+		canvas.draw_polyline(oct_ua_int, col_ua_tinta, 12.0, aa)
+		canvas.draw_polyline(oct_ua_int, col_ua_laton, 7.2, aa)
+
+		for i: int in 8:
+			canvas.draw_circle(oct_ua_ext[i], 8.5, Color(1.0, 0.98, 0.76, 0.96 * parpadeo_fin))
+
+		# Destello inicial expansivo al activarse Último Aliento
+		if _flash_ultimo_aliento > 0.0:
+			var prog_ua: float = 1.0 - clampf(_flash_ultimo_aliento / 0.42, 0.0, 1.0)
+			var fade_ua: float = 1.0 - prog_ua
+			var radio_onda_ua: float = lerpf(radio_ua * 0.9, radio_ua * 1.9, prog_ua)
+			canvas.draw_circle(centro_jugador, radio_ua * (1.04 + 0.16 * prog_ua), Color(1.0, 0.95, 0.62, 0.26 * fade_ua * fade_ua))
+			canvas.draw_arc(centro_jugador, radio_onda_ua, 0.0, TAU, 32, Color(1.0, 0.90, 0.30, 0.92 * fade_ua), 16.0 * fade_ua + 4.0, aa)
+			for r: int in 8:
+				var ang_r: float = (TAU * float(r)) / 8.0 + prog_ua * 0.4
+				var p0: Vector2 = centro_jugador + Vector2.RIGHT.rotated(ang_r) * (radio_ua * (0.7 + 0.4 * prog_ua))
+				var p1: Vector2 = centro_jugador + Vector2.RIGHT.rotated(ang_r) * (radio_onda_ua + 44.0 * fade_ua)
+				canvas.draw_line(p0, p1, Color(1.0, 0.96, 0.64, 0.9 * fade_ua), 7.5 * fade_ua + 2.0, aa)
+
+	# Indicador de carga del Ataque Cargado (anillo de progreso durante los 2s y tres '!!!' rojos al estar listo)
+	if _cargando_ataque and not _ataque_cargado_listo:
+		var radio_chg: float = 134.0
+		var pulso_chg: float = 0.85 + 0.15 * sin(_tiempo_visual_carga * 12.0)
+		var col_prog: Color = Color(1.0, 0.62, 0.22, 0.94).lerp(Color(1.0, 0.20, 0.16, 0.98), _progreso_carga_ataque)
+		canvas.draw_circle(centro_jugador, radio_chg * 0.78, Color(1.0, 0.28, 0.18, 0.10 * _progreso_carga_ataque * pulso_chg))
+		canvas.draw_arc(centro_jugador, radio_chg, 0.0, TAU, 28, Color(0.12, 0.03, 0.03, 0.56), 11.0, aa)
+		canvas.draw_arc(centro_jugador, radio_chg, -PI * 0.5, -PI * 0.5 + TAU * _progreso_carga_ataque, 28, col_prog, 8.5, aa)
+		var ang_punta: float = -PI * 0.5 + TAU * _progreso_carga_ataque
+		canvas.draw_circle(centro_jugador + Vector2.RIGHT.rotated(ang_punta) * radio_chg, 9.0, Color(1.0, 0.84, 0.62, 0.96))
+	elif _ataque_cargado_listo:
+		var pulso_listo: float = 0.5 + 0.5 * sin(_tiempo_carga_lista * 14.0)
+		var radio_aura_chg: float = 136.0 + 7.0 * pulso_listo
+		canvas.draw_circle(centro_jugador, radio_aura_chg * 0.82, Color(1.0, 0.18, 0.14, 0.13 + 0.07 * pulso_listo))
+		canvas.draw_arc(centro_jugador, radio_aura_chg, 0.0, TAU, 28, Color(1.0, 0.22, 0.18, 0.72 + 0.24 * pulso_listo), 8.0, aa)
+
+		if _flash_carga_lista > 0.0:
+			var prog_fl: float = 1.0 - clampf(_flash_carga_lista / 0.32, 0.0, 1.0)
+			var fade_fl: float = 1.0 - prog_fl
+			var r_fl: float = lerpf(115.0, 240.0, prog_fl)
+			canvas.draw_arc(centro_jugador, r_fl, 0.0, TAU, 28, Color(1.0, 0.32, 0.22, 0.90 * fade_fl), 13.0 * fade_fl + 3.0, aa)
+
+		# Tres signos de exclamación rojos (!!!) proporcionales sobre la cabeza del jugador
+		var entrada_excl: float = clampf(_tiempo_carga_lista / 0.14, 0.0, 1.0)
+		var esc_excl: float = lerpf(0.55, 1.16, minf(entrada_excl * 1.25, 1.0)) if entrada_excl < 0.8 else lerpf(1.16, 1.0, (entrada_excl - 0.8) / 0.2)
+		esc_excl *= (1.0 + 0.045 * sin(_tiempo_carga_lista * 12.0))
+		var base_excl := Vector2(8.0, -162.0 + sin(_tiempo_carga_lista * 7.5) * 4.5)
+		var offsets_x: Array[float] = [-46.0, 0.0, 46.0]
+		var offsets_y: Array[float] = [8.0, 0.0, 8.0]
+		var angulos: Array[float] = [-0.15, 0.0, 0.15]
+		for k: int in 3:
+			var pos_m: Vector2 = base_excl + Vector2(offsets_x[k] * esc_excl, offsets_y[k] * esc_excl)
+			_dibujar_signo_exclamacion(canvas, pos_m, angulos[k], esc_excl, aa)
+
 	if not bloqueando and _flash_parry <= 0.0:
 		return
 
@@ -1087,11 +1234,127 @@ func _dibujar_efectos_frente() -> void:
 			var p1: Vector2 = centro + Vector2.RIGHT.rotated(ang_r) * r1
 			canvas.draw_line(p0, p1, Color(1.0, 0.97, 0.72, 0.9 * fade), 8.0 * fade + 2.0, aa)
 
+func _dibujar_signo_exclamacion(canvas: Node2D, pos: Vector2, angulo: float, escala: float, aa: bool) -> void:
+	var col_glow := Color(1.0, 0.14, 0.12, 0.26)
+	var col_borde := Color(0.18, 0.01, 0.02, 0.96)
+	var col_rojo := Color(1.0, 0.16, 0.14, 1.0)
+	var col_brillo := Color(1.0, 0.68, 0.56, 0.85)
+
+	# Halo suave detrás de cada signo para legibilidad instantánea
+	canvas.draw_circle(pos + Vector2(0.0, -4.0).rotated(angulo) * escala, 26.0 * escala, col_glow)
+
+	# Barra superior estilizada (más ancha arriba, más fina abajo)
+	var pts_borde := PackedVector2Array([
+		pos + Vector2(-10.5, -33.0).rotated(angulo) * escala,
+		pos + Vector2(10.5, -33.0).rotated(angulo) * escala,
+		pos + Vector2(7.0, 12.0).rotated(angulo) * escala,
+		pos + Vector2(-7.0, 12.0).rotated(angulo) * escala,
+	])
+	var pts_rojo := PackedVector2Array([
+		pos + Vector2(-7.5, -29.5).rotated(angulo) * escala,
+		pos + Vector2(7.5, -29.5).rotated(angulo) * escala,
+		pos + Vector2(4.4, 9.0).rotated(angulo) * escala,
+		pos + Vector2(-4.4, 9.0).rotated(angulo) * escala,
+	])
+	canvas.draw_colored_polygon(pts_borde, col_borde)
+	canvas.draw_colored_polygon(pts_rojo, col_rojo)
+	canvas.draw_line(
+		pos + Vector2(-1.8, -24.0).rotated(angulo) * escala,
+		pos + Vector2(-1.0, 4.0).rotated(angulo) * escala,
+		col_brillo,
+		2.8 * escala,
+		aa
+	)
+
+	# Punto inferior del signo de exclamación
+	var centro_punto: Vector2 = pos + Vector2(0.0, 23.0).rotated(angulo) * escala
+	canvas.draw_circle(centro_punto, 9.6 * escala, col_borde)
+	canvas.draw_circle(centro_punto, 6.8 * escala, col_rojo)
+	canvas.draw_circle(centro_punto + Vector2(-1.8, -1.8).rotated(angulo) * escala, 2.2 * escala, col_brillo)
+
+func _actualizar_carga_ataque(delta: float, solo_progreso: bool) -> void:
+	var solo_tactil: bool = _usar_solo_botones_tactiles()
+	var sobre_ui: bool = not solo_tactil and get_viewport().gui_get_hovered_control() != null
+	var atacar_inicio: bool = Input.is_action_just_pressed("atacar_tactil") \
+			or (not solo_tactil and not sobre_ui and Input.is_action_just_pressed("atacar"))
+	var atacar_mantenido: bool = Input.is_action_pressed("atacar_tactil") \
+			or (not solo_tactil and Input.is_action_pressed("atacar"))
+
+	if atacar_inicio:
+		if not solo_progreso and not bloqueando:
+			atacar()
+		_manteniendo_ataque = true
+		_tiempo_manteniendo_ataque = 0.0
+		_cargando_ataque = false
+		_progreso_carga_ataque = 0.0
+		_ataque_cargado_listo = false
+		_tiempo_visual_carga = 0.0
+		_tiempo_carga_lista = 0.0
+		_flash_carga_lista = 0.0
+		return
+
+	if not _manteniendo_ataque:
+		return
+
+	if bloqueando or tiempo_retroceso > 0.0 or muerto:
+		_cancelar_carga_ataque()
+		return
+
+	if atacar_mantenido:
+		_tiempo_manteniendo_ataque += delta
+		if _tiempo_manteniendo_ataque >= tiempo_inicio_carga:
+			_cargando_ataque = true
+			_tiempo_visual_carga += delta
+			var dur_efectiva: float = maxf(tiempo_carga_ataque - tiempo_inicio_carga, 0.05)
+			_progreso_carga_ataque = clampf((_tiempo_manteniendo_ataque - tiempo_inicio_carga) / dur_efectiva, 0.0, 1.0)
+			if not _ataque_cargado_listo and _tiempo_manteniendo_ataque >= tiempo_carga_ataque:
+				_ataque_cargado_listo = true
+				_tiempo_carga_lista = 0.0
+				_flash_carga_lista = 0.32
+				AudioManager.reproducir_sfx("curar", 0.5, 0.08)
+				AudioManager.reproducir_sfx("click_menu", 1.5, 0.06)
+				sacudir_camara(38.0, 0.12)
+			elif _ataque_cargado_listo:
+				_tiempo_carga_lista += delta
+				if _flash_carga_lista > 0.0:
+					_flash_carga_lista = maxf(_flash_carga_lista - delta, 0.0)
+			_redibujar_efectos_frente()
+	else:
+		if _ataque_cargado_listo and not solo_progreso:
+			_manteniendo_ataque = false
+			_cargando_ataque = false
+			_ataque_cargado_listo = false
+			_progreso_carga_ataque = 0.0
+			_tiempo_manteniendo_ataque = 0.0
+			_flash_carga_lista = 0.0
+			_redibujar_efectos_frente()
+			atacar_cargado()
+		elif not _ataque_cargado_listo:
+			_cancelar_carga_ataque()
+
+func _cancelar_carga_ataque() -> void:
+	var habia_visual: bool = _cargando_ataque or _ataque_cargado_listo or _flash_carga_lista > 0.0
+	_manteniendo_ataque = false
+	_tiempo_manteniendo_ataque = 0.0
+	_cargando_ataque = false
+	_progreso_carga_ataque = 0.0
+	_ataque_cargado_listo = false
+	_tiempo_visual_carga = 0.0
+	_tiempo_carga_lista = 0.0
+	_flash_carga_lista = 0.0
+	if habia_visual:
+		_redibujar_efectos_frente()
+
 func atacar() -> void:
 	if tiempo_recarga_ataque > 0.0:
 		return
 	var dir: Vector2 = _obtener_direccion_ataque()
-	_ejecutar_ataque(dir)
+	_ejecutar_ataque(dir, false)
+
+func atacar_cargado() -> void:
+	tiempo_recarga_ataque = 0.0
+	var dir: Vector2 = _obtener_direccion_ataque()
+	_ejecutar_ataque(dir, true)
 
 func _obtener_direccion_ataque() -> Vector2:
 	# 1. En móvil: el joystick de movimiento controla las 8 direcciones al tocar Atacar
@@ -1120,21 +1383,25 @@ func _normalizar_direccion_8(dir: Vector2) -> Vector2:
 		res.y = 0.0
 	return res.normalized()
 
-func _orientar_zona_ataque(dir_8: Vector2) -> void:
+func _orientar_zona_ataque(dir_8: Vector2, es_cargado: bool = false) -> void:
 	if zona_ataque == null:
 		return
 	# Siempre escala positiva en la hitbox para evitar problemas de colisión en 8 ángulos
-	zona_ataque.scale = Vector2.ONE
+	var esc_mult: float = multiplicador_escala_ataque_cargado if es_cargado else 1.0
+	zona_ataque.scale = Vector2.ONE * esc_mult
 	zona_ataque.rotation = dir_8.angle()
 	if slash_visual:
 		slash_visual.flip_v = dir_8.x < -0.05
+		slash_visual.scale = _slash_scale_base * esc_mult
+		slash_visual.modulate = Color(1.55, 0.42, 0.30, 1.0) if es_cargado else _slash_modulate_base
 
-func _ejecutar_ataque(dir: Vector2) -> void:
-	if tiempo_recarga_ataque > 0.0:
+func _ejecutar_ataque(dir: Vector2, es_cargado: bool = false) -> void:
+	if not es_cargado and tiempo_recarga_ataque > 0.0:
 		return
 	if bloqueando:
 		terminar_bloqueo()
 
+	_ataque_actual_es_cargado = es_cargado
 	tiempo_recarga_ataque = recarga_ataque
 	var dir_8: Vector2 = _normalizar_direccion_8(dir)
 	direccion_ataque_actual = dir_8
@@ -1149,7 +1416,7 @@ func _ejecutar_ataque(dir: Vector2) -> void:
 
 	# Activar zona de ataque y slash visual orientados en cualquiera de las 8 direcciones
 	if zona_ataque and colision_ataque:
-		_orientar_zona_ataque(dir_8)
+		_orientar_zona_ataque(dir_8, es_cargado)
 		colision_ataque.disabled = false
 		zona_ataque.monitoring = true
 		call_deferred("_aplicar_danio_en_zona")
@@ -1166,25 +1433,35 @@ func _ejecutar_ataque(dir: Vector2) -> void:
 	estado_anim.start("attack")
 	if arbol and arbol.active:
 		arbol.advance(0.0)
-	AudioManager.reproducir_sfx("ataque_jugador", -2.0, 0.1)
+	if es_cargado:
+		AudioManager.reproducir_sfx("ataque_jugador", 2.0, 0.04)
+		AudioManager.reproducir_sfx("dash", -4.0, 0.06)
+		sacudir_camara(70.0, 0.16)
+	else:
+		AudioManager.reproducir_sfx("ataque_jugador", -2.0, 0.1)
 
-	await get_tree().create_timer(duracion_zona_ataque).timeout
+	var dur_zona: float = duracion_zona_ataque * (1.25 if es_cargado else 1.0)
+	await get_tree().create_timer(dur_zona).timeout
 	if is_inside_tree() and mi_id == id_ataque:
 		_desactivar_zona_ataque()
 
-	var restante: float = maxf(0.42 - duracion_zona_ataque, 0.0)
+	var restante: float = maxf(0.42 - dur_zona, 0.0)
 	if restante > 0.0:
 		await get_tree().create_timer(restante).timeout
 	if is_inside_tree() and mi_id == id_ataque:
 		atacando = false
 
 func _desactivar_zona_ataque() -> void:
+	_ataque_actual_es_cargado = false
 	if colision_ataque:
 		colision_ataque.set_deferred("disabled", true)
 	if zona_ataque:
 		zona_ataque.set_deferred("monitoring", false)
+		zona_ataque.scale = Vector2.ONE
 	if slash_visual and not slash_visual.is_playing():
 		slash_visual.visible = false
+		slash_visual.scale = _slash_scale_base
+		slash_visual.modulate = _slash_modulate_base
 
 func _aplicar_danio_en_zona() -> void:
 	if zona_ataque == null:
@@ -1205,16 +1482,28 @@ func _intentar_golpear_objetivo(objetivo: Node) -> void:
 		return
 	if objetivo.is_in_group("enemigos") and objetivo.has_method("recibir_danio"):
 		enemigos_golpeados_ataque.append(objetivo)
+		var es_cargado: bool = _ataque_actual_es_cargado
+		var dano_final: float = dano_ataque * (multiplicador_dano_cargado if es_cargado else 1.0)
 		var rebotado_por_armadura: bool = objetivo.has_method("esta_invulnerable_armadura") and bool(objetivo.esta_invulnerable_armadura())
-		objetivo.recibir_danio(dano_ataque)
-		if rebotado_por_armadura:
-			_recoil_aplicado_ataque = true
-			return
+		if es_cargado and objetivo.has_method("recibir_ataque_cargado"):
+			objetivo.recibir_ataque_cargado(dano_final)
+			if rebotado_por_armadura:
+				# El ataque cargado rompe la barrera del jefe de un solo golpe
+				_recoil_aplicado_ataque = true
+				recuperar_bilis(ganancia_bilis_por_golpe * 1.8)
+				sacudir_camara(160.0, 0.30)
+				return
+		else:
+			objetivo.recibir_danio(dano_final)
+			if rebotado_por_armadura:
+				_recoil_aplicado_ataque = true
+				return
 
 		# Knockback direccional al enemigo golpeado
-		var impulso_enemigo: Vector2 = direccion_ataque_actual * fuerza_knockback_enemigo
+		var mult_kb: float = 1.45 if es_cargado else 1.0
+		var impulso_enemigo: Vector2 = direccion_ataque_actual * (fuerza_knockback_enemigo * mult_kb)
 		if absf(direccion_ataque_actual.y) < 0.2:
-			impulso_enemigo.y = -170.0
+			impulso_enemigo.y = -210.0 if es_cargado else -170.0
 		if objetivo.has_method("aplicar_knockback"):
 			objetivo.aplicar_knockback(impulso_enemigo)
 
@@ -1231,15 +1520,19 @@ func _intentar_golpear_objetivo(objetivo: Node) -> void:
 				if absf(direccion_ataque_actual.x) > 0.3:
 					velocity.x = -direccion_ataque_actual.x * fuerza_recoil_golpe * 0.55
 			elif absf(direccion_ataque_actual.x) > 0.5:
-				velocity.x = -direccion_ataque_actual.x * fuerza_recoil_golpe
+				velocity.x = -direccion_ataque_actual.x * fuerza_recoil_golpe * (1.2 if es_cargado else 1.0)
 
-		recuperar_bilis(ganancia_bilis_por_golpe)
-		sacudir_camara(50.0, 0.12)
+		recuperar_bilis(ganancia_bilis_por_golpe * (1.5 if es_cargado else 1.0))
+		sacudir_camara(115.0 if es_cargado else 50.0, 0.20 if es_cargado else 0.12)
 		var punto_fx: Vector2 = global_position + direccion_ataque_actual * 180.0
 		if objetivo is Node2D:
 			punto_fx = global_position.lerp((objetivo as Node2D).global_position, 0.55)
-		var palabras: Array[String] = ["PAW!", "ZAS!", "POW!"]
-		EfectoImpacto.lanzar(self, punto_fx, palabras[randi() % palabras.size()], Color(0.45, 0.96, 0.85), 1.35, Color(1.0, 0.92, 0.35))
+		if es_cargado:
+			var palabras_c: Array[String] = ["¡CRASH!", "¡CARGADO!", "¡BRUTAL!"]
+			EfectoImpacto.lanzar(self, punto_fx, palabras_c[randi() % palabras_c.size()], Color(1.0, 0.28, 0.20), 1.85, Color(1.0, 0.90, 0.32))
+		else:
+			var palabras: Array[String] = ["PAW!", "ZAS!", "POW!"]
+			EfectoImpacto.lanzar(self, punto_fx, palabras[randi() % palabras.size()], Color(0.45, 0.96, 0.85), 1.35, Color(1.0, 0.92, 0.35))
 
 func sacudir_camara(intensidad: float = 120.0, duracion: float = 0.28) -> void:
 	if camara == null:
@@ -1335,9 +1628,48 @@ func _cancelar_recarga_tanque() -> void:
 		_tiempo_recargando_tanque = 0.0
 		_redibujar_efectos_frente()
 
+func _on_evento_save_actualizado(id_evento: String, _valor: Variant) -> void:
+	if id_evento == EVENTO_TESORO_OBTENIDO or id_evento == EVENTO_TESORO_EQUIPADO:
+		sincronizar_tesoros_desde_guardado()
+
+func sincronizar_tesoros_desde_guardado() -> void:
+	if SaveManager == null:
+		return
+	ultimo_aliento_obtenido = SaveManager.evento_completado(EVENTO_TESORO_OBTENIDO)
+	ultimo_aliento_equipado = ultimo_aliento_obtenido and SaveManager.evento_completado(EVENTO_TESORO_EQUIPADO)
+	ultimo_aliento_cambiado.emit()
+
+func alternar_equipar_ultimo_aliento() -> bool:
+	if not ultimo_aliento_obtenido:
+		return false
+	ultimo_aliento_equipado = not ultimo_aliento_equipado
+	if SaveManager:
+		SaveManager.marcar_evento(EVENTO_TESORO_EQUIPADO, ultimo_aliento_equipado)
+	ultimo_aliento_cambiado.emit()
+	return ultimo_aliento_equipado
+
+func esta_inmune_ultimo_aliento() -> bool:
+	return tiempo_ultimo_aliento_activo > 0.0
+
+func _activar_ultimo_aliento() -> void:
+	tiempo_ultimo_aliento_activo = duracion_ultimo_aliento
+	_tiempo_visual_ultimo_aliento = 0.0
+	_flash_ultimo_aliento = 0.42
+	_cooldown_sfx_ultimo_aliento = 0.25
+	AudioManager.reproducir_sfx("curar", 1.5, 0.04)
+	AudioManager.reproducir_sfx("ataque_jugador", 0.5, 0.08)
+	sacudir_camara(110.0, 0.22)
+	EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -135.0), "¡ÚLTIMO ALIENTO!", Color(1.0, 0.92, 0.32), 1.9, Color(1.0, 0.72, 0.18))
+	_redibujar_efectos_frente()
+	ultimo_aliento_cambiado.emit()
+
 # origen: posición de lo que hizo daño (para saber hacia dónde empujar)
 func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
-	if invulnerable or muerto:
+	if invulnerable or tiempo_ultimo_aliento_activo > 0.0 or muerto:
+		if tiempo_ultimo_aliento_activo > 0.0 and not muerto and _cooldown_sfx_ultimo_aliento <= 0.0:
+			_cooldown_sfx_ultimo_aliento = 0.25
+			AudioManager.reproducir_sfx("click_menu", -2.0, 0.12)
+			EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -90.0), "INMUNE", Color(1.0, 0.94, 0.42), 1.25, Color(1.0, 0.78, 0.18))
 		return
 
 	# Parry perfecto: 0 daño, reflejo/contraataque, +bilis y recarga aérea
@@ -1354,6 +1686,7 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	else:
 		AudioManager.reproducir_sfx("danio_jugador", -1.0, 0.08)
 
+	var tanques_antes: int = tanques_reserva
 	var tanque_roto: bool = false
 	salud_actual -= cantidad_final
 	if salud_actual <= 0:
@@ -1373,6 +1706,15 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	elif salud_actual <= 30.0:
 		AudioManager.reproducir_sfx("vida_baja", -3.0, 0.0)
 	salud_cambiada.emit(salud_actual, tanques_reserva)
+
+	var activar_ultimo_aliento: bool = tanque_roto \
+			and tanques_antes == 2 \
+			and tanques_reserva == 1 \
+			and ultimo_aliento_equipado \
+			and tiempo_ultimo_aliento_activo <= 0.0 \
+			and tiempo_cooldown_ultimo_aliento <= 0.0
+	if activar_ultimo_aliento:
+		_activar_ultimo_aliento()
 
 	if fue_bloqueado and not tanque_roto:
 		sacudir_camara(55.0, 0.12)
@@ -1403,6 +1745,7 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	if bloqueando:
 		terminar_bloqueo()
 	_cancelar_recarga_tanque()
+	_cancelar_carga_ataque()
 	if gancho:
 		gancho.soltar()
 	atacando = false
@@ -1420,7 +1763,8 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	velocity = Vector2(lado * fuerza_retroceso.x, empuje_y)
 	tiempo_retroceso = duracion_retroceso
 
-	activar_invulnerabilidad()
+	if not activar_ultimo_aliento:
+		activar_invulnerabilidad()
 
 func activar_invulnerabilidad() -> void:
 	invulnerable = true
@@ -1443,6 +1787,9 @@ func morir() -> void:
 		return
 	muerto = true
 	invulnerable = false
+	tiempo_ultimo_aliento_activo = 0.0
+	_flash_ultimo_aliento = 0.0
+	_redibujar_efectos_frente()
 	tiempo_retroceso = 0.0
 	velocity = Vector2.ZERO
 	if esta_haciendo_dash:
@@ -1450,6 +1797,7 @@ func morir() -> void:
 	if bloqueando:
 		terminar_bloqueo()
 	_cancelar_recarga_tanque()
+	_cancelar_carga_ataque()
 	if gancho:
 		gancho.soltar()
 	atacando = false
@@ -1461,4 +1809,4 @@ func morir() -> void:
 
 	var pantalla: Node = pantalla_muerte_scene.instantiate()
 	var destino: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
-	destino.add_child(pantalla)
+	destino.add_child.call_deferred(pantalla)

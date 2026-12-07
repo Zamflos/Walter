@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/tesoro_ultimo_aliento.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://camv203n2whpa" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tesoro"]
+radius = 380.0
+
+[node name="TesoroUltimoAliento" type="Area2D"]
+z_index = 2
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_tesoro")
+
+[node name="LblTitulo" type="Label" parent="."]
+offset_left = -520.0
+offset_top = -345.0
+offset_right = 520.0
+offset_bottom = -175.0
+mouse_filter = 2
+theme = ExtResource("2_tema")
+theme_override_colors/font_color = Color(1, 0.91, 0.34, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.01, 0.96)
+theme_override_constants/outline_size = 26
+theme_override_font_sizes/font_size = 124
+text = "Tesoro ???"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LblInteractuar" type="Label" parent="."]
+visible = false
+offset_left = -460.0
+offset_top = 195.0
+offset_right = 460.0
+offset_bottom = 320.0
+mouse_filter = 2
+theme = ExtResource("2_tema")
+theme_override_colors/font_color = Color(1, 0.96, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.07, 0.96)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 84
+text = "[E] Recoger"
+horizontal_alignment = 1
+vertical_alignment = 1

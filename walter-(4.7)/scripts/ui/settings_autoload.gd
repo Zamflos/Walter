@@ -76,10 +76,10 @@ func _crear_overlay_fps() -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	panel.offset_left = -225.0
-	panel.offset_right = -74.0
-	panel.offset_top = 12.0
-	panel.offset_bottom = 44.0
+	panel.offset_left = -302.0
+	panel.offset_right = -152.0
+	panel.offset_top = 16.0
+	panel.offset_bottom = 48.0
 
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0.02, 0.06, 0.07, 0.78)
@@ -398,7 +398,7 @@ func cargar_ajustes() -> void:
 # pausándolos fuera de pantalla para ahorrar CPU/GPU en móvil.
 func _on_node_added(nodo: Node) -> void:
 	if nodo is AnimatedSprite2D:
-		call_deferred("_adjuntar_culling_decorativo", nodo)
+		call_deferred("_adjuntar_culling_decorativo", weakref(nodo))
 
 func _optimizar_escena_actual() -> void:
 	var raiz: Node = get_tree().current_scene
@@ -407,8 +407,12 @@ func _optimizar_escena_actual() -> void:
 	for nodo: Node in raiz.find_children("*", "AnimatedSprite2D", true, false):
 		_adjuntar_culling_decorativo(nodo)
 
-func _adjuntar_culling_decorativo(nodo: Node) -> void:
-	if not is_instance_valid(nodo) or not (nodo is AnimatedSprite2D):
+func _adjuntar_culling_decorativo(nodo_o_ref: Variant) -> void:
+	var objetivo: Variant = (nodo_o_ref as WeakRef).get_ref() if nodo_o_ref is WeakRef else nodo_o_ref
+	if not is_instance_valid(objetivo) or not (objetivo is AnimatedSprite2D):
+		return
+	var nodo: AnimatedSprite2D = objetivo as AnimatedSprite2D
+	if not nodo.is_inside_tree():
 		return
 	# Solo decoraciones del mapa (sin tocar jugador, enemigos, gancho ni efectos)
 	var padre: Node = nodo.get_parent()
@@ -419,7 +423,7 @@ func _adjuntar_culling_decorativo(nodo: Node) -> void:
 	nodo.set_meta("culling_decorativo", true)
 	var notifier := VisibleOnScreenNotifier2D.new()
 	notifier.rect = Rect2(-420.0, -420.0, 840.0, 840.0)
-	var spr: AnimatedSprite2D = nodo as AnimatedSprite2D
+	var spr: AnimatedSprite2D = nodo
 	notifier.screen_entered.connect(func() -> void:
 		if is_instance_valid(spr):
 			spr.visible = true
