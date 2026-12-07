@@ -11,6 +11,8 @@ const ESCENA_PANTALLA_CARGA := "res://scenes/menus/PantallaCarga.tscn"
 const INTERVALO_AUTOGUARDADO: float = 120.0
 
 signal autoguardado_realizado(ranura: int)
+signal evento_actualizado(id_evento: String, valor: Variant)
+signal estado_cargado()
 
 var ranura_actual: int = 1
 var enemigos_derrotados: Dictionary = {} # { scene_path: Array[String] de NodePaths relativos }
@@ -171,6 +173,7 @@ func marcar_evento(id_evento: String, valor: Variant = true) -> void:
 	if id_evento.is_empty():
 		return
 	eventos_completados[id_evento] = valor
+	evento_actualizado.emit(id_evento, valor)
 	programar_autoguardado(0.45)
 
 func evento_completado(id_evento: String) -> bool:
@@ -366,6 +369,7 @@ func cargar(jugador: Node, ranura: int = -1) -> bool:
 				vivos_escena = tmp
 		_aplicar_estado_mundo(escena, clave_escena, vivos_escena)
 
+	estado_cargado.emit()
 	print("Partida cargada")
 	return true
 

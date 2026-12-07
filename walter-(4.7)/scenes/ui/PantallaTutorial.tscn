@@ -1,68 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pantalla_tutorial.gd" id="1_script"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tarjeta"]
-bg_color = Color(0.035, 0.08, 0.095, 0.94)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.32, 0.88, 0.78, 0.88)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.65)
-shadow_size = 24
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tecla"]
-bg_color = Color(0.06, 0.14, 0.16, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.38, 0.85, 0.76, 0.55)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.1, 0.36, 0.33, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.98, 0.86, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 28.0
-content_margin_top = 10.0
-content_margin_right = 28.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.16, 0.48, 0.43, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.75, 1, 0.92, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 28.0
-content_margin_top = 10.0
-content_margin_right = 28.0
-content_margin_bottom = 10.0
+[ext_resource type="Theme" uid="uid://camv203n2whpa" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
 
 [node name="PantallaTutorial" type="CanvasLayer"]
 process_mode = 3
@@ -77,6 +16,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_tema")
 
 [node name="FondoOscuro" type="ColorRect" parent="Raiz"]
 layout_mode = 1
@@ -85,7 +25,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.72)
+color = Color(0.01, 0.04, 0.06, 0.72)
 
 [node name="Centro" type="CenterContainer" parent="Raiz"]
 layout_mode = 1
@@ -96,9 +36,8 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Tarjeta" type="PanelContainer" parent="Raiz/Centro"]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tarjeta")
 
 [node name="Margen" type="MarginContainer" parent="Raiz/Centro/Tarjeta"]
 layout_mode = 2
@@ -114,15 +53,15 @@ alignment = 1
 
 [node name="LblCategoria" type="Label" parent="Raiz/Centro/Tarjeta/Margen/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.96, 0.85, 1)
+theme_override_colors/font_color = Color(0.42, 0.96, 0.86, 1)
 theme_override_font_sizes/font_size = 15
 text = "TUTORIAL — COMBATE"
 horizontal_alignment = 1
 
 [node name="LblTitulo" type="Label" parent="Raiz/Centro/Tarjeta/Margen/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 1, 0.98, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_colors/font_color = Color(0.92, 0.94, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.07, 0.95)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 34
 text = "ATAQUE"
@@ -133,7 +72,7 @@ layout_mode = 2
 
 [node name="IconoBoton" type="TextureRect" parent="Raiz/Centro/Tarjeta/Margen/VBox/CentroIcono"]
 texture_filter = 2
-custom_minimum_size = Vector2(184, 184)
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -141,11 +80,11 @@ stretch_mode = 5
 [node name="PanelTecla" type="PanelContainer" parent="Raiz/Centro/Tarjeta/Margen/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_tecla")
+theme_type_variation = &"SubTarjeta"
 
 [node name="LblTecla" type="Label" parent="Raiz/Centro/Tarjeta/Margen/VBox/PanelTecla"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 1, 0.88, 1)
+theme_override_colors/font_color = Color(0.48, 1, 0.88, 1)
 theme_override_font_sizes/font_size = 20
 text = "CLIC IZQUIERDO"
 horizontal_alignment = 1
@@ -153,25 +92,23 @@ horizontal_alignment = 1
 [node name="LblDescripcion" type="Label" parent="Raiz/Centro/Tarjeta/Margen/VBox"]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.94, 0.93, 0.95)
+theme_override_colors/font_color = Color(0.86, 0.94, 0.92, 0.95)
 theme_override_font_sizes/font_size = 18
 text = "Para atacar usa Clic Izquierdo."
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="BtnContinuar" type="Button" parent="Raiz/Centro/Tarjeta/Margen/VBox"]
+custom_minimum_size = Vector2(220, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.95, 1, 0.98, 1)
+theme_type_variation = &"BotonSecundario"
 theme_override_font_sizes/font_size = 19
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
 text = "CONTINUAR"
 
 [node name="LblPie" type="Label" parent="Raiz/Centro/Tarjeta/Margen/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.76, 0.75, 0.82)
+theme_override_colors/font_color = Color(0.62, 0.78, 0.76, 0.84)
 theme_override_font_sizes/font_size = 13
 text = "Pulsa ESPACIO, ENTER o haz clic en CONTINUAR"
 horizontal_alignment = 1

@@ -20,10 +20,13 @@ func _ready() -> void:
 		var fila: Node = get_node_or_null("Ranura%d" % i)
 		if fila == null:
 			continue
-		var btn_accion: Button = fila.get_node_or_null("BtnAccion") as Button
-		var btn_borrar: Button = fila.get_node_or_null("BtnBorrar") as Button
-		var lbl_info: Label = fila.get_node_or_null("Info/Detalle") as Label
-		var lbl_nombre: Label = fila.get_node_or_null("Info/Nombre") as Label
+		var contenedor: Node = fila.get_node_or_null("HBox")
+		if contenedor == null:
+			contenedor = fila
+		var btn_accion: Button = contenedor.get_node_or_null("BtnAccion") as Button
+		var btn_borrar: Button = contenedor.get_node_or_null("BtnBorrar") as Button
+		var lbl_info: Label = contenedor.get_node_or_null("Info/Detalle") as Label
+		var lbl_nombre: Label = contenedor.get_node_or_null("Info/Nombre") as Label
 		var slot_idx: int = i
 		if btn_accion:
 			btn_accion.pressed.connect(func() -> void: ranura_elegida.emit(slot_idx, modo_actual))

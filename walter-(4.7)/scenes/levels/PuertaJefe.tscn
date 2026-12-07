@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://lvo42ucsbw5b"]
+
+[ext_resource type="Script" path="res://scripts/levels/puerta_jefe.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c5dt8ako280he" path="res://assets/sprites/environment/puerta_jefe.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_muro"]
+size = Vector2(1365, 2320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_detector"]
+size = Vector2(1420, 2260)
+
+[node name="PuertaJefe" type="StaticBody2D" unique_id=1700386152]
+z_index = 1
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2095655364]
+texture_filter = 2
+position = Vector2(4.0000362, -0.23008919)
+scale = Vector2(2.5820313, 2.3031833)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1391624259]
+position = Vector2(5.5, 20)
+shape = SubResource("RectangleShape2D_muro")
+
+[node name="ZonaDetector" type="Area2D" parent="." unique_id=479723673]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaDetector" unique_id=1807559275]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_detector")

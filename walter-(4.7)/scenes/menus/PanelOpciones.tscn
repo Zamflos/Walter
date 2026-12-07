@@ -7,16 +7,31 @@ process_mode = 3
 theme_override_constants/separation = 12
 script = ExtResource("1_popc")
 
-[node name="Titulo" type="Label" parent="."]
+[node name="Encabezado" type="VBoxContainer" parent="."]
 layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Titulo" type="Label" parent="Encabezado"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.07, 1)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 30
-text = "Opciones"
+text = "CONSOLA DE OPCIONES"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Encabezado"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.9, 0.84, 0.86)
+theme_override_font_sizes/font_size = 13
+text = "Ajustes de batisfera, audio y controles"
 horizontal_alignment = 1
 
 [node name="Tabs" type="TabContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 18
+tab_alignment = 1
 current_tab = 0
 
 [node name="Gráficos" type="VBoxContainer" parent="Tabs"]
@@ -24,141 +39,173 @@ layout_mode = 2
 theme_override_constants/separation = 10
 metadata/_tab_index = 0
 
-[node name="FilaCalidad" type="HBoxContainer" parent="Tabs/Gráficos"]
+[node name="CardRendimiento" type="PanelContainer" parent="Tabs/Gráficos"]
+layout_mode = 2
+theme_type_variation = &"SubTarjeta"
+
+[node name="VBox" type="VBoxContainer" parent="Tabs/Gráficos/CardRendimiento"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FilaCalidad" type="HBoxContainer" parent="Tabs/Gráficos/CardRendimiento/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Tabs/Gráficos/FilaCalidad"]
+[node name="Label" type="Label" parent="Tabs/Gráficos/CardRendimiento/VBox/FilaCalidad"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Calidad gráfica"
 
-[node name="OptCalidad" type="OptionButton" parent="Tabs/Gráficos/FilaCalidad"]
-custom_minimum_size = Vector2(215, 38)
+[node name="OptCalidad" type="OptionButton" parent="Tabs/Gráficos/CardRendimiento/VBox/FilaCalidad"]
+custom_minimum_size = Vector2(235, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 
-[node name="FilaFPS" type="HBoxContainer" parent="Tabs/Gráficos"]
+[node name="FilaFPS" type="HBoxContainer" parent="Tabs/Gráficos/CardRendimiento/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Tabs/Gráficos/FilaFPS"]
+[node name="Label" type="Label" parent="Tabs/Gráficos/CardRendimiento/VBox/FilaFPS"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Límite de FPS"
 
-[node name="OptFPS" type="OptionButton" parent="Tabs/Gráficos/FilaFPS"]
-custom_minimum_size = Vector2(215, 38)
+[node name="OptFPS" type="OptionButton" parent="Tabs/Gráficos/CardRendimiento/VBox/FilaFPS"]
+custom_minimum_size = Vector2(235, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 
-[node name="ChkFiltroAgua" type="CheckButton" parent="Tabs/Gráficos"]
+[node name="CardEfectos" type="PanelContainer" parent="Tabs/Gráficos"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+size_flags_vertical = 3
+theme_type_variation = &"SubTarjeta"
+
+[node name="VBox" type="VBoxContainer" parent="Tabs/Gráficos/CardEfectos"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ChkFiltroAgua" type="CheckButton" parent="Tabs/Gráficos/CardEfectos/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 button_pressed = true
 text = "Filtro submarino (shader de agua)"
 
-[node name="ChkParticulas" type="CheckButton" parent="Tabs/Gráficos"]
+[node name="ChkParticulas" type="CheckButton" parent="Tabs/Gráficos/CardEfectos/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 button_pressed = true
 text = "Partículas y burbujas"
 
-[node name="ChkVSync" type="CheckButton" parent="Tabs/Gráficos"]
+[node name="ChkVSync" type="CheckButton" parent="Tabs/Gráficos/CardEfectos/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 button_pressed = true
 text = "Sincronización vertical (VSync)"
 
-[node name="ChkFullscreen" type="CheckButton" parent="Tabs/Gráficos"]
+[node name="ChkFullscreen" type="CheckButton" parent="Tabs/Gráficos/CardEfectos/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Pantalla completa"
 
-[node name="ChkMostrarFPS" type="CheckButton" parent="Tabs/Gráficos"]
+[node name="ChkMostrarFPS" type="CheckButton" parent="Tabs/Gráficos/CardEfectos/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "Mostrar FPS en tiempo real"
+theme_override_font_sizes/font_size = 18
+text = "Mostrar contador de FPS"
 
 [node name="Audio" type="VBoxContainer" parent="Tabs"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 metadata/_tab_index = 1
 
-[node name="Master" type="HBoxContainer" parent="Tabs/Audio"]
+[node name="CardMaster" type="PanelContainer" parent="Tabs/Audio"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_type_variation = &"SubTarjeta"
 
-[node name="Label" type="Label" parent="Tabs/Audio/Master"]
+[node name="Master" type="HBoxContainer" parent="Tabs/Audio/CardMaster"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Tabs/Audio/CardMaster/Master"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "Volumen Maestro"
 
-[node name="Slider" type="HSlider" parent="Tabs/Audio/Master"]
-custom_minimum_size = Vector2(180, 28)
+[node name="Slider" type="HSlider" parent="Tabs/Audio/CardMaster/Master"]
+custom_minimum_size = Vector2(220, 36)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="Valor" type="Label" parent="Tabs/Audio/Master"]
-custom_minimum_size = Vector2(54, 0)
+[node name="Valor" type="Label" parent="Tabs/Audio/CardMaster/Master"]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.98, 0.88, 1)
 theme_override_font_sizes/font_size = 18
 text = "100%"
 horizontal_alignment = 2
 
-[node name="Music" type="HBoxContainer" parent="Tabs/Audio"]
+[node name="CardMusic" type="PanelContainer" parent="Tabs/Audio"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_type_variation = &"SubTarjeta"
 
-[node name="Label" type="Label" parent="Tabs/Audio/Music"]
+[node name="Music" type="HBoxContainer" parent="Tabs/Audio/CardMusic"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Tabs/Audio/CardMusic/Music"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
-text = "Música"
+theme_override_font_sizes/font_size = 19
+text = "Música del Abismo"
 
-[node name="Slider" type="HSlider" parent="Tabs/Audio/Music"]
-custom_minimum_size = Vector2(180, 28)
+[node name="Slider" type="HSlider" parent="Tabs/Audio/CardMusic/Music"]
+custom_minimum_size = Vector2(220, 36)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="Valor" type="Label" parent="Tabs/Audio/Music"]
-custom_minimum_size = Vector2(54, 0)
+[node name="Valor" type="Label" parent="Tabs/Audio/CardMusic/Music"]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.98, 0.88, 1)
 theme_override_font_sizes/font_size = 18
 text = "100%"
 horizontal_alignment = 2
 
-[node name="SFX" type="HBoxContainer" parent="Tabs/Audio"]
+[node name="CardSFX" type="PanelContainer" parent="Tabs/Audio"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_type_variation = &"SubTarjeta"
 
-[node name="Label" type="Label" parent="Tabs/Audio/SFX"]
+[node name="SFX" type="HBoxContainer" parent="Tabs/Audio/CardSFX"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Tabs/Audio/CardSFX/SFX"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "Efectos (SFX)"
 
-[node name="Slider" type="HSlider" parent="Tabs/Audio/SFX"]
-custom_minimum_size = Vector2(180, 28)
+[node name="Slider" type="HSlider" parent="Tabs/Audio/CardSFX/SFX"]
+custom_minimum_size = Vector2(220, 36)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="Valor" type="Label" parent="Tabs/Audio/SFX"]
-custom_minimum_size = Vector2(54, 0)
+[node name="Valor" type="Label" parent="Tabs/Audio/CardSFX/SFX"]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.98, 0.88, 1)
 theme_override_font_sizes/font_size = 18
 text = "100%"
 horizontal_alignment = 2
@@ -169,54 +216,76 @@ layout_mode = 2
 theme_override_constants/separation = 10
 metadata/_tab_index = 2
 
-[node name="LblDispositivo" type="Label" parent="Tabs/Controles"]
+[node name="CardDispositivo" type="PanelContainer" parent="Tabs/Controles"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.96, 0.9, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"SubTarjeta"
+
+[node name="VBox" type="VBoxContainer" parent="Tabs/Controles/CardDispositivo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LblDispositivo" type="Label" parent="Tabs/Controles/CardDispositivo/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 16
 text = "Dispositivo detectado: PC"
 
-[node name="FilaTactil" type="HBoxContainer" parent="Tabs/Controles"]
+[node name="FilaTactil" type="HBoxContainer" parent="Tabs/Controles/CardDispositivo/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Tabs/Controles/FilaTactil"]
+[node name="Label" type="Label" parent="Tabs/Controles/CardDispositivo/VBox/FilaTactil"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Botones en pantalla"
 
-[node name="OptTactil" type="OptionButton" parent="Tabs/Controles/FilaTactil"]
-custom_minimum_size = Vector2(220, 38)
+[node name="OptTactil" type="OptionButton" parent="Tabs/Controles/CardDispositivo/VBox/FilaTactil"]
+custom_minimum_size = Vector2(235, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="ChkOcultarBotones" type="CheckButton" parent="Tabs/Controles/CardDispositivo/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
+text = "Desactivar botones en pantalla"
 
-[node name="FilaTamanoBotones" type="HBoxContainer" parent="Tabs/Controles"]
+[node name="CardPersonalizacion" type="PanelContainer" parent="Tabs/Controles"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SubTarjeta"
+
+[node name="VBox" type="VBoxContainer" parent="Tabs/Controles/CardPersonalizacion"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FilaTamanoBotones" type="HBoxContainer" parent="Tabs/Controles/CardPersonalizacion/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Tabs/Controles/FilaTamanoBotones"]
+[node name="Label" type="Label" parent="Tabs/Controles/CardPersonalizacion/VBox/FilaTamanoBotones"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Tamaño de botones"
 
-[node name="OptTamanoBotones" type="OptionButton" parent="Tabs/Controles/FilaTamanoBotones"]
-custom_minimum_size = Vector2(220, 38)
+[node name="OptTamanoBotones" type="OptionButton" parent="Tabs/Controles/CardPersonalizacion/VBox/FilaTamanoBotones"]
+custom_minimum_size = Vector2(235, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 
-[node name="FilaOpacidadBotones" type="HBoxContainer" parent="Tabs/Controles"]
+[node name="FilaOpacidadBotones" type="HBoxContainer" parent="Tabs/Controles/CardPersonalizacion/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Tabs/Controles/FilaOpacidadBotones"]
+[node name="Label" type="Label" parent="Tabs/Controles/CardPersonalizacion/VBox/FilaOpacidadBotones"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Opacidad de botones"
 
-[node name="Slider" type="HSlider" parent="Tabs/Controles/FilaOpacidadBotones"]
-custom_minimum_size = Vector2(165, 28)
+[node name="Slider" type="HSlider" parent="Tabs/Controles/CardPersonalizacion/VBox/FilaOpacidadBotones"]
+custom_minimum_size = Vector2(180, 34)
 layout_mode = 2
 size_flags_vertical = 4
 min_value = 0.2
@@ -224,30 +293,20 @@ max_value = 1.0
 step = 0.02
 value = 0.88
 
-[node name="Valor" type="Label" parent="Tabs/Controles/FilaOpacidadBotones"]
-custom_minimum_size = Vector2(54, 0)
+[node name="Valor" type="Label" parent="Tabs/Controles/CardPersonalizacion/VBox/FilaOpacidadBotones"]
+custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.56, 0.98, 0.88, 1)
+theme_override_font_sizes/font_size = 17
 text = "88%"
 horizontal_alignment = 2
 
-[node name="BtnPersonalizarBotones" type="Button" parent="Tabs/Controles"]
+[node name="BtnPersonalizarBotones" type="Button" parent="Tabs/Controles/CardPersonalizacion/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_type_variation = &"BotonSecundario"
+theme_override_font_sizes/font_size = 18
 text = "Personalizar posición, tamaño y opacidad..."
-
-[node name="ChkOcultarBotones" type="CheckButton" parent="Tabs/Controles"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "Desactivar botones en pantalla"
-
-[node name="LblAyuda" type="Label" parent="Tabs/Controles"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.9, 0.92, 0.85)
-theme_override_font_sizes/font_size = 15
-text = "Útil en teléfono/tablet si juegas con mando o quieres pantalla limpia."
-autowrap_mode = 3
 
 [node name="BtnVolver" type="Button" parent="."]
 custom_minimum_size = Vector2(0, 56)

@@ -12,11 +12,13 @@
 [ext_resource type="PackedScene" uid="uid://1lqx0ebnofkn" path="res://scenes/enemies/ZonaEnemigos.tscn" id="10_isbck"]
 [ext_resource type="PackedScene" uid="uid://b5n8w2r7k4m3p" path="res://scenes/enemies/EnemigoMedusa.tscn" id="11_isbck"]
 [ext_resource type="PackedScene" uid="uid://drs1baj5hq46p" path="res://scenes/enemies/jefe_1.tscn" id="12_kacag"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/EnemigoTorretaPlanta.tscn" id="13_torreta"]
+[ext_resource type="PackedScene" uid="uid://cjnpm01imym2w" path="res://scenes/enemies/EnemigoTorretaPlanta.tscn" id="13_torreta"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/EnemigoPezLinterna.tscn" id="14_pez"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PantallaTutorial.tscn" id="15_pantalla_tut"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ZonaTutorial.tscn" id="16_zona_tut"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/MonigotePractica.tscn" id="17_monigote"]
+[ext_resource type="PackedScene" uid="uid://lvo42ucsbw5b" path="res://scenes/levels/PuertaJefe.tscn" id="18_puerta_jefe"]
+[ext_resource type="PackedScene" path="res://scenes/levels/LlaveJefe.tscn" id="19_llave_jefe"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iwaro"]
 shader = ExtResource("1_iwaro")
@@ -92,6 +94,13 @@ position = Vector2(1977, -118)
 [node name="jefe1" parent="." unique_id=1601600065 instance=ExtResource("12_kacag")]
 position = Vector2(-37564, -9042)
 
+[node name="PuertaJefe" parent="." unique_id=366959270 instance=ExtResource("18_puerta_jefe")]
+z_index = -1
+position = Vector2(-31307, -11397)
+
+[node name="LlaveJefe" parent="." unique_id=797564436 instance=ExtResource("19_llave_jefe")]
+position = Vector2(13750, -3060)
+
 [node name="ZonaEnemigos" parent="." unique_id=1665022311 instance=ExtResource("10_isbck")]
 position = Vector2(-31500, 2200)
 
@@ -144,6 +153,7 @@ position = Vector2(3528, -2901)
 position = Vector2(-1667, -3828)
 
 [node name="ZonaEnemigos4_CaminoJefe" parent="." unique_id=920000300 instance=ExtResource("10_isbck")]
+visible = false
 position = Vector2(-22000, -8200)
 
 [node name="TorretaPlanta1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000301 instance=ExtResource("13_torreta")]
@@ -153,7 +163,7 @@ position = Vector2(1696, -535)
 position = Vector2(-2912, -2583)
 
 [node name="PezLinterna1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000303 instance=ExtResource("14_pez")]
-position = Vector2(-4448, -893)
+position = Vector2(-6230, -2720)
 
 [node name="EnemigoMedusa1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000304 instance=ExtResource("11_isbck")]
 position = Vector2(4256, -2429)

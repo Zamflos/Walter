@@ -1,17 +1,9 @@
 [gd_scene format=3 uid="uid://2wmk68ud2i8n"]
 
 [ext_resource type="Script" uid="uid://bssoa5fj0sejd" path="res://scripts/ui/pausa.gd" id="1_ayxh5"]
-[ext_resource type="Theme" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu/panel_muerte.png" id="3_panel"]
+[ext_resource type="Theme" uid="uid://camv203n2whpa" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
 [ext_resource type="PackedScene" path="res://scenes/menus/PanelOpciones.tscn" id="4_panel_opc"]
 [ext_resource type="PackedScene" path="res://scenes/menus/PanelRanuras.tscn" id="5_panel_ran"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = ExtResource("3_panel")
-texture_margin_left = 64.0
-texture_margin_top = 64.0
-texture_margin_right = 64.0
-texture_margin_bottom = 64.0
 
 [node name="Pausa" type="CanvasLayer" unique_id=2015327865]
 process_mode = 3
@@ -24,7 +16,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.01, 0.04, 0.06, 0.62)
+color = Color(0.01, 0.04, 0.06, 0.64)
 
 [node name="Panel" type="Panel" parent="." unique_id=2045922598]
 anchors_preset = 8
@@ -32,29 +24,37 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-custom_minimum_size = Vector2(460, 520)
+custom_minimum_size = Vector2(460, 540)
 offset_left = -230.0
-offset_top = -260.0
+offset_top = -270.0
 offset_right = 230.0
-offset_bottom = 260.0
+offset_bottom = 270.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_tema")
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Panel" unique_id=1073295072]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 54.0
-offset_top = 56.0
-offset_right = -54.0
-offset_bottom = -56.0
+offset_left = 50.0
+offset_top = 44.0
+offset_right = -50.0
+offset_bottom = -44.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 alignment = 1
+
+[node name="TituloPausa" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 32
+text = "PAUSA"
+horizontal_alignment = 1
 
 [node name="BtnContinuar" type="Button" parent="Panel/VBox" unique_id=607669871]
 custom_minimum_size = Vector2(0, 62)
@@ -81,10 +81,11 @@ theme_override_font_sizes/font_size = 24
 text = "Cargar"
 
 [node name="BtnMenu" type="Button" parent="Panel/VBox" unique_id=904673119]
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Menú"
+theme_type_variation = &"BotonPeligro"
+theme_override_font_sizes/font_size = 23
+text = "Menú Principal"
 
 [node name="PanelOpciones" parent="Panel" instance=ExtResource("4_panel_opc")]
 visible = false
@@ -92,10 +93,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = 42.0
-offset_right = -48.0
-offset_bottom = -42.0
+offset_left = 44.0
+offset_top = 38.0
+offset_right = -44.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -105,9 +106,9 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = 40.0
-offset_right = -48.0
-offset_bottom = -40.0
+offset_left = 44.0
+offset_top = 38.0
+offset_right = -44.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 2

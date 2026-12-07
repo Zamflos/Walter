@@ -7,10 +7,18 @@ class_name EditorControlesTactiles
 signal cerrado(guardado: bool)
 
 const CONTROLES_UI := preload("res://scripts/ui/controles_tactiles.gd")
-const TEX_JOY_BASE: Texture2D = preload("res://assets/sprites/ui/Sprites/Style A/Default/joystick_polygon_nub_b.png")
-const TEX_JOY_STICK: Texture2D = preload("res://assets/sprites/ui/Sprites/Style C/Default/joystick_polygon_nub_b.png")
-const TEX_BTN_BEAN: Texture2D = preload("res://assets/sprites/ui/Vector/Style A/button_bean.svg")
-const TEX_BTN_DASH: Texture2D = preload("res://assets/sprites/ui/Sprites/Style A/Default/button_circle_wide.png")
+const TEMA_UNIFICADO: Theme = preload("res://assets/sprites/ui/menu/tema_menu.tres")
+const TEX_JOY_MOV_BASE: Texture2D = preload("res://assets/sprites/ui/controles/joy_base_mov.png")
+const TEX_JOY_MOV_STICK: Texture2D = preload("res://assets/sprites/ui/controles/joy_stick_mov.png")
+const TEX_JOY_ARP_BASE: Texture2D = preload("res://assets/sprites/ui/controles/joy_base_arpon.png")
+const TEX_JOY_ARP_STICK: Texture2D = preload("res://assets/sprites/ui/controles/joy_stick_arpon.png")
+const TEXTURAS_BOTONES := {
+	"BotonAtacar": preload("res://assets/sprites/ui/controles/btn_atacar.png"),
+	"BotonSaltar": preload("res://assets/sprites/ui/controles/btn_saltar.png"),
+	"BotonDash": preload("res://assets/sprites/ui/controles/btn_dash.png"),
+	"BotonCurar": preload("res://assets/sprites/ui/controles/btn_curar.png"),
+	"BotonBloquear": preload("res://assets/sprites/ui/controles/btn_parry.png"),
+}
 
 var _nodo_oculto: CanvasItem = null
 var _controles_juego: CanvasLayer = null
@@ -135,19 +143,11 @@ func _construir_ui() -> void:
 	_lienzo.gui_input.connect(_on_lienzo_input)
 	add_child(_lienzo)
 
-	# Barra flotante de herramientas
+	# Barra flotante de herramientas con el mismo tema abisal/latón del juego
 	_barra = PanelContainer.new()
 	_barra.name = "BarraHerramientas"
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.05, 0.11, 0.16, 0.94)
-	estilo.border_color = Color(0.32, 0.85, 0.96, 0.85)
-	estilo.set_border_width_all(2)
-	estilo.set_corner_radius_all(12)
-	estilo.content_margin_left = 14
-	estilo.content_margin_right = 14
-	estilo.content_margin_top = 10
-	estilo.content_margin_bottom = 10
-	_barra.add_theme_stylebox_override("panel", estilo)
+	_barra.theme = TEMA_UNIFICADO
+	_barra.theme_type_variation = &"SubTarjeta"
 	add_child(_barra)
 
 	var vbox := VBoxContainer.new()
@@ -167,26 +167,30 @@ func _construir_ui() -> void:
 
 	_btn_mover_barra = Button.new()
 	_btn_mover_barra.text = "Barra ↓"
-	_btn_mover_barra.custom_minimum_size = Vector2(82, 34)
+	_btn_mover_barra.theme_type_variation = &"BotonSecundario"
+	_btn_mover_barra.custom_minimum_size = Vector2(88, 36)
 	_btn_mover_barra.pressed.connect(_alternar_posicion_barra)
 	fila1.add_child(_btn_mover_barra)
 
 	var btn_reset := Button.new()
 	btn_reset.text = "Restablecer"
-	btn_reset.custom_minimum_size = Vector2(106, 34)
+	btn_reset.theme_type_variation = &"BotonSecundario"
+	btn_reset.custom_minimum_size = Vector2(114, 36)
 	btn_reset.pressed.connect(_on_restablecer)
 	fila1.add_child(btn_reset)
 
 	var btn_cancelar := Button.new()
 	btn_cancelar.text = "Cancelar"
-	btn_cancelar.custom_minimum_size = Vector2(88, 34)
+	btn_cancelar.theme_type_variation = &"BotonPeligro"
+	btn_cancelar.custom_minimum_size = Vector2(94, 36)
 	btn_cancelar.pressed.connect(func() -> void: _cerrar_editor(false))
 	fila1.add_child(btn_cancelar)
 
 	var btn_guardar := Button.new()
 	btn_guardar.text = "Guardar"
-	btn_guardar.custom_minimum_size = Vector2(96, 34)
-	btn_guardar.modulate = Color(0.65, 1.0, 0.78, 1.0)
+	btn_guardar.theme_type_variation = &"BotonSecundario"
+	btn_guardar.custom_minimum_size = Vector2(102, 36)
+	btn_guardar.modulate = Color(0.78, 1.0, 0.86, 1.0)
 	btn_guardar.pressed.connect(_on_guardar)
 	fila1.add_child(btn_guardar)
 
@@ -235,7 +239,8 @@ func _construir_ui() -> void:
 
 	var btn_op_todos := Button.new()
 	btn_op_todos.text = "Opacidad a todos"
-	btn_op_todos.custom_minimum_size = Vector2(136, 30)
+	btn_op_todos.theme_type_variation = &"BotonSecundario"
+	btn_op_todos.custom_minimum_size = Vector2(146, 34)
 	btn_op_todos.pressed.connect(_on_aplicar_opacidad_todos)
 	fila2.add_child(btn_op_todos)
 
@@ -460,29 +465,30 @@ func _dibujar_lienzo() -> void:
 		var rect: Rect2 = _calcular_rect_control(id, m)
 		var data: Dictionary = _borrador[id]
 		var op: float = float(data["opacidad"])
-		var col_base: Color = CONTROLES_UI.COLORES_BASE.get(id, Color.WHITE)
-		var tinte := Color(col_base.r, col_base.g, col_base.b, op)
+		var tinte := Color(1.0, 1.0, 1.0, op)
 
 		if id == "JoystickMovimiento" or id == "JoystickArpon":
-			_lienzo.draw_texture_rect(TEX_JOY_BASE, rect, false, Color(tinte.r, tinte.g, tinte.b, op * 0.82))
+			var tex_base: Texture2D = TEX_JOY_MOV_BASE if id == "JoystickMovimiento" else TEX_JOY_ARP_BASE
+			var tex_stick: Texture2D = TEX_JOY_MOV_STICK if id == "JoystickMovimiento" else TEX_JOY_ARP_STICK
+			_lienzo.draw_texture_rect(tex_base, rect, false, tinte)
 			var stick_sz: Vector2 = rect.size * 0.46
 			var stick_rect := Rect2(rect.get_center() - stick_sz * 0.5, stick_sz)
-			_lienzo.draw_texture_rect(TEX_JOY_STICK, stick_rect, false, Color(0.92, 1.0, 1.0, op))
+			_lienzo.draw_texture_rect(tex_stick, stick_rect, false, tinte)
 		else:
-			var tex: Texture2D = TEX_BTN_DASH if id == "BotonDash" else TEX_BTN_BEAN
+			var tex: Texture2D = TEXTURAS_BOTONES.get(id, TEXTURAS_BOTONES["BotonAtacar"]) as Texture2D
 			_lienzo.draw_texture_rect(tex, rect, false, tinte)
 
-		# Etiqueta centrada
+		# Micro-etiqueta discreta en el borde inferior (sin tapar el icono de acción)
 		var texto: String = str(CONTROLES_UI.ETIQUETAS_CONTROLES.get(id, id))
 		if id == "JoystickMovimiento":
 			texto = "MOVER"
 		elif id == "JoystickArpon":
 			texto = "ARPÓN"
-		var fsize: int = clampi(int(round(minf(rect.size.x * 0.19, rect.size.y * 0.34))), 11, 24)
+		var fsize: int = clampi(int(round(minf(rect.size.x * 0.14, rect.size.y * 0.22))), 9, 16)
 		var ts: Vector2 = font.get_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize)
-		var pos_txt := Vector2(rect.get_center().x - ts.x * 0.5, rect.get_center().y + fsize * 0.36)
+		var pos_txt := Vector2(rect.get_center().x - ts.x * 0.5, rect.end.y - fsize * 0.35)
 		_lienzo.draw_string_outline(font, pos_txt, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 4, Color(0.02, 0.05, 0.08, op))
-		_lienzo.draw_string(font, pos_txt, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(1.0, 1.0, 1.0, minf(op + 0.15, 1.0)))
+		_lienzo.draw_string(font, pos_txt, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.95, 0.98, 0.96, minf(op + 0.12, 1.0)))
 
 		# Marco de selección resaltado
 		if id == _seleccionado:

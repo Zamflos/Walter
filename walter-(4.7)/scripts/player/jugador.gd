@@ -87,7 +87,9 @@ var direccion_dash: Vector2 = Vector2.RIGHT
 
 # --- Parry y Bloqueo (Tecla C / Clic Derecho / botón táctil PARRY) ---
 @export var ventana_parry: float = 0.22
-@export var recarga_parry: float = 0.45
+@export var recarga_parry: float = 0.85
+@export var recarga_tras_parry_exitoso: float = 0.34
+@export var duracion_fatiga_parry: float = 2.8
 @export_range(0.1, 0.95) var reduccion_dano_bloqueo: float = 0.75
 @export var bilis_por_parry: float = 30.0
 @export var dano_contra_parry: float = 20.0
@@ -96,6 +98,10 @@ var bloqueando: bool = false
 var tiempo_parry_restante: float = 0.0
 var tiempo_recarga_parry: float = 0.0
 var _flash_parry: float = 0.0
+var _parry_intento_activo: bool = false
+var _fallos_parry_seguidos: int = 0
+var _tiempo_reset_spam_parry: float = 0.0
+var _tiempo_fatiga_parry: float = 0.0
 
 # --- Daño (retroceso e invulnerabilidad) ---
 @export var tiempo_invulnerable: float = 1.0
@@ -153,6 +159,13 @@ var _camara_offset_base: Vector2 = Vector2.ZERO
 var _efecto_dash_actual: EfectoRayosDash = null
 var _tiempo_recargando_tanque: float = 0.0
 var _tanque_recargado_en_pulsacion: bool = false
+var _capa_efectos_frente: Node2D = null
+var _tiempo_escudo: float = 0.0
+var _flash_parry_duracion: float = 0.34
+var _tiempo_caida: float = 0.0
+var _en_suelo_previo: bool = true
+var _impulso_aterrizaje: float = 0.0
+var _sprite_pos_base: Vector2 = Vector2(12.0, 12.0)
 
 # Signals
 signal salud_cambiada(salud, tanques)
@@ -181,6 +194,16 @@ func _ready() -> void:
 		slash_visual.animation_finished.connect(_on_slash_terminado)
 	if camara:
 		_camara_offset_base = camara.offset
+	if sprite:
+		_sprite_pos_base = sprite.position
+
+	# Capa frontal dedicada para dibujar el escudo/parry y anillo de recarga por delante de Walter
+	_capa_efectos_frente = Node2D.new()
+	_capa_efectos_frente.name = "CapaEfectosFrente"
+	_capa_efectos_frente.z_index = 18
+	_capa_efectos_frente.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_capa_efectos_frente)
+	_capa_efectos_frente.draw.connect(_dibujar_efectos_frente)
 
 	salud_actual = salud_maxima
 	salud_cambiada.emit(salud_actual, tanques_reserva)
@@ -298,11 +321,24 @@ func _physics_process(delta: float) -> void:
 		tiempo_recarga_ataque -= delta
 	if tiempo_recarga_parry > 0.0:
 		tiempo_recarga_parry = maxf(tiempo_recarga_parry - delta, 0.0)
+	if _tiempo_fatiga_parry > 0.0:
+		_tiempo_fatiga_parry = maxf(_tiempo_fatiga_parry - delta, 0.0)
+	if _tiempo_reset_spam_parry > 0.0:
+		_tiempo_reset_spam_parry = maxf(_tiempo_reset_spam_parry - delta, 0.0)
+		if _tiempo_reset_spam_parry <= 0.0:
+			_fallos_parry_seguidos = 0
 	if tiempo_parry_restante > 0.0:
 		tiempo_parry_restante = maxf(tiempo_parry_restante - delta, 0.0)
+		if tiempo_parry_restante <= 0.0 and _parry_intento_activo:
+			_registrar_fallo_parry()
 	if _flash_parry > 0.0:
 		_flash_parry = maxf(_flash_parry - delta, 0.0)
-		queue_redraw()
+		_tiempo_escudo += delta
+		_redibujar_efectos_frente()
+	elif bloqueando:
+		_tiempo_escudo += delta
+	else:
+		_tiempo_escudo = 0.0
 
 	# --- Durante el dash: recto en la dirección elegida, sin gravedad, destruye proyectiles ---
 	if esta_haciendo_dash:
@@ -350,7 +386,7 @@ func _physics_process(delta: float) -> void:
 	elif bloqueando and not bloquear_mantenido:
 		terminar_bloqueo()
 	if bloqueando:
-		queue_redraw()
+		_redibujar_efectos_frente()
 
 	# --- Suelo / Pared / Gravedad submarina con flotabilidad en cúspide ---
 	var tocando_pared: bool = pared_activa and is_on_wall()
@@ -682,8 +718,14 @@ func actualizar_animacion(dir: float) -> void:
 	if estado_anim == null:
 		return
 
+	var dt: float = get_physics_process_delta_time()
+	var en_suelo: bool = is_on_floor()
+
 	# Durante el dash se mantiene su animación propia
 	if esta_haciendo_dash:
+		_tiempo_caida = 0.0
+		_impulso_aterrizaje = 0.0
+		sprite.position = _sprite_pos_base
 		sprite.flip_h = mirando < 0.0
 		if estado_anim.get_current_node() != "dash":
 			estado_anim.start("dash")
@@ -693,7 +735,20 @@ func actualizar_animacion(dir: float) -> void:
 	if atacando:
 		if sprite.rotation != 0.0:
 			sprite.rotation = 0.0
+		sprite.position = sprite.position.lerp(_sprite_pos_base, 0.35)
 		return
+
+	# Detectar aterrizaje tras una caída para un leve amortiguamiento natural
+	if en_suelo:
+		if not _en_suelo_previo and _tiempo_caida > 0.32:
+			_impulso_aterrizaje = clampf(_tiempo_caida * 18.0, 6.0, 18.0)
+		_tiempo_caida = 0.0
+	else:
+		if velocity.y > 140.0 and not en_pared:
+			_tiempo_caida += dt
+		else:
+			_tiempo_caida = maxf(_tiempo_caida - dt * 2.5, 0.0)
+	_en_suelo_previo = en_suelo
 
 	# Voltear el sprite
 	sprite.flip_h = mirando < 0.0
@@ -704,17 +759,45 @@ func actualizar_animacion(dir: float) -> void:
 	if slash_visual:
 		slash_visual.flip_v = mirando < 0.0
 
-	# Inclinación fluida al desplazarse bajo el agua
+	# Inclinación fluida bajo el agua + pose estable SOLO tras caer al menos 2 segundos seguidos
+	var caida_prolongada: bool = not en_suelo and not en_pared and _tiempo_caida >= 2.0
 	var objetivo_rot: float = 0.0
-	if absf(velocity.x) > 90.0:
-		var factor_vel: float = clampf(velocity.x / maxf(velocidad_movimiento, 1.0), -1.0, 1.0)
-		var mult_agua: float = 1.0 if not is_on_floor() else 0.55
-		objetivo_rot = factor_vel * inclinacion_max_agua * mult_agua
-	sprite.rotation = lerpf(sprite.rotation, objetivo_rot, 0.2)
+	var factor_vel: float = clampf(velocity.x / maxf(velocidad_movimiento, 1.0), -1.0, 1.0)
+	if en_suelo:
+		if absf(velocity.x) > 90.0:
+			objetivo_rot = factor_vel * inclinacion_max_agua * 0.55
+	elif en_pared:
+		objetivo_rot = lado_pared * 0.14
+	elif caida_prolongada:
+		var prog_larga: float = clampf((_tiempo_caida - 2.0) / 0.6, 0.0, 1.0)
+		var balanceo_agua: float = sin((_tiempo_caida - 2.0) * 4.2) * 0.045 * prog_larga
+		objetivo_rot = factor_vel * inclinacion_max_agua * 0.85 + mirando * (0.09 * prog_larga) + balanceo_agua
+	else:
+		if absf(velocity.x) > 90.0:
+			objetivo_rot = factor_vel * inclinacion_max_agua
+
+	sprite.rotation = lerpf(sprite.rotation, objetivo_rot, 0.16)
 	if absf(sprite.rotation) < 0.002 and objetivo_rot == 0.0:
 		sprite.rotation = 0.0
 
-	var nuevo: String = "walk" if dir != 0.0 else "idle"
+	# Leve amortiguación vertical al aterrizar y suave flotación solo tras 2s cayendo
+	var offset_y_visual: float = 0.0
+	if _impulso_aterrizaje > 0.05:
+		offset_y_visual = _impulso_aterrizaje
+		_impulso_aterrizaje = lerpf(_impulso_aterrizaje, 0.0, 0.24)
+	elif caida_prolongada:
+		offset_y_visual = sin((_tiempo_caida - 2.0) * 5.2) * 4.5
+	sprite.position = sprite.position.lerp(_sprite_pos_base + Vector2(0.0, offset_y_visual), 0.28)
+
+	# Al saltar y caer menos de 2s se mantiene "walk" al moverse (no cambia de sprite en medio del salto)
+	var nuevo: String = "idle" if (caida_prolongada or en_pared or dir == 0.0) else "walk"
+	var velocidad_idle: float = 0.8
+	if en_pared:
+		velocidad_idle = 0.35
+	elif caida_prolongada:
+		velocidad_idle = lerpf(0.55, 0.24, clampf((_tiempo_caida - 2.0) / 0.6, 0.0, 1.0))
+	arbol.set("parameters/idle/TimeScale/scale", velocidad_idle)
+
 	if estado_anim.get_current_node() != nuevo:
 		estado_anim.travel(nuevo)
 
@@ -804,21 +887,50 @@ func iniciar_bloqueo() -> void:
 		atacando = false
 		_desactivar_zona_ataque()
 	bloqueando = true
-	if tiempo_recarga_parry <= 0.0:
-		tiempo_parry_restante = ventana_parry
+	_tiempo_escudo = 0.0
+	if _tiempo_fatiga_parry > 0.0:
+		# Durante fatiga por spam de parry, no abre ventana de parry
+		tiempo_parry_restante = 0.0
+		_parry_intento_activo = false
+		AudioManager.reproducir_sfx("click_menu", -7.0, 0.25)
+		EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -110.0), "SIN PARRY", Color(0.75, 0.65, 0.55), 1.15, Color(0.9, 0.35, 0.25))
+	elif tiempo_recarga_parry <= 0.0:
+		var mult_ventana: float = 0.72 if _fallos_parry_seguidos >= 2 else 1.0
+		tiempo_parry_restante = ventana_parry * mult_ventana
 		tiempo_recarga_parry = recarga_parry
-	AudioManager.reproducir_sfx("click_menu", -3.0, 0.12)
-	queue_redraw()
+		_parry_intento_activo = true
+		AudioManager.reproducir_sfx("click_menu", -3.0, 0.12)
+	else:
+		# Si intenta spamear el botón antes de que termine el enfriamiento, agrava la fatiga
+		_registrar_fallo_parry()
+		AudioManager.reproducir_sfx("click_menu", -6.0, 0.22)
+	_redibujar_efectos_frente()
+
+func _registrar_fallo_parry() -> void:
+	_parry_intento_activo = false
+	_fallos_parry_seguidos += 1
+	_tiempo_reset_spam_parry = 3.2
+	if _fallos_parry_seguidos >= 3:
+		_tiempo_fatiga_parry = duracion_fatiga_parry
+		tiempo_recarga_parry = duracion_fatiga_parry
+		_fallos_parry_seguidos = 0
+		EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -130.0), "¡FATIGA PARRY!", Color(0.95, 0.45, 0.25), 1.45, Color(0.85, 0.80, 0.68))
+	elif _fallos_parry_seguidos == 2:
+		tiempo_recarga_parry = maxf(tiempo_recarga_parry, 1.55)
+		EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -115.0), "PARRY CANSADO", Color(0.95, 0.78, 0.35), 1.15, Color(0.6, 0.55, 0.48))
 
 func terminar_bloqueo() -> void:
 	if not bloqueando:
 		return
+	if _parry_intento_activo and tiempo_parry_restante > 0.0:
+		# Soltar rápido el botón para intentar reiniciar el parry también cuenta como intento fallido
+		_registrar_fallo_parry()
 	bloqueando = false
 	tiempo_parry_restante = 0.0
-	queue_redraw()
+	_redibujar_efectos_frente()
 
 func esta_en_ventana_parry() -> bool:
-	return bloqueando and tiempo_parry_restante > 0.0
+	return bloqueando and tiempo_parry_restante > 0.0 and _tiempo_fatiga_parry <= 0.0
 
 func ejecutar_parry_proyectil(proyectil: Node) -> void:
 	var origen_p: Vector2 = global_position + Vector2(mirando * 120.0, 0.0)
@@ -832,9 +944,13 @@ func ejecutar_parry_proyectil(proyectil: Node) -> void:
 	_ejecutar_parry_exitoso(origen_p, false)
 
 func _ejecutar_parry_exitoso(origen: Vector2, contraatacar_cercanos: bool = true) -> void:
+	_parry_intento_activo = false
+	_fallos_parry_seguidos = 0
+	_tiempo_reset_spam_parry = 0.0
+	_tiempo_fatiga_parry = 0.0
 	tiempo_parry_restante = 0.0
-	tiempo_recarga_parry = 0.0
-	_flash_parry = 0.28
+	tiempo_recarga_parry = recarga_tras_parry_exitoso
+	_flash_parry = _flash_parry_duracion
 	recuperar_bilis(bilis_por_parry)
 	recargar_habilidades_aereas()
 	sacudir_camara(95.0, 0.18)
@@ -855,6 +971,8 @@ func _ejecutar_parry_exitoso(origen: Vector2, contraatacar_cercanos: bool = true
 			var dist_e: float = pos_e.distance_to(global_position)
 			var dist_orig: float = pos_e.distance_to(origen) if origen != Vector2.INF else INF
 			if dist_e <= radio_contra or dist_orig <= 220.0:
+				if enemigo.has_method("esta_invulnerable_armadura") and enemigo.esta_invulnerable_armadura():
+					continue
 				var dir_e: Vector2 = (pos_e - global_position).normalized()
 				if dir_e == Vector2.ZERO:
 					dir_e = Vector2(mirando, -0.2).normalized()
@@ -864,7 +982,7 @@ func _ejecutar_parry_exitoso(origen: Vector2, contraatacar_cercanos: bool = true
 					enemigo.aplicar_knockback(dir_e * 960.0 + Vector2(0.0, -220.0))
 
 	_activar_invulnerabilidad_corta(0.45)
-	queue_redraw()
+	_redibujar_efectos_frente()
 
 func _activar_invulnerabilidad_corta(duracion: float) -> void:
 	invulnerable = true
@@ -872,39 +990,102 @@ func _activar_invulnerabilidad_corta(duracion: float) -> void:
 	if is_inside_tree():
 		invulnerable = false
 
-func _draw() -> void:
-	var centro := Vector2(0.0, 12.0)
+func _redibujar_efectos_frente() -> void:
+	if _capa_efectos_frente != null:
+		_capa_efectos_frente.queue_redraw()
 
-	# Anillo de progreso al mantener F por 2s para recuperar un tanque de oxígeno
+func _dibujar_efectos_frente() -> void:
+	if _capa_efectos_frente == null:
+		return
+	var canvas: Node2D = _capa_efectos_frente
+	var aa: bool = Settings == null or not Settings.es_dispositivo_movil()
+	var centro_jugador := Vector2(8.0, 10.0)
+
+	# Anillo de progreso al mantener F / CURAR por 2s para recuperar un tanque de oxígeno (por delante)
 	if _tiempo_recargando_tanque > 0.0:
 		var prog: float = clampf(_tiempo_recargando_tanque / maxf(tiempo_recarga_tanque, 0.01), 0.0, 1.0)
-		var radio_carga: float = 108.0
-		var pulso_carga: float = 0.85 + 0.15 * sin(_tiempo_recargando_tanque * 10.0)
-		draw_circle(centro, radio_carga * 0.85, Color(0.2, 0.95, 0.68, 0.12 * prog * pulso_carga))
-		draw_arc(centro, radio_carga, 0.0, TAU, 36, Color(0.05, 0.16, 0.14, 0.65), 11.0, true)
-		var col_arco: Color = Color(0.35, 1.0, 0.72, 0.95).lerp(Color(1.0, 0.92, 0.35, 1.0), prog * 0.55)
-		draw_arc(centro, radio_carga, -PI * 0.5, -PI * 0.5 + TAU * prog, 36, col_arco, 10.0, true)
+		var radio_carga: float = 148.0
+		var pulso_carga: float = 0.88 + 0.12 * sin(_tiempo_recargando_tanque * 10.0)
+		canvas.draw_circle(centro_jugador, radio_carga * 0.84, Color(0.18, 0.92, 0.72, 0.14 * prog * pulso_carga))
+		canvas.draw_arc(centro_jugador, radio_carga, 0.0, TAU, 32, Color(0.04, 0.14, 0.12, 0.72), 14.0, aa)
+		var col_arco: Color = Color(0.32, 0.98, 0.78, 0.98).lerp(Color(1.0, 0.90, 0.36, 1.0), prog * 0.65)
+		canvas.draw_arc(centro_jugador, radio_carga, -PI * 0.5, -PI * 0.5 + TAU * prog, 32, col_arco, 11.0, aa)
+		var punta_ang: float = -PI * 0.5 + TAU * prog
+		canvas.draw_circle(centro_jugador + Vector2.RIGHT.rotated(punta_ang) * radio_carga, 10.0, Color(1.0, 0.98, 0.82, 0.98))
 
 	if not bloqueando and _flash_parry <= 0.0:
 		return
 
 	var es_parry: bool = esta_en_ventana_parry() or _flash_parry > 0.0
-	var radio_base: float = 118.0
-	var col_ext: Color = Color(1.0, 0.92, 0.3, 0.45) if es_parry else Color(0.25, 0.88, 1.0, 0.28)
-	var col_borde: Color = Color(1.0, 0.96, 0.65, 0.95) if es_parry else Color(0.42, 0.96, 1.0, 0.85)
-	var grosor: float = 11.0 if es_parry else 7.0
+	var en_flash: bool = _flash_parry > 0.0
+	var prog_flash: float = 1.0 - clampf(_flash_parry / maxf(_flash_parry_duracion, 0.01), 0.0, 1.0)
+	var escala_entrada: float = lerpf(0.74, 1.0, clampf(_tiempo_escudo / 0.085, 0.0, 1.0)) if bloqueando else 1.0
+	var pulso: float = 1.0 + 0.04 * sin(_tiempo_escudo * 18.0)
 
-	# Halo hexagonal submarino alrededor de Walter
-	var hex := PackedVector2Array()
-	for i: int in 7:
-		var ang: float = (TAU * float(i)) / 6.0
-		hex.append(centro + Vector2.RIGHT.rotated(ang) * radio_base)
-	draw_colored_polygon(hex.slice(0, 6), Color(col_ext.r, col_ext.g, col_ext.b, col_ext.a * 0.45))
-	draw_polyline(hex, col_borde, grosor, true)
-
-	# Arco frontal reforzado hacia donde mira Walter
+	# Posicionado ligeramente hacia adelante y mucho más grande, por delante de Walter
+	var centro := Vector2(mirando * 32.0, 6.0)
+	var radio_base: float = (212.0 if es_parry else 188.0) * escala_entrada * pulso
 	var ang_frente: float = 0.0 if mirando >= 0.0 else PI
-	draw_arc(centro, radio_base + 14.0, ang_frente - 0.95, ang_frente + 0.95, 16, col_borde, grosor * 1.15, true)
+
+	var fatigado: bool = _tiempo_fatiga_parry > 0.0 and not es_parry
+	var col_relleno: Color = Color(0.55, 0.32, 0.24, 0.14) if fatigado else (Color(1.0, 0.86, 0.28, 0.24) if es_parry else Color(0.22, 0.86, 0.92, 0.16))
+	var col_borde: Color = Color(0.72, 0.56, 0.44, 0.72) if fatigado else (Color(1.0, 0.95, 0.62, 0.96) if es_parry else Color(0.45, 0.96, 0.98, 0.88))
+	var col_laton: Color = Color(0.52, 0.38, 0.30, 0.55) if fatigado else (Color(0.84, 0.68, 0.30, 0.85) if es_parry else Color(0.32, 0.70, 0.66, 0.78))
+	var col_tinta := Color(0.03, 0.07, 0.08, 0.62)
+	var grosor: float = 14.0 if es_parry else 9.5
+
+	# 1. Cúpula octogonal translúcida con doble anillo contrarrotante
+	var rot_ext: float = _tiempo_escudo * (1.25 if es_parry else 0.55) * mirando
+	var rot_int: float = -_tiempo_escudo * (1.8 if es_parry else 0.8) * mirando
+	var oct_ext := PackedVector2Array()
+	var oct_int := PackedVector2Array()
+	for i: int in 9:
+		var a1: float = rot_ext + (TAU * float(i)) / 8.0
+		var a2: float = rot_int + (TAU * float(i)) / 8.0
+		oct_ext.append(centro + Vector2.RIGHT.rotated(a1) * radio_base)
+		oct_int.append(centro + Vector2.RIGHT.rotated(a2) * (radio_base * 0.78))
+
+	canvas.draw_colored_polygon(oct_ext.slice(0, 8), col_relleno)
+	canvas.draw_polyline(oct_ext, col_tinta, grosor + 6.0, aa)
+	canvas.draw_polyline(oct_ext, col_borde, grosor, aa)
+	canvas.draw_polyline(oct_int, Color(col_laton.r, col_laton.g, col_laton.b, col_laton.a * 0.7), grosor * 0.48, aa)
+
+	# Remaches/runas en los vértices del escudo
+	for i: int in 8:
+		var p_vert: Vector2 = oct_ext[i]
+		canvas.draw_circle(p_vert, 7.5 if es_parry else 5.5, col_borde)
+
+	# 2. Cresta frontal deflectora reforzada hacia donde mira Walter
+	var radio_cresta: float = radio_base + 24.0
+	var span: float = 1.22 if es_parry else 1.05
+	canvas.draw_arc(centro, radio_cresta, ang_frente - span, ang_frente + span, 22, col_tinta, grosor * 1.65, aa)
+	canvas.draw_arc(centro, radio_cresta, ang_frente - span, ang_frente + span, 22, col_borde, grosor * 1.15, aa)
+	canvas.draw_arc(centro, radio_cresta + 16.0, ang_frente - span * 0.72, ang_frente + span * 0.72, 16, Color(1.0, 0.99, 0.86, 0.85 if es_parry else 0.55), grosor * 0.52, aa)
+
+	# Destellos frontales en la cresta del parry
+	if es_parry:
+		for k: int in [-1, 0, 1]:
+			var ang_d: float = ang_frente + float(k) * 0.52
+			var p_in: Vector2 = centro + Vector2.RIGHT.rotated(ang_d) * (radio_cresta - 14.0)
+			var p_out: Vector2 = centro + Vector2.RIGHT.rotated(ang_d) * (radio_cresta + 32.0)
+			canvas.draw_line(p_in, p_out, Color(1.0, 0.98, 0.80, 0.92), 6.0, aa)
+
+	# 3. Onda expansiva y rayos de impacto al lograr un PARRY perfecto
+	if en_flash:
+		var fade: float = 1.0 - prog_flash
+		var radio_onda: float = lerpf(radio_base * 0.92, radio_base * 1.95, prog_flash)
+		var col_onda_ext := Color(1.0, 0.92, 0.35, 0.92 * fade)
+		var col_onda_int := Color(0.35, 1.0, 0.95, 0.85 * fade)
+		canvas.draw_circle(centro, radio_base * (1.05 + 0.15 * prog_flash), Color(1.0, 0.98, 0.82, 0.28 * fade * fade))
+		canvas.draw_arc(centro, radio_onda, 0.0, TAU, 28, col_onda_ext, 18.0 * fade + 4.0, aa)
+		canvas.draw_arc(centro, radio_onda * 0.84, 0.0, TAU, 24, col_onda_int, 10.0 * fade + 2.0, aa)
+		for r: int in 8:
+			var ang_r: float = (TAU * float(r)) / 8.0 + prog_flash * 0.35
+			var r0: float = radio_base * (0.65 + 0.45 * prog_flash)
+			var r1: float = radio_onda + 48.0 * fade
+			var p0: Vector2 = centro + Vector2.RIGHT.rotated(ang_r) * r0
+			var p1: Vector2 = centro + Vector2.RIGHT.rotated(ang_r) * r1
+			canvas.draw_line(p0, p1, Color(1.0, 0.97, 0.72, 0.9 * fade), 8.0 * fade + 2.0, aa)
 
 func atacar() -> void:
 	if tiempo_recarga_ataque > 0.0:
@@ -1024,7 +1205,11 @@ func _intentar_golpear_objetivo(objetivo: Node) -> void:
 		return
 	if objetivo.is_in_group("enemigos") and objetivo.has_method("recibir_danio"):
 		enemigos_golpeados_ataque.append(objetivo)
+		var rebotado_por_armadura: bool = objetivo.has_method("esta_invulnerable_armadura") and bool(objetivo.esta_invulnerable_armadura())
 		objetivo.recibir_danio(dano_ataque)
+		if rebotado_por_armadura:
+			_recoil_aplicado_ataque = true
+			return
 
 		# Knockback direccional al enemigo golpeado
 		var impulso_enemigo: Vector2 = direccion_ataque_actual * fuerza_knockback_enemigo
@@ -1117,9 +1302,20 @@ func _actualizar_curacion_y_tanque(delta: float) -> void:
 		return
 
 	_tiempo_recargando_tanque += delta
-	queue_redraw()
+	_redibujar_efectos_frente()
 	if _tiempo_recargando_tanque >= tiempo_recarga_tanque:
 		_completar_recarga_tanque()
+
+func puede_recargar_tanque() -> bool:
+	return not muerto \
+			and salud_actual >= salud_maxima \
+			and tanques_reserva < tanques_maximos \
+			and bilis_actual >= costo_recuperar_tanque
+
+func progreso_recarga_tanque() -> float:
+	if _tiempo_recargando_tanque <= 0.0:
+		return 0.0
+	return clampf(_tiempo_recargando_tanque / maxf(tiempo_recarga_tanque, 0.01), 0.0, 1.0)
 
 func _completar_recarga_tanque() -> void:
 	bilis_actual = maxf(bilis_actual - costo_recuperar_tanque, 0.0)
@@ -1132,12 +1328,12 @@ func _completar_recarga_tanque() -> void:
 	AudioManager.reproducir_sfx("respiracion", -5.0, 0.05)
 	sacudir_camara(65.0, 0.16)
 	EfectoImpacto.lanzar(self, global_position + Vector2(0.0, -90.0), "+1 TANQUE!", Color(0.35, 1.0, 0.72), 1.6, Color(1.0, 0.92, 0.35))
-	queue_redraw()
+	_redibujar_efectos_frente()
 
 func _cancelar_recarga_tanque() -> void:
 	if _tiempo_recargando_tanque > 0.0:
 		_tiempo_recargando_tanque = 0.0
-		queue_redraw()
+		_redibujar_efectos_frente()
 
 # origen: posición de lo que hizo daño (para saber hacia dónde empujar)
 func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
@@ -1152,7 +1348,8 @@ func recibir_danio(cantidad: float, origen: Vector2 = Vector2.INF) -> void:
 	var fue_bloqueado: bool = bloqueando
 	var cantidad_final: float = cantidad
 	if fue_bloqueado:
-		cantidad_final = maxf(cantidad * (1.0 - reduccion_dano_bloqueo), 1.0)
+		var red_bloqueo: float = 0.30 if _tiempo_fatiga_parry > 0.0 else reduccion_dano_bloqueo
+		cantidad_final = maxf(cantidad * (1.0 - red_bloqueo), 1.0)
 		AudioManager.reproducir_sfx("click_menu", 0.0, 0.08)
 	else:
 		AudioManager.reproducir_sfx("danio_jugador", -1.0, 0.08)

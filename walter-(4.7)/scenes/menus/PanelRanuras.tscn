@@ -9,126 +9,147 @@ script = ExtResource("1_ranuras")
 
 [node name="Titulo" type="Label" parent="."]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.06, 0.07, 1)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 30
-text = "Ranuras de Guardado"
+text = "RANURAS DE GUARDADO"
 horizontal_alignment = 1
 
 [node name="Subtitulo" type="Label" parent="."]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.92, 0.88, 0.9)
+theme_override_colors/font_color = Color(0.58, 0.92, 0.86, 0.9)
 theme_override_font_sizes/font_size = 15
 text = "Cada ranura guarda su propio progreso exclusivo."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Ranura1" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 82)
+[node name="Ranura1" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_type_variation = &"SubTarjeta"
+
+[node name="HBox" type="HBoxContainer" parent="Ranura1"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="VBoxContainer" parent="Ranura1"]
+[node name="Info" type="VBoxContainer" parent="Ranura1/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Nombre" type="Label" parent="Ranura1/Info"]
+[node name="Nombre" type="Label" parent="Ranura1/HBox/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.98, 0.9, 1)
+theme_override_colors/font_color = Color(0.9, 0.98, 0.9, 1)
 theme_override_font_sizes/font_size = 20
 text = "Ranura 1"
 
-[node name="Detalle" type="Label" parent="Ranura1/Info"]
+[node name="Detalle" type="Label" parent="Ranura1/HBox/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.86, 0.86, 0.92)
+theme_override_colors/font_color = Color(0.76, 0.88, 0.86, 0.92)
 theme_override_font_sizes/font_size = 14
 text = "Vacía"
 autowrap_mode = 3
 
-[node name="BtnAccion" type="Button" parent="Ranura1"]
-custom_minimum_size = Vector2(146, 56)
+[node name="BtnAccion" type="Button" parent="Ranura1/HBox"]
+custom_minimum_size = Vector2(146, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"BotonSecundario"
 theme_override_font_sizes/font_size = 18
 text = "Cargar"
 
-[node name="BtnBorrar" type="Button" parent="Ranura1"]
-custom_minimum_size = Vector2(82, 56)
+[node name="BtnBorrar" type="Button" parent="Ranura1/HBox"]
+custom_minimum_size = Vector2(92, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"BotonPeligro"
 theme_override_font_sizes/font_size = 16
 text = "Borrar"
 
-[node name="Ranura2" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 82)
+[node name="Ranura2" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_type_variation = &"SubTarjeta"
+
+[node name="HBox" type="HBoxContainer" parent="Ranura2"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="VBoxContainer" parent="Ranura2"]
+[node name="Info" type="VBoxContainer" parent="Ranura2/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Nombre" type="Label" parent="Ranura2/Info"]
+[node name="Nombre" type="Label" parent="Ranura2/HBox/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.98, 0.9, 1)
+theme_override_colors/font_color = Color(0.9, 0.98, 0.9, 1)
 theme_override_font_sizes/font_size = 20
 text = "Ranura 2"
 
-[node name="Detalle" type="Label" parent="Ranura2/Info"]
+[node name="Detalle" type="Label" parent="Ranura2/HBox/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.86, 0.86, 0.92)
+theme_override_colors/font_color = Color(0.76, 0.88, 0.86, 0.92)
 theme_override_font_sizes/font_size = 14
 text = "Vacía"
 autowrap_mode = 3
 
-[node name="BtnAccion" type="Button" parent="Ranura2"]
-custom_minimum_size = Vector2(146, 56)
+[node name="BtnAccion" type="Button" parent="Ranura2/HBox"]
+custom_minimum_size = Vector2(146, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"BotonSecundario"
 theme_override_font_sizes/font_size = 18
 text = "Cargar"
 
-[node name="BtnBorrar" type="Button" parent="Ranura2"]
-custom_minimum_size = Vector2(82, 56)
+[node name="BtnBorrar" type="Button" parent="Ranura2/HBox"]
+custom_minimum_size = Vector2(92, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"BotonPeligro"
 theme_override_font_sizes/font_size = 16
 text = "Borrar"
 
-[node name="Ranura3" type="HBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 82)
+[node name="Ranura3" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_type_variation = &"SubTarjeta"
+
+[node name="HBox" type="HBoxContainer" parent="Ranura3"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Info" type="VBoxContainer" parent="Ranura3"]
+[node name="Info" type="VBoxContainer" parent="Ranura3/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Nombre" type="Label" parent="Ranura3/Info"]
+[node name="Nombre" type="Label" parent="Ranura3/HBox/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.98, 0.9, 1)
+theme_override_colors/font_color = Color(0.9, 0.98, 0.9, 1)
 theme_override_font_sizes/font_size = 20
 text = "Ranura 3"
 
-[node name="Detalle" type="Label" parent="Ranura3/Info"]
+[node name="Detalle" type="Label" parent="Ranura3/HBox/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.86, 0.86, 0.92)
+theme_override_colors/font_color = Color(0.76, 0.88, 0.86, 0.92)
 theme_override_font_sizes/font_size = 14
 text = "Vacía"
 autowrap_mode = 3
 
-[node name="BtnAccion" type="Button" parent="Ranura3"]
-custom_minimum_size = Vector2(146, 56)
+[node name="BtnAccion" type="Button" parent="Ranura3/HBox"]
+custom_minimum_size = Vector2(146, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"BotonSecundario"
 theme_override_font_sizes/font_size = 18
 text = "Cargar"
 
-[node name="BtnBorrar" type="Button" parent="Ranura3"]
-custom_minimum_size = Vector2(82, 56)
+[node name="BtnBorrar" type="Button" parent="Ranura3/HBox"]
+custom_minimum_size = Vector2(92, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"BotonPeligro"
 theme_override_font_sizes/font_size = 16
 text = "Borrar"
 

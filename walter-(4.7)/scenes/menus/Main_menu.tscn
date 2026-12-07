@@ -3,18 +3,19 @@
 [ext_resource type="Script" uid="uid://cybjyopxvg2hh" path="res://scripts/ui/main_menu.gd" id="1_t8vye"]
 [ext_resource type="Theme" uid="uid://camv203n2whpa" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
 [ext_resource type="Texture2D" uid="uid://b4h7tnj1s30ty" path="res://assets/sprites/ui/menu/fondo_menu.png" id="3_fondo"]
-[ext_resource type="Texture2D" uid="uid://dp4hynjk1a70k" path="res://assets/sprites/ui/menu/placa_titulo.png" id="4_placa"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu/panel_muerte.png" id="5_panel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu/logo_juego.png" id="4_logo"]
 [ext_resource type="PackedScene" path="res://scenes/menus/PanelRanuras.tscn" id="6_ranuras"]
 
-[sub_resource type="FontVariation" id="FontVariation_ff3m8"]
+[sub_resource type="Gradient" id="Gradient_velo"]
+offsets = PackedFloat32Array(0, 0.48, 1)
+colors = PackedColorArray(0.01, 0.04, 0.05, 0.14, 0.01, 0.04, 0.05, 0.34, 0.01, 0.03, 0.04, 0.72)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ranuras"]
-texture = ExtResource("5_panel")
-texture_margin_left = 64.0
-texture_margin_top = 64.0
-texture_margin_right = 64.0
-texture_margin_bottom = 64.0
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_velo"]
+gradient = SubResource("Gradient_velo")
+width = 16
+height = 128
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
 
 [node name="MainMenu" type="Control" unique_id=586860908]
 layout_mode = 3
@@ -33,7 +34,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.06, 0.06, 1)
+color = Color(0.02, 0.05, 0.06, 1)
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=1745011220]
 layout_mode = 1
@@ -47,80 +48,93 @@ texture = ExtResource("3_fondo")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="PlacaTitulo" type="TextureRect" parent="." unique_id=1745011221]
+[node name="VeloDegradado" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_velo")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="LogoJuego" type="TextureRect" parent="." unique_id=1745011221]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -380.0
-offset_top = 38.0
-offset_right = 380.0
-offset_bottom = 131.0
+offset_left = -280.0
+offset_top = 14.0
+offset_right = 280.0
+offset_bottom = 328.0
 grow_horizontal = 2
 mouse_filter = 2
-texture = ExtResource("4_placa")
-expand_mode = 2
-
-[node name="Label" type="Label" parent="." unique_id=1731089927]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -340.0
-offset_top = 32.0
-offset_right = 340.0
-offset_bottom = 136.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.86, 0.92, 0.83, 1)
-theme_override_colors/font_shadow_color = Color(0.02, 0.05, 0.05, 0.9)
-theme_override_colors/font_outline_color = Color(0.04, 0.09, 0.08, 1)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 6
-theme_override_fonts/font = SubResource("FontVariation_ff3m8")
-theme_override_font_sizes/font_size = 52
-text = "LA BILIS NEGRA"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Botones" type="VBoxContainer" parent="." unique_id=1104688640]
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -125.0
-offset_right = 260.0
-offset_bottom = 295.0
+anchor_bottom = 1.0
+offset_left = -235.0
+offset_top = -356.0
+offset_right = 235.0
+offset_bottom = -38.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 22
+grow_vertical = 0
+theme_override_constants/separation = 14
+alignment = 1
 
 [node name="BtnIniciar" type="Button" parent="Botones" unique_id=409850069]
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 28
 text = "Iniciar"
 
 [node name="BtnCargar" type="Button" parent="Botones" unique_id=1238840327]
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 28
 text = "Cargar Partida"
 
 [node name="BtnOpciones" type="Button" parent="Botones" unique_id=566213222]
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 28
 text = "Opciones"
 
 [node name="BtnSalir" type="Button" parent="Botones" unique_id=1464850438]
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_type_variation = &"BotonPeligro"
+theme_override_font_sizes/font_size = 26
 text = "Salir"
+
+[node name="LblPieMenu" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -30.0
+offset_right = 260.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.86, 0.82, 0.65)
+theme_override_font_sizes/font_size = 12
+text = "LA BILIS NEGRA — EDICIÓN ABISAL"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="CapaRanuras" type="ColorRect" parent="."]
 visible = false
@@ -130,7 +144,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.01, 0.04, 0.06, 0.65)
+color = Color(0.01, 0.04, 0.06, 0.68)
 
 [node name="Panel" type="Panel" parent="CapaRanuras"]
 layout_mode = 1
@@ -139,22 +153,31 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -370.0
-offset_top = -270.0
-offset_right = 370.0
-offset_bottom = 270.0
+offset_left = -380.0
+offset_top = -290.0
+offset_right = 380.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_ranuras")
 
 [node name="PanelRanuras" parent="CapaRanuras/Panel" instance=ExtResource("6_ranuras")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = 40.0
-offset_right = -48.0
-offset_bottom = -40.0
+offset_left = 44.0
+offset_top = 38.0
+offset_right = -44.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="TelonEntrada" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.03, 0.04, 1)

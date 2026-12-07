@@ -8,30 +8,30 @@ const EDITOR_CONTROLES_SCRIPT := preload("res://scripts/ui/editor_controles_tact
 @onready var tabs: TabContainer = $Tabs
 
 # Pestaña Gráficos
-@onready var opt_calidad: OptionButton = $Tabs/Gráficos/FilaCalidad/OptCalidad
-@onready var opt_fps: OptionButton = $Tabs/Gráficos/FilaFPS/OptFPS
-@onready var chk_filtro_agua: CheckButton = $Tabs/Gráficos/ChkFiltroAgua
-@onready var chk_particulas: CheckButton = $Tabs/Gráficos/ChkParticulas
-@onready var chk_vsync: CheckButton = $Tabs/Gráficos/ChkVSync
-@onready var chk_fullscreen: CheckButton = $Tabs/Gráficos/ChkFullscreen
-@onready var chk_mostrar_fps: CheckButton = $Tabs/Gráficos/ChkMostrarFPS
+@onready var opt_calidad: OptionButton = $Tabs/Gráficos/CardRendimiento/VBox/FilaCalidad/OptCalidad
+@onready var opt_fps: OptionButton = $Tabs/Gráficos/CardRendimiento/VBox/FilaFPS/OptFPS
+@onready var chk_filtro_agua: CheckButton = $Tabs/Gráficos/CardEfectos/VBox/ChkFiltroAgua
+@onready var chk_particulas: CheckButton = $Tabs/Gráficos/CardEfectos/VBox/ChkParticulas
+@onready var chk_vsync: CheckButton = $Tabs/Gráficos/CardEfectos/VBox/ChkVSync
+@onready var chk_fullscreen: CheckButton = $Tabs/Gráficos/CardEfectos/VBox/ChkFullscreen
+@onready var chk_mostrar_fps: CheckButton = $Tabs/Gráficos/CardEfectos/VBox/ChkMostrarFPS
 
 # Pestaña Audio
-@onready var slider_master: HSlider = $Tabs/Audio/Master/Slider
-@onready var lbl_master_val: Label = $Tabs/Audio/Master/Valor
-@onready var slider_music: HSlider = $Tabs/Audio/Music/Slider
-@onready var lbl_music_val: Label = $Tabs/Audio/Music/Valor
-@onready var slider_sfx: HSlider = $Tabs/Audio/SFX/Slider
-@onready var lbl_sfx_val: Label = $Tabs/Audio/SFX/Valor
+@onready var slider_master: HSlider = $Tabs/Audio/CardMaster/Master/Slider
+@onready var lbl_master_val: Label = $Tabs/Audio/CardMaster/Master/Valor
+@onready var slider_music: HSlider = $Tabs/Audio/CardMusic/Music/Slider
+@onready var lbl_music_val: Label = $Tabs/Audio/CardMusic/Music/Valor
+@onready var slider_sfx: HSlider = $Tabs/Audio/CardSFX/SFX/Slider
+@onready var lbl_sfx_val: Label = $Tabs/Audio/CardSFX/SFX/Valor
 
 # Pestaña Controles
-@onready var lbl_dispositivo: Label = $Tabs/Controles/LblDispositivo
-@onready var opt_tactil: OptionButton = $Tabs/Controles/FilaTactil/OptTactil
-@onready var opt_tamano_botones: OptionButton = get_node_or_null("Tabs/Controles/FilaTamanoBotones/OptTamanoBotones")
-@onready var slider_opacidad_botones: HSlider = get_node_or_null("Tabs/Controles/FilaOpacidadBotones/Slider")
-@onready var lbl_opacidad_botones_val: Label = get_node_or_null("Tabs/Controles/FilaOpacidadBotones/Valor")
-@onready var btn_personalizar_botones: Button = get_node_or_null("Tabs/Controles/BtnPersonalizarBotones")
-@onready var chk_ocultar_botones: CheckButton = $Tabs/Controles/ChkOcultarBotones
+@onready var lbl_dispositivo: Label = $Tabs/Controles/CardDispositivo/VBox/LblDispositivo
+@onready var opt_tactil: OptionButton = $Tabs/Controles/CardDispositivo/VBox/FilaTactil/OptTactil
+@onready var opt_tamano_botones: OptionButton = get_node_or_null("Tabs/Controles/CardPersonalizacion/VBox/FilaTamanoBotones/OptTamanoBotones")
+@onready var slider_opacidad_botones: HSlider = get_node_or_null("Tabs/Controles/CardPersonalizacion/VBox/FilaOpacidadBotones/Slider")
+@onready var lbl_opacidad_botones_val: Label = get_node_or_null("Tabs/Controles/CardPersonalizacion/VBox/FilaOpacidadBotones/Valor")
+@onready var btn_personalizar_botones: Button = get_node_or_null("Tabs/Controles/CardPersonalizacion/VBox/BtnPersonalizarBotones")
+@onready var chk_ocultar_botones: CheckButton = $Tabs/Controles/CardDispositivo/VBox/ChkOcultarBotones
 
 @onready var btn_volver: Button = $BtnVolver
 

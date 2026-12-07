@@ -16,7 +16,7 @@ general/updates_per_second=100
 [application]
 
 config/name="Walter (4.7)"
-run/main_scene="uid://5yp5kkpm4au2"
+run/main_scene="res://scenes/menus/PantallaInicio.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 run/max_fps=60
 config/icon="res://icon.svg"

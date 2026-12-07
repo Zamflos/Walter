@@ -1,17 +1,9 @@
 [gd_scene format=3 uid="uid://dtqum0pffiv5a"]
 
 [ext_resource type="Script" path="res://scripts/ui/opciones.gd" id="1_opciones"]
-[ext_resource type="Theme" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
+[ext_resource type="Theme" uid="uid://camv203n2whpa" path="res://assets/sprites/ui/menu/tema_menu.tres" id="2_tema"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/menu/fondo_menu.png" id="3_fondo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu/panel_muerte.png" id="4_panel"]
 [ext_resource type="PackedScene" path="res://scenes/menus/PanelOpciones.tscn" id="5_panel_opc"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = ExtResource("4_panel")
-texture_margin_left = 64.0
-texture_margin_top = 64.0
-texture_margin_right = 64.0
-texture_margin_bottom = 64.0
 
 [node name="Opciones" type="Control"]
 layout_mode = 3
@@ -34,6 +26,16 @@ texture = ExtResource("3_fondo")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="VeloAbisal" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.04, 0.06, 0.56)
+
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 8
@@ -41,22 +43,21 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -350.0
-offset_top = -280.0
-offset_right = 350.0
-offset_bottom = 280.0
+offset_left = -380.0
+offset_top = -305.0
+offset_right = 380.0
+offset_bottom = 305.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="PanelOpciones" parent="Panel" instance=ExtResource("5_panel_opc")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = 42.0
-offset_right = -48.0
-offset_bottom = -42.0
+offset_left = 44.0
+offset_top = 38.0
+offset_right = -44.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 2

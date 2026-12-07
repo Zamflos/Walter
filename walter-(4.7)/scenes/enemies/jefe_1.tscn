@@ -5,7 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://6kxdv60vy1fc" path="res://assets/sprites/enemies/boss1Assets/attckboss.png" id="2_trdvh"]
 [ext_resource type="Texture2D" uid="uid://c6xdgb4sbf4vb" path="res://assets/sprites/enemies/boss1Assets/spningstate.png" id="3_mfht6"]
 [ext_resource type="Texture2D" uid="uid://deg5vqek133q1" path="res://assets/sprites/enemies/boss1Assets/moveBossAsset.png" id="5_8udru"]
-[ext_resource type="Texture2D" uid="uid://dp4hynjk1a70k" path="res://assets/sprites/ui/menu/placa_titulo.png" id="6_placa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/tema_abismo/panel_opciones.png" id="6_panel_jefe"]
+[ext_resource type="Theme" uid="uid://camv203n2whpa" path="res://assets/sprites/ui/menu/tema_menu.tres" id="7_tema"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_trdvh"]
 atlas = ExtResource("2_trdvh")
@@ -206,25 +207,41 @@ height = 1460.0
 size = Vector2(89.18877, 53.492504)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_marco"]
-texture = ExtResource("6_placa")
-texture_margin_left = 40.0
-texture_margin_top = 20.0
-texture_margin_right = 40.0
-texture_margin_bottom = 20.0
+texture = ExtResource("6_panel_jefe")
+texture_margin_left = 48.0
+texture_margin_top = 32.0
+texture_margin_right = 48.0
+texture_margin_bottom = 32.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.05, 0.08, 0.08, 0.85)
+bg_color = Color(0.04, 0.06, 0.06, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.46, 0.39, 0.22, 0.92)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dano"]
+bg_color = Color(0.95, 0.66, 0.22, 0.92)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
-bg_color = Color(0.78, 0.2, 0.16, 1)
+bg_color = Color(0.84, 0.19, 0.14, 1)
+border_width_top = 2
+border_color = Color(1, 0.56, 0.38, 0.85)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_transparent"]
 
 [node name="jefe1" type="CharacterBody2D" unique_id=1601600065 groups=["enemigos"]]
 z_index = -1
@@ -264,28 +281,72 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
-offset_top = 18.0
-offset_right = 280.0
-offset_bottom = 86.0
+offset_left = -330.0
+offset_top = 14.0
+offset_right = 330.0
+offset_bottom = 112.0
 grow_horizontal = 2
 mouse_filter = 2
+theme = ExtResource("7_tema")
 theme_override_styles/panel = SubResource("StyleBoxTexture_marco")
 
 [node name="Nombre" type="Label" parent="BarraJefe/Marco" unique_id=1955102003]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 8.0
-offset_bottom = 32.0
+offset_left = 34.0
+offset_top = 12.0
+offset_right = -34.0
+offset_bottom = 38.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.88, 0.9, 0.82, 1)
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.06, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 16
+theme = ExtResource("7_tema")
+theme_override_colors/font_color = Color(0.95, 0.9, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.05, 0.98)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/outline_size = 5
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 18
 text = "COLOSO DE MORTERO"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="EstadoJefe" type="Label" parent="BarraJefe/Marco"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 34.0
+offset_top = 34.0
+offset_right = -34.0
+offset_bottom = 54.0
+grow_horizontal = 2
+theme = ExtResource("7_tema")
+theme_override_colors/font_color = Color(0.74, 0.88, 0.82, 0.9)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.04, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "GUARDIÁN ABISAL DE ARTILLERÍA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BarraDano" type="ProgressBar" parent="BarraJefe/Marco"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -38.0
+offset_right = -36.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_dano")
+max_value = 700.0
+value = 700.0
+show_percentage = false
 
 [node name="BarraVida" type="ProgressBar" parent="BarraJefe/Marco" unique_id=1955102004]
 layout_mode = 1
@@ -293,18 +354,87 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = -30.0
-offset_right = -28.0
-offset_bottom = -12.0
+offset_left = 36.0
+offset_top = -38.0
+offset_right = -36.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/background = SubResource("StyleBoxEmpty_transparent")
 theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
-max_value = 350.0
-value = 350.0
+max_value = 700.0
+value = 700.0
 show_percentage = false
+
+[node name="Muesca20" type="ColorRect" parent="BarraJefe/Marco/BarraVida"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.2
+anchor_right = 0.2
+anchor_bottom = 1.0
+offset_left = -1.5
+offset_top = 1.0
+offset_right = 1.5
+offset_bottom = -1.0
+mouse_filter = 2
+color = Color(0.95, 0.84, 0.42, 0.82)
+
+[node name="Muesca40" type="ColorRect" parent="BarraJefe/Marco/BarraVida"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.4
+anchor_right = 0.4
+anchor_bottom = 1.0
+offset_left = -1.5
+offset_top = 1.0
+offset_right = 1.5
+offset_bottom = -1.0
+mouse_filter = 2
+color = Color(0.95, 0.84, 0.42, 0.82)
+
+[node name="Muesca60" type="ColorRect" parent="BarraJefe/Marco/BarraVida"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.6
+anchor_right = 0.6
+anchor_bottom = 1.0
+offset_left = -1.5
+offset_top = 1.0
+offset_right = 1.5
+offset_bottom = -1.0
+mouse_filter = 2
+color = Color(0.95, 0.84, 0.42, 0.82)
+
+[node name="Muesca80" type="ColorRect" parent="BarraJefe/Marco/BarraVida"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.8
+anchor_right = 0.8
+anchor_bottom = 1.0
+offset_left = -1.5
+offset_top = 1.0
+offset_right = 1.5
+offset_bottom = -1.0
+mouse_filter = 2
+color = Color(0.95, 0.84, 0.42, 0.82)
+
+[node name="TextoHP" type="Label" parent="BarraJefe/Marco/BarraVida"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("7_tema")
+theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 0.96)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.04, 0.98)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "700 / 700"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
 [connection signal="frame_changed" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_frame_changed"]

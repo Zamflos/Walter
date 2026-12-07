@@ -90,7 +90,7 @@ func abrir_opciones() -> void:
 		panel_opciones.visible = true
 		if panel_opciones.has_method("sincronizar_desde_settings"):
 			panel_opciones.sincronizar_desde_settings()
-	_ajustar_tamano_panel(Vector2(700.0, 560.0))
+	_ajustar_tamano_panel(Vector2(760.0, 610.0))
 
 func abrir_ranuras(modo: int) -> void:
 	_subvista = SubVista.RANURAS

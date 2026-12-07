@@ -28,23 +28,23 @@ const ETIQUETAS_CONTROLES := {
 }
 
 const COLORES_BASE := {
-	"JoystickMovimiento": Color(0.85, 0.96, 1.0, 1.0),
-	"JoystickArpon": Color(0.55, 0.95, 1.0, 1.0),
-	"BotonAtacar": Color(1.0, 0.78, 0.72, 1.0),
-	"BotonSaltar": Color(0.75, 0.95, 1.0, 1.0),
-	"BotonDash": Color(0.5, 0.98, 1.0, 1.0),
-	"BotonCurar": Color(0.62, 1.0, 0.72, 1.0),
-	"BotonBloquear": Color(1.0, 0.92, 0.45, 1.0),
+	"JoystickMovimiento": Color(1.0, 1.0, 1.0, 1.0),
+	"JoystickArpon": Color(1.0, 1.0, 1.0, 1.0),
+	"BotonAtacar": Color(1.0, 1.0, 1.0, 1.0),
+	"BotonSaltar": Color(1.0, 1.0, 1.0, 1.0),
+	"BotonDash": Color(1.0, 1.0, 1.0, 1.0),
+	"BotonCurar": Color(1.0, 1.0, 1.0, 1.0),
+	"BotonBloquear": Color(1.0, 1.0, 1.0, 1.0),
 }
 
 # Layout predeterminado: desplazamiento del centro desde la esquina inferior derecha (safe_rect.end)
 # y tamaño objetivo en px base (1280x720).
 const LAYOUT_BOTONES := {
-	"BotonAtacar":   {"offset_br": Vector2(-121.0,  -85.5), "tamano": Vector2(158.0, 93.0), "fuente": 11},
-	"BotonSaltar":   {"offset_br": Vector2( -84.0, -195.0), "tamano": Vector2(106.0, 68.0), "fuente": 11},
-	"BotonDash":     {"offset_br": Vector2(-413.0,  -69.5), "tamano": Vector2(106.0, 53.0), "fuente": 22},
-	"BotonCurar":    {"offset_br": Vector2(-252.0, -191.0), "tamano": Vector2( 92.0, 58.0), "fuente": 10},
-	"BotonBloquear": {"offset_br": Vector2(-173.0, -267.0), "tamano": Vector2( 96.0, 60.0), "fuente": 10},
+	"BotonAtacar":   {"offset_br": Vector2(-121.0,  -85.5), "tamano": Vector2(156.0, 98.0), "fuente": 18},
+	"BotonSaltar":   {"offset_br": Vector2( -84.0, -195.0), "tamano": Vector2( 88.0, 88.0), "fuente": 16},
+	"BotonDash":     {"offset_br": Vector2(-413.0,  -69.5), "tamano": Vector2(116.0, 58.0), "fuente": 18},
+	"BotonCurar":    {"offset_br": Vector2(-252.0, -191.0), "tamano": Vector2( 84.0, 84.0), "fuente": 16},
+	"BotonBloquear": {"offset_br": Vector2(-173.0, -267.0), "tamano": Vector2( 86.0, 86.0), "fuente": 16},
 }
 
 func _ready() -> void:
@@ -236,8 +236,9 @@ func _actualizar_layout() -> void:
 				lbl.anchor_top = 0.0
 				lbl.anchor_right = 0.0
 				lbl.anchor_bottom = 0.0
-				lbl.position = Vector2.ZERO
-				lbl.size = tex_size
+				# Micro-etiqueta discreta en el borde inferior para no tapar el icono central de la acción
+				lbl.position = Vector2(0.0, tex_size.y * 0.74)
+				lbl.size = Vector2(tex_size.x, tex_size.y * 0.24)
 				lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -1,11 +1,16 @@
 [gd_scene format=3 uid="uid://ctwno0je22hx7"]
 
 [ext_resource type="Script" uid="uid://psi2pvx60sn3" path="res://scripts/ui/joystick.gd" id="1_byqq0"]
-[ext_resource type="Texture2D" uid="uid://dmp0sjkpyucu4" path="res://assets/sprites/ui/Sprites/Style C/Default/joystick_polygon_nub_b.png" id="1_qfjwj"]
-[ext_resource type="Texture2D" uid="uid://bhdgam8416gfn" path="res://assets/sprites/ui/Sprites/Style A/Default/joystick_polygon_nub_b.png" id="2_1ijkt"]
-[ext_resource type="Texture2D" uid="uid://dbfwj7p28tj6c" path="res://assets/sprites/ui/Vector/Style A/button_bean.svg" id="4_7tinr"]
-[ext_resource type="Texture2D" uid="uid://cc0u0xx85vxtq" path="res://assets/sprites/ui/Sprites/Style A/Default/button_circle_wide.png" id="5_v7lop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/joy_base_mov.png" id="2_joy_mov_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/joy_stick_mov.png" id="3_joy_mov_stick"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/joy_base_arpon.png" id="4_joy_arp_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/joy_stick_arpon.png" id="5_joy_arp_stick"]
 [ext_resource type="Script" uid="uid://dpbq0gv7nc8js" path="res://scripts/ui/controles_tactiles.gd" id="6_ctrl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/btn_atacar.png" id="7_atacar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/btn_saltar.png" id="8_saltar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/btn_dash.png" id="9_dash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/btn_curar.png" id="10_curar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/controles/btn_parry.png" id="11_parry"]
 
 [node name="Node2D" type="CanvasLayer" unique_id=2127098196 groups=["controles_tactiles"]]
 layer = 3
@@ -26,7 +31,6 @@ deadzone = 0.2
 solo_en_tactil = false
 
 [node name="Base" type="TextureRect" parent="JoystickMovimiento" unique_id=1267427722]
-modulate = Color(0.85, 0.96, 1, 0.72)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,19 +38,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_1ijkt")
+texture = ExtResource("2_joy_mov_base")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Stick" type="TextureRect" parent="JoystickMovimiento" unique_id=1309431734]
-modulate = Color(0.92, 1, 1, 0.92)
 layout_mode = 0
-offset_left = 51.0
-offset_top = 51.0
-offset_right = 139.0
-offset_bottom = 139.0
+offset_left = 50.0
+offset_top = 50.0
+offset_right = 134.0
+offset_bottom = 134.0
 mouse_filter = 2
-texture = ExtResource("1_qfjwj")
+texture = ExtResource("3_joy_mov_stick")
 expand_mode = 1
 stretch_mode = 5
 
@@ -57,16 +60,16 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -70.0
+offset_left = -74.0
 offset_top = 2.0
-offset_right = 70.0
+offset_right = 74.0
 offset_bottom = 26.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.85, 0.96, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0.03, 0.08, 0.12, 0.9)
+theme_override_colors/font_color = Color(0.86, 0.94, 0.86, 0.88)
+theme_override_colors/font_outline_color = Color(0.03, 0.08, 0.1, 0.95)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "MOVER / APUNTAR"
 horizontal_alignment = 1
 
@@ -90,7 +93,6 @@ max_distance = 33.0
 solo_en_tactil = false
 
 [node name="Base" type="TextureRect" parent="JoystickArpon" unique_id=1983482595]
-modulate = Color(0.55, 0.95, 1, 0.78)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -98,133 +100,126 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_1ijkt")
+texture = ExtResource("4_joy_arp_base")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Stick" type="TextureRect" parent="JoystickArpon" unique_id=929917802]
-modulate = Color(0.75, 1, 0.98, 0.95)
 layout_mode = 0
 offset_left = 22.5
 offset_top = 22.5
 offset_right = 61.5
 offset_bottom = 61.5
 mouse_filter = 2
-texture = ExtResource("1_qfjwj")
+texture = ExtResource("5_joy_arp_stick")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Control" type="Control" parent="." unique_id=1660476269]
 layout_mode = 3
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -305.0
-offset_top = -282.0
-offset_right = -32.0
-offset_bottom = -8.0
-grow_horizontal = 0
-grow_vertical = 0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="BotonAtacar" type="TouchScreenButton" parent="Control" unique_id=629406248]
-modulate = Color(1, 0.78, 0.72, 0.88)
-position = Vector2(105, 149.99997)
-scale = Vector2(2.4687498, 2.214286)
-texture_normal = ExtResource("4_7tinr")
+position = Vector2(1080, 588)
+scale = Vector2(0.617188, 0.611842)
+texture_normal = ExtResource("7_atacar")
 action = "atacar_tactil"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonAtacar" unique_id=275776752]
-offset_right = 64.0
-offset_bottom = 42.0
+offset_top = 114.0
+offset_right = 256.0
+offset_bottom = 148.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 0.9, 0.86, 0.92)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.04, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
 text = "ATACAR"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BotonSaltar" type="TouchScreenButton" parent="Control" unique_id=1636540243]
-modulate = Color(0.75, 0.95, 1, 0.88)
-position = Vector2(168, 53)
-scale = Vector2(1.65625, 1.61905)
-texture_normal = ExtResource("4_7tinr")
+position = Vector2(1143, 491)
+scale = Vector2(0.53, 0.53125)
+texture_normal = ExtResource("8_saltar")
 action = "saltar"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonSaltar" unique_id=1920658137]
-offset_right = 64.0
-offset_bottom = 42.0
+offset_top = 96.0
+offset_right = 200.0
+offset_bottom = 124.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.86, 0.98, 1, 0.92)
+theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.08, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 16
 text = "SALTAR"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BotonDash" type="TouchScreenButton" parent="Control" unique_id=1510395752]
-modulate = Color(0.5, 0.98, 1, 0.88)
-position = Vector2(-161, 186)
-scale = Vector2(0.828125, 0.828125)
-texture_normal = ExtResource("5_v7lop")
+position = Vector2(814, 624)
+scale = Vector2(0.414063, 0.414063)
+texture_normal = ExtResource("9_dash")
 action = "dash"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonDash" unique_id=1863249069]
-offset_right = 128.0
-offset_bottom = 64.0
+offset_top = 96.0
+offset_right = 256.0
+offset_bottom = 124.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
+theme_override_colors/font_color = Color(0.84, 0.98, 1, 0.92)
+theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.08, 0.95)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 text = "DASH"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BotonCurar" type="TouchScreenButton" parent="Control" unique_id=1280130446]
-modulate = Color(0.62, 1, 0.72, 0.88)
-position = Vector2(7, 62)
-scale = Vector2(1.4375, 1.38095)
-texture_normal = ExtResource("4_7tinr")
+position = Vector2(982, 500)
+scale = Vector2(0.46, 0.453125)
+texture_normal = ExtResource("10_curar")
 action = "curar"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonCurar" unique_id=1554864247]
-offset_right = 64.0
-offset_bottom = 42.0
+offset_top = 96.0
+offset_right = 200.0
+offset_bottom = 124.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.86, 1, 0.9, 0.92)
+theme_override_colors/font_outline_color = Color(0.03, 0.08, 0.05, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 16
 text = "CURAR"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BotonBloquear" type="TouchScreenButton" parent="Control" unique_id=853845619]
-modulate = Color(1, 0.92, 0.45, 0.9)
-position = Vector2(84, -15.000001)
-scale = Vector2(1.5, 1.42857)
-texture_normal = ExtResource("4_7tinr")
+position = Vector2(1059, 423)
+scale = Vector2(0.48, 0.46875)
+texture_normal = ExtResource("11_parry")
 action = "bloquear_tactil"
 visibility_mode = 1
 
 [node name="Label" type="Label" parent="Control/BotonBloquear" unique_id=423006585]
-offset_right = 64.0
-offset_bottom = 42.0
+offset_top = 96.0
+offset_right = 200.0
+offset_bottom = 124.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 0.92)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.02, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 16
 text = "PARRY"
 horizontal_alignment = 1
 vertical_alignment = 1

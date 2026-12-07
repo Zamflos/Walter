@@ -4,8 +4,13 @@ extends Control
 @onready var btn_cargar: Button = $Botones/BtnCargar
 @onready var btn_opciones: Button = $Botones/BtnOpciones
 @onready var btn_salir: Button = $Botones/BtnSalir
+@onready var logo_juego: TextureRect = get_node_or_null("LogoJuego")
+@onready var telon_entrada: ColorRect = get_node_or_null("TelonEntrada")
 @onready var capa_ranuras: ColorRect = get_node_or_null("CapaRanuras")
 @onready var panel_ranuras: VBoxContainer = get_node_or_null("CapaRanuras/Panel/PanelRanuras")
+
+var _tiempo_menu: float = 0.0
+var _logo_y_base: float = 14.0
 
 func _ready() -> void:
 	SaveManager._contando_tiempo = false
@@ -13,6 +18,18 @@ func _ready() -> void:
 	btn_cargar.pressed.connect(_on_cargar_pressed)
 	btn_opciones.pressed.connect(_on_opciones_pressed)
 	btn_salir.pressed.connect(_on_salir_pressed)
+
+	if logo_juego:
+		_logo_y_base = logo_juego.offset_top
+
+	if telon_entrada:
+		telon_entrada.color = Color(0.01, 0.03, 0.04, 1.0)
+		var tw: Tween = create_tween()
+		tw.tween_property(telon_entrada, "color:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.finished.connect(func() -> void:
+			if is_instance_valid(telon_entrada):
+				telon_entrada.visible = false
+		)
 
 	if panel_ranuras:
 		if panel_ranuras.has_signal("ranura_elegida"):
@@ -28,6 +45,13 @@ func _ready() -> void:
 	_actualizar_boton_cargar()
 	btn_iniciar.grab_focus()
 	AudioManager.reproducir_musica_exploracion()
+
+func _process(delta: float) -> void:
+	_tiempo_menu += delta
+	if logo_juego:
+		var flote: float = sin(_tiempo_menu * 1.9) * 5.0
+		logo_juego.offset_top = _logo_y_base + flote
+		logo_juego.offset_bottom = _logo_y_base + 314.0 + flote
 
 func _input(event: InputEvent) -> void:
 	if capa_ranuras != null and capa_ranuras.visible:
