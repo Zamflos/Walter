@@ -37,6 +37,7 @@ var _en_pantalla: bool = true
 var _acum_redibujo: float = 0.0
 
 func _ready() -> void:
+	add_to_group("zonas_tutorial")
 	collision_layer = 0
 	collision_mask = 1
 	monitoring = true
@@ -47,8 +48,30 @@ func _ready() -> void:
 		visibilidad.screen_exited.connect(_al_salir_pantalla)
 		if not visibilidad.is_on_screen():
 			_al_salir_pantalla()
+	sincronizar_estado_guardado()
+
+func _clave_evento() -> String:
+	return "tutorial_visto_%d" % int(tipo)
+
+func sincronizar_estado_guardado() -> void:
+	var ya_visto: bool = _mostrado
+	if not ya_visto and SaveManager != null and SaveManager.has_method("evento_completado"):
+		ya_visto = SaveManager.evento_completado(_clave_evento())
+	if ya_visto:
+		_desactivar_para_siempre()
+
+func _desactivar_para_siempre() -> void:
+	_mostrado = true
+	_jugador_adentro = false
+	_en_pantalla = false
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	set_process(false)
+	visible = false
 
 func _al_entrar_pantalla() -> void:
+	if _mostrado:
+		return
 	_en_pantalla = true
 	set_process(true)
 	queue_redraw()
@@ -58,8 +81,9 @@ func _al_salir_pantalla() -> void:
 	set_process(false)
 
 func _process(delta: float) -> void:
-	if _jugador_adentro and _mostrado and Input.is_action_just_pressed("interactuar"):
-		_abrir_tutorial()
+	if _mostrado:
+		set_process(false)
+		return
 	_tiempo += delta
 	_acum_redibujo += delta
 	# 30 Hz es fluido para la baliza flotante y ahorra la mitad de redibujos en móvil
@@ -93,12 +117,14 @@ func _draw() -> void:
 	draw_circle(Vector2(0.0, y_flote + 14.0), 4.5, Color(0.95, 1.0, 0.98, col_base.a))
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("jugadores"):
+	if _mostrado or not body.is_in_group("jugadores"):
 		return
-	_jugador_adentro = true
-	if _mostrado and solo_una_vez:
+	if SaveManager != null and SaveManager.has_method("evento_completado") and SaveManager.evento_completado(_clave_evento()):
+		_desactivar_para_siempre()
 		return
-	_mostrado = true
+	_desactivar_para_siempre()
+	if SaveManager != null and SaveManager.has_method("marcar_evento"):
+		SaveManager.marcar_evento(_clave_evento(), true)
 	_abrir_tutorial()
 
 func _on_body_exited(body: Node2D) -> void:

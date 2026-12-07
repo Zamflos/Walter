@@ -1,30 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cjnpm01imym2w"]
 
-[ext_resource type="Script" path="res://scripts/enemies/enemigo_torreta_planta.gd" id="1_torreta"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/EnemigoAssets/torreta_planta/torreta_planta.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://bl1q5eemlba5l" path="res://scripts/enemies/enemigo_torreta_planta.gd" id="1_torreta"]
+[ext_resource type="Texture2D" uid="uid://b0kivkf0rfoen" path="res://assets/sprites/enemies/EnemigoAssets/torreta_planta/torreta_planta.png" id="2_tex"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_torreta"]
-radius = 128.0
-height = 380.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lcdvf"]
+size = Vector2(347, 712)
 
-[node name="EnemigoTorretaPlanta" type="CharacterBody2D" groups=["enemigos"]]
+[node name="EnemigoTorretaPlanta" type="CharacterBody2D" unique_id=279560731 groups=["enemigos"]]
 collision_layer = 2
 collision_mask = 8
 script = ExtResource("1_torreta")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=781981003]
 texture_filter = 2
-position = Vector2(0, -18)
-scale = Vector2(0.95, 0.95)
+position = Vector2(69, -54.000004)
+scale = Vector2(1.5160155, 1.684961)
 texture = ExtResource("2_tex")
 offset = Vector2(0, -210)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -195)
-shape = SubResource("CapsuleShape2D_torreta")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=761496099]
+position = Vector2(83.5, -437)
+shape = SubResource("RectangleShape2D_lcdvf")
 
-[node name="PuntoDisparo" type="Marker2D" parent="."]
+[node name="PuntoDisparo" type="Marker2D" parent="." unique_id=1385631757]
 position = Vector2(115, -280)
 
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1104793581]
+visible = false
 rect = Rect2(-1200, -1200, 2400, 2400)

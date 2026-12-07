@@ -412,6 +412,11 @@ func _aplicar_estado_mundo(escena: Node, clave_escena: String, vivos_escena: Dic
 		if d.has("pos") and d["pos"] is Vector2 and nodo_vivo is Node2D:
 			(nodo_vivo as Node2D).global_position = d["pos"] as Vector2
 
+	# 3. Sincronizar tutoriales ya vistos en esta ranura para que no se vuelvan a activar
+	for tut: Node in escena.get_tree().get_nodes_in_group("zonas_tutorial"):
+		if is_instance_valid(tut) and tut.has_method("sincronizar_estado_guardado"):
+			tut.sincronizar_estado_guardado()
+
 func obtener_info_ranura(ranura: int) -> Dictionary:
 	var r: int = clampi(ranura, 1, NUM_RANURAS)
 	var resultado: Dictionary = {

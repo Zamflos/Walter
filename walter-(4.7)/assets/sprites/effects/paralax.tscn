@@ -8,7 +8,7 @@
 position = Vector2(2015, 1843)
 
 [node name="Parallax2D" type="Parallax2D" parent="." unique_id=702378304]
-z_index = -2
+z_index = -3
 texture_filter = 1
 scroll_scale = Vector2(0.4, 0.8)
 scroll_offset = Vector2(-21, -21)
@@ -23,7 +23,7 @@ texture = ExtResource("1_sqy6e")
 centered = false
 
 [node name="Parallax2D3" type="Parallax2D" parent="." unique_id=1095039937]
-z_index = -3
+z_index = -4
 texture_filter = 1
 scroll_scale = Vector2(0.3, 0.05)
 
@@ -35,7 +35,7 @@ texture = ExtResource("2_xjj5k")
 centered = false
 
 [node name="Parallax2D2" type="Parallax2D" parent="." unique_id=681822769]
-z_index = -4
+z_index = -5
 texture_filter = 1
 scroll_scale = Vector2(0.6, 0.1)
 scroll_offset = Vector2(-28, -562)

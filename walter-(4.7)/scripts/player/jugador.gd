@@ -241,14 +241,28 @@ func configurar_controles() -> void:
 	agregar_tecla("mover_arriba", KEY_UP)
 	agregar_tecla("mover_abajo", KEY_S)
 	agregar_tecla("mover_abajo", KEY_DOWN)
+	agregar_boton_mouse("atacar", MOUSE_BUTTON_LEFT)
 	agregar_tecla("bloquear", KEY_C)
+	agregar_boton_mouse("bloquear", MOUSE_BUTTON_RIGHT)
 	if not InputMap.has_action("atacar_tactil"):
 		InputMap.add_action("atacar_tactil")
 	if not InputMap.has_action("bloquear_tactil"):
 		InputMap.add_action("bloquear_tactil")
 
 func _usar_solo_botones_tactiles() -> bool:
-	return Settings != null and (Settings.es_dispositivo_movil() or Settings.debe_mostrar_controles_tactiles())
+	# Solo en móvil real ignoramos el clic emulado en pantalla completa;
+	# en PC el clic izquierdo (atacar) y clic derecho / C (bloquear) siempre funcionan.
+	return Settings != null and Settings.es_dispositivo_movil()
+
+func agregar_boton_mouse(accion: String, boton: MouseButton) -> void:
+	if not InputMap.has_action(accion):
+		InputMap.add_action(accion)
+	for evento in InputMap.action_get_events(accion):
+		if evento is InputEventMouseButton and evento.button_index == boton:
+			return
+	var nuevo := InputEventMouseButton.new()
+	nuevo.button_index = boton
+	InputMap.action_add_event(accion, nuevo)
 
 func agregar_tecla(accion: String, tecla: Key) -> void:
 	if not InputMap.has_action(accion):
@@ -910,15 +924,7 @@ func _obtener_direccion_ataque() -> Vector2:
 	if dir_teclado.length() > 0.25:
 		return _normalizar_direccion_8(dir_teclado)
 
-	# 3. En móvil real sin stick inclinado: golpea hacia donde mira (no hacia el botón tocado)
-	if Settings != null and Settings.es_dispositivo_movil() and Settings.debe_mostrar_controles_tactiles():
-		return Vector2(mirando, 0.0)
-
-	# 4. En PC sin teclas direccionales: apuntado con el mouse cuantizado a 8 direcciones
-	var delta_mouse: Vector2 = get_global_mouse_position() - global_position
-	if delta_mouse.length() > 30.0:
-		return _normalizar_direccion_8(delta_mouse)
-
+	# 3. Sin dirección presionada: siempre golpea hacia donde está mirando el personaje (nunca hacia el mouse)
 	return Vector2(mirando, 0.0)
 
 func _normalizar_direccion_8(dir: Vector2) -> Vector2:

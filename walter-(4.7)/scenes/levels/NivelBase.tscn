@@ -141,18 +141,16 @@ position = Vector2(-3128, -3240)
 position = Vector2(3528, -2901)
 
 [node name="EnemigoMedusa1" parent="ZonaEnemigos3_EsteAlto" unique_id=920000205 instance=ExtResource("11_isbck")]
-position = Vector2(-1080, -2400)
+position = Vector2(-1667, -3828)
 
 [node name="ZonaEnemigos4_CaminoJefe" parent="." unique_id=920000300 instance=ExtResource("10_isbck")]
 position = Vector2(-22000, -8200)
 
 [node name="TorretaPlanta1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000301 instance=ExtResource("13_torreta")]
 position = Vector2(1696, -535)
-direccion_defecto = 1.0
 
 [node name="TorretaPlanta2" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000302 instance=ExtResource("13_torreta")]
 position = Vector2(-2912, -2583)
-direccion_defecto = 1.0
 
 [node name="PezLinterna1" parent="ZonaEnemigos4_CaminoJefe" unique_id=920000303 instance=ExtResource("14_pez")]
 position = Vector2(-4448, -893)
@@ -168,7 +166,6 @@ position = Vector2(-17500, 5400)
 
 [node name="TorretaPlanta1" parent="ZonaEnemigos5_CentroBajo" unique_id=920000401 instance=ExtResource("13_torreta")]
 position = Vector2(268, -1847)
-direccion_defecto = 1.0
 
 [node name="TorretaPlanta2" parent="ZonaEnemigos5_CentroBajo" unique_id=920000402 instance=ExtResource("13_torreta")]
 position = Vector2(2316, 1225)
@@ -188,7 +185,6 @@ position = Vector2(-2400, 2600)
 
 [node name="TorretaPlanta1" parent="ZonaEnemigos6_AbismoEste" unique_id=920000501 instance=ExtResource("13_torreta")]
 position = Vector2(-4080, -1095)
-direccion_defecto = 1.0
 
 [node name="TorretaPlanta2" parent="ZonaEnemigos6_AbismoEste" unique_id=920000502 instance=ExtResource("13_torreta")]
 position = Vector2(2064, -1095)
@@ -234,7 +230,6 @@ tipo = 7
 
 [node name="Tutorial_Ataque" parent="ZonaTutoriales" unique_id=920000705 instance=ExtResource("16_zona_tut")]
 position = Vector2(-40784, 3528)
-tipo = 0
 
 [node name="Tutorial_Parry" parent="ZonaTutoriales" unique_id=920000706 instance=ExtResource("16_zona_tut")]
 position = Vector2(-40100, 3528)
@@ -245,4 +240,3 @@ position = Vector2(-42200, 2600)
 
 [node name="MonigotePractica" parent="ZonaEnemigos_Tutorial" unique_id=920000801 instance=ExtResource("17_monigote")]
 position = Vector2(2952, 928)
-direccion_disparo = -1.0
